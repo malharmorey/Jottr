@@ -10,6 +10,8 @@ const router = express.Router();
 
 const JWT_SECRET = `${process.env.JWT_SECRET_KEY}`;
 
+const EMAIL_IN_USE = 'Email already in use, Please use different Email';
+
 // Compared when no account matches, so both kinds of failed login do the same work
 const DUMMY_HASH = '$2b$10$SPe/itfPB9OIu6ewHhghjOPqFP/76d45RCVDYjmyPpTDh2kkXh7s2';
 
@@ -79,10 +81,7 @@ router.post(
 			//Checking if user with same email already exist
 			let user = await User.findOne({ email: req.body.email });
 			if (user) {
-				return res.status(400).json({
-					success: false,
-					message: 'Email already in use, Please use different Email',
-				});
+				return res.status(400).json({ success: false, message: EMAIL_IN_USE });
 			}
 			//Hashing the new user password before storing it to our DB
 			const salt = await bcrypt.genSalt(10);
@@ -106,6 +105,10 @@ router.post(
 			if (error.name === 'ValidationError') {
 				const msg = formatMaxLengthError(error);
 				if (msg) return res.status(400).json({ success: false, message: msg });
+			}
+			// Two signups at the same moment both pass the check above; the unique index stops one
+			if (error.code === 11000) {
+				return res.status(400).json({ success: false, message: EMAIL_IN_USE });
 			}
 			res.status(500).json({ success: false, message: 'Internal server error' });
 		}

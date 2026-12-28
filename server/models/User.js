@@ -11,6 +11,8 @@ const UserSchema = new Schema({
 		type: String,
 		required: true,
 		maxlength: 254,
+		lowercase: true,
+		unique: true,
 	},
 	password: {
 		type: String,
