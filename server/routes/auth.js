@@ -3,7 +3,7 @@ import User from '../models/User.js';
 import { body } from 'express-validator';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { formatMaxLengthError, maxLength, validate } from '../lib/validation.js';
 
 const router = express.Router();

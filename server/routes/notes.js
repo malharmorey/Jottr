@@ -4,7 +4,7 @@ import Note from '../models/Note.js';
 import fetchuser from '../middleware/fetchuser.js';
 import { body } from 'express-validator';
 import { formatMaxLengthError, maxLength, validate } from '../lib/validation.js';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { reserveSummary, refundSummary } from '../lib/quota.js';
 import checkNoteLimits from '../lib/noteLimits.js';
 import summarizeNote from '../lib/summarize.js';
