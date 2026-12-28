@@ -63,16 +63,14 @@ router.post(
 	fetchuser,
 	[
 		// Validating the input from user
-		body('title')
-			.isLength({
-				min: 3,
-			})
-			.withMessage('Title should contain at least 3 characters'),
-		body('description')
-			.exists({ checkFalsy: true })
-			.withMessage('Description can not be blank')
+		body('title', 'Title should contain at least 3 characters').isString().bail().isLength({ min: 3 }),
+		body('description', 'Description can not be blank')
+			.isString()
+			.bail()
+			.notEmpty()
 			.isLength({ min: 5 })
 			.withMessage('Description must contain at least 5 characters'),
+		body('tag').optional({ values: 'null' }).isString().withMessage('Tag must be text'),
 	],
 	validate,
 	async (req, res) => {
@@ -109,16 +107,14 @@ router.put(
 	fetchuser,
 	[
 		// Validating the input from user
-		body('title')
-			.isLength({
-				min: 3,
-			})
-			.withMessage('Title should contain at least 3 characters'),
-		body('description')
-			.exists({ checkFalsy: true })
-			.withMessage('Description can not be blank')
+		body('title', 'Title should contain at least 3 characters').isString().bail().isLength({ min: 3 }),
+		body('description', 'Description can not be blank')
+			.isString()
+			.bail()
+			.notEmpty()
 			.isLength({ min: 5 })
 			.withMessage('Description must contain at least 5 characters'),
+		body('tag').optional({ values: 'null' }).isString().withMessage('Tag must be text'),
 	],
 	validate,
 	async (req, res) => {

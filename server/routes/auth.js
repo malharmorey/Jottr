@@ -44,13 +44,12 @@ router.post(
 	signupLimiter,
 	[
 		//Validating the input from user
-		body('name')
-			.isLength({
-				min: 4,
-			})
-			.withMessage('Name should contain at least 4 characters'),
-		body('email').isEmail().withMessage('Enter a valid email'),
+		body('name', 'Name should contain at least 4 characters').isString().bail().isLength({ min: 4 }),
+		body('email', 'Enter a valid email').isString().bail().isEmail(),
 		body('password')
+			.isString()
+			.withMessage('Password length must be minimum 5 characters')
+			.bail()
 			.isLength({
 				min: 5,
 			})
@@ -112,8 +111,8 @@ router.post(
 	loginLimiter,
 	[
 		//Validating the input from user
-		body('email').isEmail().withMessage('Enter a valid email'),
-		body('password').exists().withMessage('Password can not be blank'),
+		body('email', 'Enter a valid email').isString().bail().isEmail(),
+		body('password').isString().withMessage('Password can not be blank'),
 	],
 	validate,
 	async (req, res) => {
