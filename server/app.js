@@ -3,7 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import authRouter from './routes/auth.ts';
-import notesRouter from './routes/notes.js';
+import notesRouter from './routes/notes.ts';
 
 const app = express();
 app.set('trust proxy', 1);
