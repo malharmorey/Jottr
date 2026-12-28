@@ -21,8 +21,6 @@ const useNotesQuery = (select) => {
 export const useNotes = () => {
 	const pendingIds = usePendingDeleteStore((state) => state.ids);
 	return useNotesQuery((data) =>
-		data.pages
-			.flatMap((page) => page.notes)
-			.filter((note) => !pendingIds.includes(note._id))
+		data.pages.flatMap((page) => page.notes).filter((note) => !pendingIds.includes(note._id))
 	);
 };

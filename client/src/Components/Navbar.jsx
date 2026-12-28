@@ -14,9 +14,7 @@ const navLink =
 const Navbar = () => {
 	const [menuOpen, setMenuOpen] = useState(false);
 
-	const [isDesktop, setIsDesktop] = useState(() =>
-		window.matchMedia('(min-width: 992px)').matches
-	);
+	const [isDesktop, setIsDesktop] = useState(() => window.matchMedia('(min-width: 992px)').matches);
 	const queryClient = useQueryClient();
 	const showAlert = useAlertStore((state) => state.showAlert);
 	const { logout, isLoggedIn, userName } = useAuth();
@@ -66,7 +64,7 @@ const Navbar = () => {
 						to='/'
 						onClick={closeMenu}
 					>
-												Jottr
+						Jottr
 					</NavLink>
 
 					<button
@@ -83,9 +81,7 @@ const Navbar = () => {
 					    menu opens and closes at the same smooth speed */}
 					<div
 						className={`grid basis-full transition-[grid-template-rows,opacity] duration-300 ease-pro nav:block! nav:opacity-100! nav:basis-auto nav:grow ${
-							menuOpen
-								? 'grid-rows-[1fr] opacity-100'
-								: 'grid-rows-[0fr] opacity-0'
+							menuOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
 						}`}
 					>
 						<div className='flex min-h-0 flex-col overflow-hidden nav:flex-row nav:items-center nav:overflow-visible'>

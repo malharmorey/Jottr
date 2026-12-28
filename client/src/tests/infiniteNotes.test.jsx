@@ -34,8 +34,7 @@ const scrollSentinelIntoView = () =>
 
 const pagedFetch = (pagesByCursor) =>
 	vi.spyOn(global, 'fetch').mockImplementation((url) => {
-		const cursor =
-			new URL(String(url), 'http://test').searchParams.get('cursor') || 'first';
+		const cursor = new URL(String(url), 'http://test').searchParams.get('cursor') || 'first';
 		return Promise.resolve({ ok: true, json: async () => pagesByCursor[cursor] });
 	});
 
@@ -86,9 +85,7 @@ describe('infinite notes list', () => {
 				<>
 					<button onClick={() => requestDelete('n1')}>del</button>
 					<button
-						onClick={() =>
-							editNote({ id: 'n2', title: 'New', description: 'New body', tag: '' })
-						}
+						onClick={() => editNote({ id: 'n2', title: 'New', description: 'New body', tag: '' })}
 					>
 						edit
 					</button>

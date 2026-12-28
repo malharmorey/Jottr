@@ -126,10 +126,7 @@ const SignUp = ({ title }) => {
 							</div>
 						</div>
 						<div className='mb-4 text-center'>
-							<Link
-								className='font-secondary text-[rgb(108,204,252)] no-underline'
-								to='/login'
-							>
+							<Link className='font-secondary text-[rgb(108,204,252)] no-underline' to='/login'>
 								Login Here
 							</Link>
 						</div>

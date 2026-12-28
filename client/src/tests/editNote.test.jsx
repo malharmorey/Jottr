@@ -51,11 +51,11 @@ describe('edit note', () => {
 				? Promise.resolve({
 						ok: false,
 						json: async () => ({ success: false, message: 'Update failed' }),
-				  })
+					})
 				: Promise.resolve({
 						ok: true,
 						json: async () => ({ success: true, notes: [note] }),
-				  })
+					})
 		);
 
 		renderWithProviders(

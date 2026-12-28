@@ -7,9 +7,7 @@ const useInView = () => {
 
 	useEffect(() => {
 		if (!ref.current) return;
-		const observer = new IntersectionObserver(([entry]) =>
-			setInView(entry.isIntersecting)
-		);
+		const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
 		observer.observe(ref.current);
 		return () => observer.disconnect();
 	}, []);

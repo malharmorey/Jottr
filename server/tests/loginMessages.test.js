@@ -13,7 +13,11 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('failed login', () => {
 	it('gives the same reply and does the same work for both causes', async () => {
-		await User.create({ name: 'Known User', email: 'known@jottr.app', password: await bcrypt.hash('Sup3r@secret', 10) });
+		await User.create({
+			name: 'Known User',
+			email: 'known@jottr.app',
+			password: await bcrypt.hash('Sup3r@secret', 10),
+		});
 		const compare = vi.spyOn(bcrypt, 'compare');
 
 		const wrongPassword = await login('known@jottr.app', 'Wrong@secret1');

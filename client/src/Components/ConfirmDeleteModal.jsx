@@ -22,18 +22,10 @@ function ConfirmDeleteModal() {
 			size='sm'
 			footer={
 				<>
-					<button
-						type='button'
-						className='modalBtn modalBtn-secondary'
-						onClick={close}
-					>
+					<button type='button' className='modalBtn modalBtn-secondary' onClick={close}>
 						Cancel
 					</button>
-					<button
-						type='button'
-						className='modalBtn modalBtn-danger'
-						onClick={handleDelete}
-					>
+					<button type='button' className='modalBtn modalBtn-danger' onClick={handleDelete}>
 						Delete
 					</button>
 				</>

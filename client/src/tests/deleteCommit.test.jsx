@@ -54,9 +54,7 @@ describe('delete commit', () => {
 		await user.click(screen.getByRole('button', { name: /close/i }));
 
 		await waitFor(() => {
-			const del = fetchSpy.mock.calls.find((c) =>
-				String(c[0]).includes('deletenote')
-			);
+			const del = fetchSpy.mock.calls.find((c) => String(c[0]).includes('deletenote'));
 			expect(del).toBeTruthy();
 			expect(del[1].method).toBe('DELETE');
 		});
@@ -71,11 +69,11 @@ describe('delete commit', () => {
 				? Promise.resolve({
 						ok: false,
 						json: async () => ({ success: false, message: 'Delete failed' }),
-				  })
+					})
 				: Promise.resolve({
 						ok: true,
 						json: async () => ({ success: true, notes: [note] }),
-				  })
+					})
 		);
 		renderScreen();
 

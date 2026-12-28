@@ -23,7 +23,7 @@ export const useAddNote = () => {
 							pages: old.pages.map((page, index) =>
 								index === 0 ? { ...page, notes: [note, ...page.notes] } : page
 							),
-					  }
+						}
 					: old
 			);
 			showAlert('Note added', 'success');

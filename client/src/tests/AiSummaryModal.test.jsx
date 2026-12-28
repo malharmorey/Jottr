@@ -8,8 +8,7 @@ import { writeSummary } from '../lib/summaryCache';
 import { renderWithProviders, login } from './renderWithProviders';
 import { mockFetch } from './mockFetch';
 
-const openSummary = (noteId = 'n1') =>
-	act(() => useAiSummaryStore.getState().open(noteId));
+const openSummary = (noteId = 'n1') => act(() => useAiSummaryStore.getState().open(noteId));
 
 describe('AiSummaryModal', () => {
 	it('fetches and shows the summary, caching it in sessionStorage', async () => {
@@ -18,9 +17,7 @@ describe('AiSummaryModal', () => {
 		renderWithProviders(<AiSummaryModal />);
 		openSummary('n1');
 
-		expect(
-			await screen.findByText('Milk, eggs and a reminder.')
-		).toBeInTheDocument();
+		expect(await screen.findByText('Milk, eggs and a reminder.')).toBeInTheDocument();
 		const cached = JSON.parse(sessionStorage.getItem('summaries'));
 		expect(cached.n1).toBe('Milk, eggs and a reminder.');
 	});
@@ -32,24 +29,17 @@ describe('AiSummaryModal', () => {
 		renderWithProviders(<AiSummaryModal />);
 		openSummary('n1');
 
-		expect(
-			await screen.findByText('A previously cached summary')
-		).toBeInTheDocument();
+		expect(await screen.findByText('A previously cached summary')).toBeInTheDocument();
 		expect(fetchSpy).not.toHaveBeenCalled();
 	});
 
 	it('shows the error message when the summary fails', async () => {
 		login('Alice');
-		mockFetch(
-			{ success: false, message: 'Could not generate a summary, please try again' },
-			false
-		);
+		mockFetch({ success: false, message: 'Could not generate a summary, please try again' }, false);
 		renderWithProviders(<AiSummaryModal />);
 		openSummary('n1');
 
-		expect(
-			await screen.findByText(/could not generate a summary/i)
-		).toBeInTheDocument();
+		expect(await screen.findByText(/could not generate a summary/i)).toBeInTheDocument();
 	});
 
 	it('retries after a failure and then shows the summary', async () => {

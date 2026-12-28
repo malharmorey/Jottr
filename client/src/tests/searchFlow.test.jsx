@@ -34,10 +34,9 @@ const mockNotesAndSearch = () =>
 describe('useDebouncedValue', () => {
 	it('only passes the value along after the delay', () => {
 		vi.useFakeTimers();
-		const { result, rerender } = renderHook(
-			({ value }) => useDebouncedValue(value, 300),
-			{ initialProps: { value: 'a' } }
-		);
+		const { result, rerender } = renderHook(({ value }) => useDebouncedValue(value, 300), {
+			initialProps: { value: 'a' },
+		});
 
 		rerender({ value: 'ab' });
 		expect(result.current).toBe('a');
@@ -64,9 +63,7 @@ describe('note search flow', () => {
 		expect(await screen.findByText('Milk plans')).toBeInTheDocument();
 		expect(screen.queryByText('Trip plan')).not.toBeInTheDocument();
 
-		const searchCalls = fetchSpy.mock.calls.filter((call) =>
-			String(call[0]).includes('/search')
-		);
+		const searchCalls = fetchSpy.mock.calls.filter((call) => String(call[0]).includes('/search'));
 		expect(searchCalls).toHaveLength(1);
 		expect(searchCalls[0][1].method).toBe('POST');
 		expect(JSON.parse(searchCalls[0][1].body).q).toBe('milk');

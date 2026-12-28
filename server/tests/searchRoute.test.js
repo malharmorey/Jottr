@@ -10,7 +10,9 @@ const ownerId = new mongoose.Types.ObjectId();
 const strangerId = new mongoose.Types.ObjectId();
 
 const tokenFor = (id, name = 'Search User') =>
-	jwt.sign({ user: { id: id.toString(), name } }, process.env.JWT_SECRET_KEY, { algorithm: 'HS256' });
+	jwt.sign({ user: { id: id.toString(), name } }, process.env.JWT_SECRET_KEY, {
+		algorithm: 'HS256',
+	});
 
 const ownerToken = tokenFor(ownerId);
 
@@ -18,7 +20,10 @@ const createNote = (title, description = 'Filler body', user = ownerId) =>
 	Note.create({ user, title, description });
 
 const search = (q, extra = {}) =>
-	request(app).post('/api/notes/search').set('auth-token', ownerToken).send({ q, ...extra });
+	request(app)
+		.post('/api/notes/search')
+		.set('auth-token', ownerToken)
+		.send({ q, ...extra });
 
 beforeAll(connectTestDb);
 afterAll(disconnectTestDb);
@@ -69,7 +74,7 @@ describe('POST /api/notes/search', () => {
 		expect((await search('.*')).body.notes).toHaveLength(0);
 	});
 
-	it('never returns another user\'s notes', async () => {
+	it("never returns another user's notes", async () => {
 		await createNote('Their milk note', 'Filler body', strangerId);
 		const res = await search('milk');
 		expect(res.body.notes).toHaveLength(0);

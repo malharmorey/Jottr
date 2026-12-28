@@ -40,22 +40,16 @@ describe('delete + undo flow', () => {
 
 		// note is hidden and an undo toast appears
 		await waitFor(() =>
-			expect(
-				screen.queryByText('Cancel the subscription')
-			).not.toBeInTheDocument()
+			expect(screen.queryByText('Cancel the subscription')).not.toBeInTheDocument()
 		);
 		expect(screen.getByText('Note deleted')).toBeInTheDocument();
 
 		// undo brings it back
 		await user.click(screen.getByRole('button', { name: /undo/i }));
-		expect(
-			await screen.findByText('Cancel the subscription')
-		).toBeInTheDocument();
+		expect(await screen.findByText('Cancel the subscription')).toBeInTheDocument();
 
 		// the real DELETE was never sent
-		const calledDelete = fetchSpy.mock.calls.some((c) =>
-			String(c[0]).includes('deletenote')
-		);
+		const calledDelete = fetchSpy.mock.calls.some((c) => String(c[0]).includes('deletenote'));
 		expect(calledDelete).toBe(false);
 	});
 });

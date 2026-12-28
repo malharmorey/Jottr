@@ -39,9 +39,7 @@ describe('NoteCard', () => {
 
 	it('hides the action buttons on the empty-state placeholder card', () => {
 		render(<NoteCard title='Nothing here' date='' />);
-		expect(screen.getByRole('button', { name: /edit note/i })).toHaveClass(
-			'hidden'
-		);
+		expect(screen.getByRole('button', { name: /edit note/i })).toHaveClass('hidden');
 	});
 });
 
@@ -68,9 +66,7 @@ describe('NoteCard icon tooltips', () => {
 		await screen.findByRole('tooltip');
 		await user.unhover(screen.getByRole('button', { name: /edit note/i }));
 
-		await waitFor(() =>
-			expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
-		);
+		await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
 	});
 
 	it('hovering never fires the button action', async () => {

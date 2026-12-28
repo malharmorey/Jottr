@@ -22,9 +22,7 @@ describe('Login', () => {
 		await user.type(screen.getByLabelText(/password/i), 'Secret1@');
 		await user.click(screen.getByRole('button', { name: /log in/i }));
 
-		await waitFor(() =>
-			expect(sessionStorage.getItem('token')).toBe('fake.jwt.token')
-		);
+		await waitFor(() => expect(sessionStorage.getItem('token')).toBe('fake.jwt.token'));
 	});
 
 	it('shows an error toast when the credentials are wrong', async () => {

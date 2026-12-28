@@ -26,16 +26,15 @@ const redactPII = (text = '') =>
 		// Reads each word once and keeps it when no email follows. A pattern that only matches
 		// emails starts again at each letter and needs quadratic time on long dotted text.
 		.replace(/\w[\w.+-]*(@[\w-]+\.[\w.-]*\w)?/g, (match, domain) =>
-			domain ? '[EMAIL ADDRESS]' : match,
+			domain ? '[EMAIL ADDRESS]' : match
 		)
 		.replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[SSN]')
 		.replace(/\b\d(?:[ -]?\d){12,15}\b/g, (match) =>
-			luhnValid(match.replace(/\D/g, '')) ? '[CARD NUMBER]' : match,
+			luhnValid(match.replace(/\D/g, '')) ? '[CARD NUMBER]' : match
 		)
 		.replace(/\(?\+?\d[\d\s()-]{6,}\d/g, (match) => {
 			const digits = match.replace(/\D/g, '');
-			const looksLikePhone =
-				digits.length >= 7 && digits.length <= 15 && /[\s()+-]/.test(match);
+			const looksLikePhone = digits.length >= 7 && digits.length <= 15 && /[\s()+-]/.test(match);
 			return looksLikePhone ? '[PHONE NUMBER]' : match;
 		})
 		.replace(/\b\d{9,}\b/g, '[NUMBER]');
@@ -52,7 +51,7 @@ const LABEL_WORDS = {
 const scrubLabels = (text) =>
 	text.replace(
 		/\[(?:EMAIL ADDRESS|PHONE NUMBER|CARD NUMBER|SSN|NUMBER)\]/g,
-		(match) => LABEL_WORDS[match],
+		(match) => LABEL_WORDS[match]
 	);
 
 const INSTRUCTIONS = `You summarize notes for a personal notes app. Your ONLY job is to write a short, factual summary of the note below.

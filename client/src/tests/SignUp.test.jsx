@@ -24,17 +24,12 @@ describe('SignUp', () => {
 		await user.type(screen.getByLabelText(/password/i), 'Secret1@');
 		await user.click(screen.getByRole('button', { name: /sign up/i }));
 
-		await waitFor(() =>
-			expect(sessionStorage.getItem('token')).toBe('new.jwt.token')
-		);
+		await waitFor(() => expect(sessionStorage.getItem('token')).toBe('new.jwt.token'));
 	});
 
 	it('surfaces a field error from the validator errors[] array', async () => {
 		const user = userEvent.setup();
-		mockFetchOnce(
-			{ success: false, errors: [{ msg: 'Email already in use' }] },
-			false
-		);
+		mockFetchOnce({ success: false, errors: [{ msg: 'Email already in use' }] }, false);
 		renderWithProviders(
 			<>
 				<AlertToaster />

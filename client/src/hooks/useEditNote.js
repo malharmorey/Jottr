@@ -25,12 +25,10 @@ export const useEditNote = () => {
 							pages: old.pages.map((page) => ({
 								...page,
 								notes: page.notes.map((note) =>
-									note._id === id
-										? { ...note, title, description, tag, date: Date.now() }
-										: note
+									note._id === id ? { ...note, title, description, tag, date: Date.now() } : note
 								),
 							})),
-					  }
+						}
 					: old
 			);
 			return { previous };

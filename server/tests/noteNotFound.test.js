@@ -16,7 +16,10 @@ const token = jwt.sign(
 );
 const body = { title: 'New title', description: 'New description text' };
 const routes = [
-	['update', (id) => request(app).put(`/api/notes/updatenote/${id}`).set('auth-token', token).send(body)],
+	[
+		'update',
+		(id) => request(app).put(`/api/notes/updatenote/${id}`).set('auth-token', token).send(body),
+	],
 	['delete', (id) => request(app).delete(`/api/notes/deletenote/${id}`).set('auth-token', token)],
 	['summarize', (id) => request(app).post(`/api/notes/summarize/${id}`).set('auth-token', token)],
 ];

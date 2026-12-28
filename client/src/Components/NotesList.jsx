@@ -66,11 +66,7 @@ function NotesList({ searchQuery = '' }) {
 						<div className='w-full md:w-1/2' key={note._id}>
 							<NoteCard
 								title={note.title ? note.title : 'No title available'}
-								description={
-									note.description
-										? note.description
-										: 'No description available'
-								}
+								description={note.description ? note.description : 'No description available'}
 								tag={note.tag}
 								date={note.date}
 								id={note._id}

@@ -2,7 +2,9 @@ import { redactPII, scrubLabels } from '../lib/summarize.js';
 
 describe('redactPII', () => {
 	it('redacts email addresses', () => {
-		expect(redactPII('reach me at jo.doe+work@mail.co.in today')).toBe('reach me at [EMAIL ADDRESS] today');
+		expect(redactPII('reach me at jo.doe+work@mail.co.in today')).toBe(
+			'reach me at [EMAIL ADDRESS] today'
+		);
 	});
 
 	it('redacts SSNs', () => {
@@ -10,11 +12,15 @@ describe('redactPII', () => {
 	});
 
 	it('redacts Luhn-valid card numbers', () => {
-		expect(redactPII('paid with 4111 1111 1111 1111 yesterday')).toBe('paid with [CARD NUMBER] yesterday');
+		expect(redactPII('paid with 4111 1111 1111 1111 yesterday')).toBe(
+			'paid with [CARD NUMBER] yesterday'
+		);
 	});
 
 	it('leaves a Luhn-invalid digit run alone', () => {
-		expect(redactPII('tracking 4111 1111 1111 1112 shipped')).toBe('tracking 4111 1111 1111 1112 shipped');
+		expect(redactPII('tracking 4111 1111 1111 1112 shipped')).toBe(
+			'tracking 4111 1111 1111 1112 shipped'
+		);
 	});
 
 	it('redacts phone numbers', () => {
@@ -58,7 +64,9 @@ describe('redactPII', () => {
 
 describe('scrubLabels', () => {
 	it('rewrites redaction tokens to plain words', () => {
-		expect(scrubLabels('sent to [EMAIL ADDRESS] and [PHONE NUMBER]')).toBe('sent to an email address and a phone number');
+		expect(scrubLabels('sent to [EMAIL ADDRESS] and [PHONE NUMBER]')).toBe(
+			'sent to an email address and a phone number'
+		);
 	});
 
 	it('covers the card, ssn and number tokens', () => {

@@ -52,7 +52,9 @@ router.get('/getallnotes', fetchuser, async (req, res) => {
 		if (cursor) filter._id = { $lt: cursor };
 
 		// fetch one extra to know whether another page exists
-		const batch = await Note.find(filter).sort({ _id: -1 }).limit(limit + 1);
+		const batch = await Note.find(filter)
+			.sort({ _id: -1 })
+			.limit(limit + 1);
 		const notes = batch.slice(0, limit);
 		const nextCursor = batch.length > limit ? notes[notes.length - 1]._id : null;
 		res.json({ success: true, notes, nextCursor });
@@ -173,11 +175,7 @@ router.put(
 			}
 
 			// Updating note
-			await Note.findByIdAndUpdate(
-				req.params.id,
-				{ $set: newNote },
-				{ runValidators: true }
-			);
+			await Note.findByIdAndUpdate(req.params.id, { $set: newNote }, { runValidators: true });
 			res.json({
 				success: true,
 				message: 'Your note has been updated successfully',
@@ -250,7 +248,9 @@ router.post('/search', searchLimiter, fetchuser, async (req, res) => {
 	// JSON can deliver q as an array/object — only a plain string may reach trim
 	const q = typeof req.body.q === 'string' ? req.body.q.trim() : '';
 	if (!q || q.length > 100) {
-		return res.status(400).json({ success: false, message: 'Search text must be 1 to 100 characters' });
+		return res
+			.status(400)
+			.json({ success: false, message: 'Search text must be 1 to 100 characters' });
 	}
 	try {
 		const parsed = parseInt(req.body.limit, 10);
@@ -262,7 +262,9 @@ router.post('/search', searchLimiter, fetchuser, async (req, res) => {
 		const filter = { user: req.user.id, title: new RegExp(escapeRegex(q), 'i') };
 		if (cursor) filter._id = { $lt: cursor };
 
-		const batch = await Note.find(filter).sort({ _id: -1 }).limit(limit + 1);
+		const batch = await Note.find(filter)
+			.sort({ _id: -1 })
+			.limit(limit + 1);
 		const notes = batch.slice(0, limit);
 		const nextCursor = batch.length > limit ? notes[notes.length - 1]._id : null;
 		res.json({ success: true, notes, nextCursor });
