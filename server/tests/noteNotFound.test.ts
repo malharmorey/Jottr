@@ -1,21 +1,17 @@
 import request from 'supertest';
-import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 
-vi.mock('../lib/summarize.ts', () => ({ default: vi.fn() }));
+vi.mock('../lib/summarize.ts', () => ({ default: vi.fn<typeof summarizeNote>() }));
 
 import summarizeNote from '../lib/summarize.ts';
 import app from '../app.ts';
 import Note from '../models/Note.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
+import { signToken } from './replies.ts';
 
-const token = jwt.sign(
-	{ user: { id: new mongoose.Types.ObjectId().toString(), name: 'Owner' } },
-	process.env.JWT_SECRET_KEY,
-	{ algorithm: 'HS256' }
-);
+const token = signToken(new mongoose.Types.ObjectId(), 'Owner');
 const body = { title: 'New title', description: 'New description text' };
-const routes = [
+const routes: [string, (id: string) => request.Test][] = [
 	[
 		'update',
 		(id) => request(app).put(`/api/notes/updatenote/${id}`).set('auth-token', token).send(body),
@@ -38,9 +34,10 @@ describe.each(routes)('%s', (_name, send) => {
 		for (const id of ['not-an-id', new mongoose.Types.ObjectId().toString(), other.id]) {
 			const res = await send(id);
 			expect(res.status).toBe(404);
-			expect(res.body).toEqual({ success: false, message: 'Note not found' });
+			const reply: unknown = res.body;
+			expect(reply).toEqual({ success: false, message: 'Note not found' });
 		}
-		expect((await Note.findById(other.id)).title).toBe('Trip plan');
+		expect((await Note.findById(other.id).orFail()).title).toBe('Trip plan');
 		expect(summarizeNote).not.toHaveBeenCalled();
 	});
 });

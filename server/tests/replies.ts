@@ -1,3 +1,4 @@
+import type { Message, TextBlock } from '@anthropic-ai/sdk/resources/messages';
 import jwt from 'jsonwebtoken';
 import type { Types } from 'mongoose';
 import { requireEnv } from '../lib/env.ts';
@@ -8,11 +9,25 @@ type AnyReply = { body: unknown };
 const fieldOf = ({ body }: AnyReply, field: string): unknown =>
 	isRecord(body) ? body[field] : undefined;
 
-const recordsIn = (value: unknown): Record<string, unknown>[] =>
-	Array.isArray(value) ? value.filter(isRecord) : [];
+const isUnknownArray = (value: unknown): value is unknown[] => Array.isArray(value);
 
-// The parts of a reply that the tests look at. A missing part is undefined or an empty list,
-// so a test that needs it fails.
+const recordsIn = (value: unknown): Record<string, unknown>[] => {
+	if (!isUnknownArray(value) || !value.every(isRecord)) {
+		throw new Error(`Not a list of records: ${JSON.stringify(value)}`);
+	}
+	return value;
+};
+
+// The parts of an AI reply that the app reads
+export type AiReply = {
+	stop_reason: Message['stop_reason'];
+	content: Pick<TextBlock, 'type' | 'text'>[];
+};
+
+export type SignupFields = { name: string; email: string; password: string };
+
+// The parts of a reply that the tests look at. A missing part is undefined, and a missing or
+// broken list throws, so a test that needs it fails.
 export const successOf = (reply: AnyReply): unknown => fieldOf(reply, 'success');
 export const messageOf = (reply: AnyReply): unknown => fieldOf(reply, 'message');
 export const authTokenOf = (reply: AnyReply): unknown => fieldOf(reply, 'authToken');

@@ -1,7 +1,10 @@
+import type { Message, TextBlock } from '@anthropic-ai/sdk/resources/messages';
+import { isRecord } from '../lib/guards.ts';
+
 // The other summary tests replace the whole AI package. These use the real one with a fake
 // network, so they notice when a new version of the package changes its errors or requests.
 const fetchMock = vi.hoisted(() => {
-	const mock = vi.fn();
+	const mock = vi.fn<typeof fetch>();
 	// the package takes fetch when the client is made, so this must run before the import
 	globalThis.fetch = mock;
 	return mock;
@@ -10,12 +13,15 @@ const fetchMock = vi.hoisted(() => {
 const { default: summarizeNote } = await import('../lib/summarize.ts');
 
 const note = { title: 'Trip', description: 'Pack bags', tag: 'travel' };
-const reply = (status, body) =>
+const reply = (status: number, body: unknown) =>
 	new Response(JSON.stringify(body), {
 		status,
 		headers: { 'content-type': 'application/json', 'retry-after-ms': '1' },
 	});
-const message = (content, stop_reason = 'end_turn') => ({
+const message = (
+	content: Pick<TextBlock, 'type' | 'text'>[],
+	stop_reason: Message['stop_reason'] = 'end_turn'
+) => ({
 	id: 'msg_1',
 	type: 'message',
 	role: 'assistant',
@@ -39,9 +45,11 @@ describe('summarizeNote with the real AI package', () => {
 		);
 		expect(await summarizeNote(note)).toBe('Pack bags.');
 
-		const [url, init] = fetchMock.mock.calls[0];
-		expect(String(url)).toMatch(/\/v1\/messages$/);
-		expect(JSON.parse(init.body)).toMatchObject({
+		const [url, init] = fetchMock.mock.calls[0] ?? [];
+		if (typeof init?.body !== 'string') throw new Error('The request has no text body');
+		const body: unknown = JSON.parse(init.body);
+		expect(url instanceof Request ? url.url : String(url)).toMatch(/\/v1\/messages$/);
+		expect(body).toMatchObject({
 			model: 'claude-haiku-5-5',
 			max_tokens: 300,
 			thinking: { type: 'disabled' },
@@ -62,7 +70,8 @@ describe('summarizeNote with the real AI package', () => {
 
 	it('gives no friendly message for a request error', async () => {
 		fetchMock.mockImplementation(async () => reply(400, failure));
-		const error = await summarizeNote(note).catch((err) => err);
+		const error = await summarizeNote(note).catch((err: unknown) => err);
+		if (!isRecord(error)) throw new Error('The summary did not fail with an error');
 		expect(error.status).toBe(400);
 		expect(error.statusCode).toBeUndefined();
 	});

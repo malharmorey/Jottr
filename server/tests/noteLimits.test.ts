@@ -1,19 +1,13 @@
 import request from 'supertest';
-import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import app from '../app.ts';
 import Note from '../models/Note.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
+import { messageOf, signToken } from './replies.ts';
 
 const HOUR = 60 * 60 * 1000;
 const userId = new mongoose.Types.ObjectId();
-const token = jwt.sign(
-	{ user: { id: userId.toString(), name: 'Limit User' } },
-	process.env.JWT_SECRET_KEY,
-	{
-		algorithm: 'HS256',
-	}
-);
+const token = signToken(userId, 'Limit User');
 
 const addNote = () =>
 	request(app)
@@ -22,11 +16,11 @@ const addNote = () =>
 		.send({ title: 'One more', description: 'One more note' });
 
 // the first 4 bytes of an ObjectId are its creation time
-const idFrom = (hoursAgo) => {
+const idFrom = (hoursAgo: number) => {
 	const time = Math.floor((Date.now() - hoursAgo * HOUR) / 1000).toString(16);
 	return new mongoose.Types.ObjectId(time + new mongoose.Types.ObjectId().toString().slice(8));
 };
-const seed = (count, hoursAgo, user = userId) =>
+const seed = (count: number, hoursAgo: number, user = userId) =>
 	Note.insertMany(
 		Array.from({ length: count }, () => ({
 			_id: idFrom(hoursAgo),
@@ -47,7 +41,7 @@ describe('note limits', () => {
 
 		const blocked = await addNote();
 		expect(blocked.status).toBe(429);
-		expect(blocked.body.message).toBe('You can add 50 notes in 24 hours. Please try again later.');
+		expect(messageOf(blocked)).toBe('You can add 50 notes in 24 hours. Please try again later.');
 		expect(await Note.countDocuments()).toBe(50);
 	});
 
@@ -62,7 +56,7 @@ describe('note limits', () => {
 
 		const blocked = await addNote();
 		expect(blocked.status).toBe(403);
-		expect(blocked.body.message).toBe(
+		expect(messageOf(blocked)).toBe(
 			'You have reached the limit of 1,000 notes. Delete some notes to add new ones.'
 		);
 
@@ -77,6 +71,7 @@ describe('note limits', () => {
 
 	it('still allows an edit at the limit', async () => {
 		const [note] = await seed(50, 1);
+		if (!note) throw new Error('No note was made');
 		const res = await request(app)
 			.put(`/api/notes/updatenote/${note.id}`)
 			.set('auth-token', token)

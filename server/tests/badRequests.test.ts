@@ -1,24 +1,20 @@
-import request from 'supertest';
-import jwt from 'jsonwebtoken';
+import request, { type Test } from 'supertest';
 import mongoose from 'mongoose';
 import app from '../app.ts';
+import { messageOf, signToken } from './replies.ts';
 
-const token = jwt.sign(
-	{ user: { id: new mongoose.Types.ObjectId().toString(), name: 'Bad Request' } },
-	process.env.JWT_SECRET_KEY,
-	{ algorithm: 'HS256' }
-);
+const token = signToken(new mongoose.Types.ObjectId(), 'Bad Request');
 
 afterEach(() => vi.restoreAllMocks());
 
 describe('requests without a usable body', () => {
-	it.each([
+	it.each<[string, (req: Test) => Test]>([
 		['no body', (req) => req],
 		['a text body', (req) => req.set('Content-Type', 'text/plain').send('milk')],
 	])('search refuses %s', async (_case, send) => {
 		const res = await send(request(app).post('/api/notes/search').set('auth-token', token));
 		expect(res.status).toBe(400);
-		expect(res.body.message).toMatch(/1 to 100 characters/);
+		expect(messageOf(res)).toMatch(/1 to 100 characters/);
 	});
 
 	it.each(['/api/auth/login', '/api/auth/createUser'])('%s refuses no body', async (path) => {
@@ -37,16 +33,17 @@ describe('broken JSON', () => {
 	it('gets a clean JSON reply', async () => {
 		const res = await send();
 		expect(res.status).toBe(400);
-		expect(res.body).toEqual({ success: false, message: 'Invalid request' });
+		const body: unknown = res.body;
+		expect(body).toEqual({ success: false, message: 'Invalid request' });
 	});
 
 	it('never puts the password in the log', async () => {
 		// Express logs nothing in its test mode, so this must run as in production
-		const mode = app.get('env');
+		const mode: unknown = app.get('env');
 		app.set('env', 'production');
-		const logged = [];
-		for (const method of ['error', 'warn', 'log', 'info']) {
-			vi.spyOn(console, method).mockImplementation((...args) => logged.push(...args));
+		const logged: unknown[] = [];
+		for (const method of ['error', 'warn', 'log', 'info'] as const) {
+			vi.spyOn(console, method).mockImplementation((...args: unknown[]) => logged.push(...args));
 		}
 		try {
 			await send();

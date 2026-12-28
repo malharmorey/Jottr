@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import app from '../app.ts';
 import User from '../models/User.ts';
 import { connectTestDb, disconnectTestDb } from './db.ts';
+import { messageOf } from './replies.ts';
 
 beforeAll(connectTestDb);
 afterAll(disconnectTestDb);
@@ -23,7 +24,7 @@ describe('auth rate limits', () => {
 			.post('/api/auth/login')
 			.send({ email: 'limit@jottr.app', password: 'Correct@123' });
 		expect(blocked.status).toBe(429);
-		expect(blocked.body.message).toMatch(/try again in 15 minutes/);
+		expect(messageOf(blocked)).toMatch(/try again in 15 minutes/);
 	});
 
 	it('blocks the 6th successful signup of the day', async () => {
@@ -38,6 +39,6 @@ describe('auth rate limits', () => {
 			.post('/api/auth/createUser')
 			.send({ name: 'Signup User', email: 'many5@jottr.app', password: 'Sup3r@secret' });
 		expect(blocked.status).toBe(429);
-		expect(blocked.body.message).toMatch(/Daily signup limit/);
+		expect(messageOf(blocked)).toMatch(/Daily signup limit/);
 	});
 });

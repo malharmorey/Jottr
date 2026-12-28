@@ -2,8 +2,9 @@ import request from 'supertest';
 import app from '../app.ts';
 import User from '../models/User.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
+import { messageOf } from './replies.ts';
 
-const signup = (email) =>
+const signup = (email: string) =>
 	request(app)
 		.post('/api/auth/createUser')
 		.send({ name: 'Case User', email, password: 'Sup3r@secret' });
@@ -15,7 +16,7 @@ beforeEach(clearTestDb);
 describe('one account for each email', () => {
 	it('stores the email in lower case and logs in with any capitals', async () => {
 		expect((await signup('Asha@Jottr.App')).status).toBe(200);
-		expect((await User.findOne()).email).toBe('asha@jottr.app');
+		expect((await User.findOne().orFail()).email).toBe('asha@jottr.app');
 
 		const res = await request(app)
 			.post('/api/auth/login')
@@ -27,13 +28,14 @@ describe('one account for each email', () => {
 		await signup('asha@jottr.app');
 		const res = await signup('Asha@jottr.app');
 		expect(res.status).toBe(400);
-		expect(res.body.message).toMatch(/already in use/i);
+		expect(messageOf(res)).toMatch(/already in use/i);
 	});
 
 	it('makes one account when two signups arrive together', async () => {
 		const replies = await Promise.all([signup('two@jottr.app'), signup('two@jottr.app')]);
 		expect(replies.map((r) => r.status).sort((a, b) => a - b)).toEqual([200, 400]);
-		expect(replies.find((r) => r.status === 400).body.message).toMatch(/already in use/i);
+		const refused = replies.find((r) => r.status === 400);
+		expect(messageOf({ body: refused?.body })).toMatch(/already in use/i);
 		expect(await User.countDocuments()).toBe(1);
 	});
 });

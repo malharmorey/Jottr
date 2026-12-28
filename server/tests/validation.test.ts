@@ -1,6 +1,6 @@
 import { formatMaxLengthError } from '../lib/validation.ts';
 
-const maxlengthError = (...fields) => ({
+const maxlengthError = (...fields: string[]) => ({
 	errors: Object.fromEntries(fields.map((field) => [field, { kind: 'maxlength' }])),
 });
 

@@ -4,7 +4,8 @@ import app from '../app.ts';
 import User from '../models/User.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
 
-const login = (email, password) => request(app).post('/api/auth/login').send({ email, password });
+const login = (email: string, password: string) =>
+	request(app).post('/api/auth/login').send({ email, password });
 
 beforeAll(connectTestDb);
 afterAll(disconnectTestDb);
@@ -24,7 +25,9 @@ describe('failed login', () => {
 		const unknownEmail = await login('nobody@jottr.app', 'Wrong@secret1');
 
 		expect(unknownEmail.status).toBe(wrongPassword.status);
-		expect(unknownEmail.body).toEqual(wrongPassword.body);
+		const unknownEmailBody: unknown = unknownEmail.body;
+		const wrongPasswordBody: unknown = wrongPassword.body;
+		expect(unknownEmailBody).toEqual(wrongPasswordBody);
 		expect(compare).toHaveBeenCalledTimes(2);
 		// a cheaper hash for the unknown email would answer faster
 		expect(compare.mock.calls.map(([, hash]) => bcrypt.getRounds(hash))).toEqual([10, 10]);

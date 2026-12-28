@@ -1,25 +1,20 @@
 import request from 'supertest';
-import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import app from '../app.ts';
 import Note from '../models/Note.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
+import { nextCursorOf, notesOf, signToken } from './replies.ts';
 
 // searchLimiter allows 30 hits/min per file-level bucket — this suite stays well under
 const ownerId = new mongoose.Types.ObjectId();
 const strangerId = new mongoose.Types.ObjectId();
 
-const tokenFor = (id, name = 'Search User') =>
-	jwt.sign({ user: { id: id.toString(), name } }, process.env.JWT_SECRET_KEY, {
-		algorithm: 'HS256',
-	});
+const ownerToken = signToken(ownerId, 'Search User');
 
-const ownerToken = tokenFor(ownerId);
-
-const createNote = (title, description = 'Filler body', user = ownerId) =>
+const createNote = (title: string, description = 'Filler body', user = ownerId) =>
 	Note.create({ user, title, description });
 
-const search = (q, extra = {}) =>
+const search = (q: unknown, extra: { limit?: number; cursor?: unknown } = {}) =>
 	request(app)
 		.post('/api/notes/search')
 		.set('auth-token', ownerToken)
@@ -40,8 +35,8 @@ describe('POST /api/notes/search', () => {
 		await createNote('Trip plan', 'Buy milk before leaving');
 		const res = await search('milk');
 		expect(res.status).toBe(200);
-		expect(res.body.notes.map((n) => n.title)).toEqual(['MILK run']);
-		expect(res.body.nextCursor).toBeNull();
+		expect(notesOf(res).map((n) => n.title)).toEqual(['MILK run']);
+		expect(nextCursorOf(res)).toBeNull();
 	});
 
 	it('returns matches newest first', async () => {
@@ -49,7 +44,7 @@ describe('POST /api/notes/search', () => {
 		await createNote('Bread list');
 		await createNote('Milk two');
 		const res = await search('milk');
-		expect(res.body.notes.map((n) => n.title)).toEqual(['Milk two', 'Milk one']);
+		expect(notesOf(res).map((n) => n.title)).toEqual(['Milk two', 'Milk one']);
 	});
 
 	it('pages matches with the cursor, no overlap and no gap', async () => {
@@ -57,27 +52,25 @@ describe('POST /api/notes/search', () => {
 		await createNote('Bread list');
 
 		const first = await search('milk', { limit: 2 });
-		expect(first.body.notes).toHaveLength(2);
-		const second = await search('milk', { limit: 2, cursor: first.body.nextCursor });
-		const third = await search('milk', { limit: 2, cursor: second.body.nextCursor });
+		expect(notesOf(first)).toHaveLength(2);
+		const second = await search('milk', { limit: 2, cursor: nextCursorOf(first) });
+		const third = await search('milk', { limit: 2, cursor: nextCursorOf(second) });
 
-		const titles = [...first.body.notes, ...second.body.notes, ...third.body.notes].map(
-			(n) => n.title
-		);
+		const titles = [...notesOf(first), ...notesOf(second), ...notesOf(third)].map((n) => n.title);
 		expect(titles).toEqual(['Milk 5', 'Milk 4', 'Milk 3', 'Milk 2', 'Milk 1']);
-		expect(third.body.nextCursor).toBeNull();
+		expect(nextCursorOf(third)).toBeNull();
 	});
 
 	it('treats regex characters as plain text', async () => {
 		await createNote('Budget (2026)');
-		expect((await search('(2026)')).body.notes).toHaveLength(1);
-		expect((await search('.*')).body.notes).toHaveLength(0);
+		expect(notesOf(await search('(2026)'))).toHaveLength(1);
+		expect(notesOf(await search('.*'))).toHaveLength(0);
 	});
 
 	it("never returns another user's notes", async () => {
 		await createNote('Their milk note', 'Filler body', strangerId);
 		const res = await search('milk');
-		expect(res.body.notes).toHaveLength(0);
+		expect(notesOf(res)).toHaveLength(0);
 	});
 
 	it('rejects an empty or whitespace query', async () => {

@@ -1,17 +1,22 @@
 import request from 'supertest';
-import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
+import type { MessageCreateParamsNonStreaming } from '@anthropic-ai/sdk/resources/messages';
+import { signToken, type AiReply } from './replies.ts';
 
-const { create } = vi.hoisted(() => ({ create: vi.fn() }));
+const { create } = vi.hoisted(() => ({
+	create: vi.fn<(params: MessageCreateParamsNonStreaming) => Promise<AiReply>>(),
+}));
 
 // Only the SDK client is mocked, so the real helper and the real route run together
 vi.mock('@anthropic-ai/sdk', () => {
 	class Anthropic {
-		constructor() {
-			this.messages = { create };
-		}
+		static APIConnectionError = class extends Error {
+			constructor({ message }: { message: string }) {
+				super(message);
+			}
+		};
+		messages = { create };
 	}
-	Anthropic.APIConnectionError = class extends Error {};
 	return { default: Anthropic };
 });
 
@@ -22,13 +27,7 @@ const { default: SummaryUsage } = await import('../models/SummaryUsage.ts');
 const { connectTestDb, clearTestDb, disconnectTestDb } = await import('./db.ts');
 
 const userId = new mongoose.Types.ObjectId();
-const token = jwt.sign(
-	{ user: { id: userId.toString(), name: 'Quota User' } },
-	process.env.JWT_SECRET_KEY,
-	{
-		algorithm: 'HS256',
-	}
-);
+const token = signToken(userId, 'Quota User');
 
 const summarize = async () => {
 	const note = await Note.create({ user: userId, title: 'Trip plan', description: 'Pack bags' });
@@ -44,7 +43,7 @@ beforeEach(async () => {
 });
 
 describe('daily summary count', () => {
-	it.each([
+	it.each<[string, AiReply, number]>([
 		['refuses the note', { stop_reason: 'refusal', content: [] }, 422],
 		['answers without text', { stop_reason: 'end_turn', content: [] }, 502],
 	])('goes up when the AI %s', async (_case, reply, status) => {
@@ -56,7 +55,7 @@ describe('daily summary count', () => {
 	it.each([
 		['is busy', () => Object.assign(new Error('busy'), { status: 529 }), 503],
 		['limits our requests', () => Object.assign(new Error('slow down'), { status: 429 }), 503],
-		['can not be reached', () => new Anthropic.APIConnectionError('no network'), 503],
+		['can not be reached', () => new Anthropic.APIConnectionError({ message: 'no network' }), 503],
 		['rejects our request', () => Object.assign(new Error('bad request'), { status: 400 }), 502],
 	])('stays the same when the AI service %s', async (_case, error, status) => {
 		create.mockRejectedValue(error());

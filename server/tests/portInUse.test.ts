@@ -6,10 +6,13 @@ it('stops with an error when the port is in use', async () => {
 	const blocker = net.createServer().listen(0);
 	await new Promise((resolve) => blocker.once('listening', resolve));
 
+	const address = blocker.address();
+	if (address === null || typeof address === 'string') throw new Error('No port in use');
+
 	const child = spawn(process.execPath, ['index.ts'], {
 		env: {
 			PATH: process.env.PATH,
-			PORT: String(blocker.address().port),
+			PORT: String(address.port),
 			DOTENV_CONFIG_PATH: '/dev/null',
 			MONGO_USERNAME: 'x',
 			MONGO_PASSWORD: 'x',
@@ -21,8 +24,8 @@ it('stops with an error when the port is in use', async () => {
 		},
 	});
 	let output = '';
-	child.stdout.on('data', (chunk) => (output += chunk));
-	child.stderr.on('data', (chunk) => (output += chunk));
+	child.stdout.on('data', (chunk: unknown) => (output += String(chunk)));
+	child.stderr.on('data', (chunk: unknown) => (output += String(chunk)));
 
 	const code = await new Promise((resolve) => child.once('exit', resolve));
 	blocker.close();
