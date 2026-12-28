@@ -34,6 +34,12 @@ describe('broken JSON', () => {
 			.set('Content-Type', 'application/json')
 			.send('{"email":"jo@jottr.app","password":"Secret#1"');
 
+	it('gets a clean JSON reply', async () => {
+		const res = await send();
+		expect(res.status).toBe(400);
+		expect(res.body).toEqual({ success: false, message: 'Invalid request' });
+	});
+
 	it('never puts the password in the log', async () => {
 		// Express logs nothing in its test mode, so this must run as in production
 		const mode = app.get('env');
@@ -44,6 +50,8 @@ describe('broken JSON', () => {
 		}
 		try {
 			await send();
+			// Express writes its log a moment after the reply
+			await new Promise((resolve) => setTimeout(resolve, 50));
 			// what the console would print, with all details of an error object
 			const { inspect } = await import('node:util');
 			expect(logged.map((entry) => inspect(entry, { depth: 5 })).join('\n')).not.toContain(

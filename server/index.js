@@ -20,6 +20,7 @@ if (missing.length) {
 connectToMongo();
 const port = process.env.PORT || 8080;
 
-app.listen(port, () => {
+app.listen(port, (error) => {
+	if (error) throw error;
 	console.log(`Jottr app listening on port ${port}`);
 });
