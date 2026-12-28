@@ -1,0 +1,11 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = tab
+insert_final_newline = true
+
+[{client/package.json,client/package-lock.json,*.yml,*.toml,*.md}]
+indent_style = space
+indent_size = 2

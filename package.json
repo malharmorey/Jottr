@@ -7,9 +7,16 @@
 	"description": "AI-powered note-taking app",
 	"main": "index.js",
 	"scripts": {
+		"prepare": "husky",
+		"format": "git ls-files -z | xargs -0 prettier --write --ignore-unknown",
 		"test": "echo \"Error: no test specified\" && exit 1",
 		"dev": "concurrently \"cd server && nodemon ./index.js \" \"cd client && npm run dev\" "
 	},
 	"author": "Malhar",
-	"license": "MIT"
+	"license": "MIT",
+	"devDependencies": {
+		"husky": "9.1.7",
+		"lint-staged": "17.7.1",
+		"prettier": "3.10.3"
+	}
 }
