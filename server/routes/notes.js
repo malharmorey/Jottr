@@ -243,18 +243,19 @@ router.post('/summarize/:id', summarizeLimiter, fetchuser, async (req, res) => {
 });
 
 //---------------------------------ROUTE 6---------------------------------
-// Searching a user's notes by title, paged like getallnotes : GET "api/notes/search?q=".Login required
-router.get('/search', searchLimiter, fetchuser, async (req, res) => {
-	// qs can deliver q as an array/object — only a plain string may reach trim
-	const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+// Searching a user's notes by title, paged like getallnotes : POST "api/notes/search".Login required
+// POST, because a URL stays in the request logs and the search text is private
+router.post('/search', searchLimiter, fetchuser, async (req, res) => {
+	const { cursor } = req.body;
+	// JSON can deliver q as an array/object — only a plain string may reach trim
+	const q = typeof req.body.q === 'string' ? req.body.q.trim() : '';
 	if (!q || q.length > 100) {
 		return res.status(400).json({ success: false, message: 'Search text must be 1 to 100 characters' });
 	}
 	try {
-		const parsed = parseInt(req.query.limit, 10);
+		const parsed = parseInt(req.body.limit, 10);
 		const limit = parsed > 0 ? Math.min(parsed, 50) : 20;
-		const { cursor } = req.query;
-		if (cursor && !mongoose.isValidObjectId(cursor)) {
+		if (cursor && (typeof cursor !== 'string' || !mongoose.isValidObjectId(cursor))) {
 			return res.status(400).json({ success: false, message: 'Invalid cursor' });
 		}
 

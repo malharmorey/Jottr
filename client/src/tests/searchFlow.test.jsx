@@ -16,11 +16,11 @@ const note = (id, title) => ({
 
 // getallnotes serves the full list; /search answers per q
 const mockNotesAndSearch = () =>
-	vi.spyOn(global, 'fetch').mockImplementation((url) => {
+	vi.spyOn(global, 'fetch').mockImplementation((url, options) => {
 		const s = String(url);
 		let body;
 		if (s.includes('/search')) {
-			const q = new URL(s, 'http://test').searchParams.get('q');
+			const { q } = JSON.parse(options.body);
 			body =
 				q === 'milk'
 					? { success: true, notes: [note('s1', 'Milk plans')], nextCursor: null }
@@ -68,7 +68,10 @@ describe('note search flow', () => {
 			String(call[0]).includes('/search')
 		);
 		expect(searchCalls).toHaveLength(1);
-		expect(String(searchCalls[0][0])).toContain('q=milk');
+		expect(searchCalls[0][1].method).toBe('POST');
+		expect(JSON.parse(searchCalls[0][1].body).q).toBe('milk');
+		// request logs keep the URL, so the search word must not be in it
+		expect(String(searchCalls[0][0])).not.toContain('milk');
 	});
 
 	it('clearing with the x restores the full list', async () => {

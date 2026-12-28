@@ -35,11 +35,15 @@ export const getNotes = (token, cursor) =>
 		'Unable to load your notes'
 	);
 
-// GET one page of the user's notes whose titles match q → { success, notes, nextCursor }
+// POST a search → one page of the user's notes whose titles match q → { success, notes, nextCursor }
 export const searchNotes = (token, q, cursor) =>
 	request(
-		`${host}/api/notes/search?q=${encodeURIComponent(q)}&limit=20${cursor ? `&cursor=${cursor}` : ''}`,
-		{ method: 'GET', headers: headers(token) },
+		`${host}/api/notes/search`,
+		{
+			method: 'POST',
+			headers: headers(token),
+			body: JSON.stringify({ q, limit: 20, cursor }),
+		},
 		'Unable to search your notes'
 	);
 
