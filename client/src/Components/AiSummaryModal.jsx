@@ -78,6 +78,9 @@ function AiSummaryModal() {
 			) : summary ? (
 				<p className='font-secondary text-[1.1rem]'>{summary}</p>
 			) : null}
+			<p className='mt-4 font-secondary text-[0.8rem] text-white/65'>
+				AI can make mistakes. Uses a third-party AI provider.
+			</p>
 		</Modal>
 	);
 }
