@@ -71,6 +71,9 @@ const toPromptText = (text) => redactPII(text ?? '').replace(/</g, '&lt;');
 const buildPrompt = ({ title, description, tag }) =>
 	`<title>${toPromptText(title)}</title>\n<tags>${toPromptText(tag)}</tags>\n<note>\n${toPromptText(description)}\n</note>`;
 
+// The AI did the work but gave no summary, so the request counts toward the daily limit
+const answered = (err) => Object.assign(err, { answered: true });
+
 // Failure the route can surface to the user as-is (no provider details)
 const summaryError = (message, statusCode) => {
 	const err = new Error(message);
@@ -96,11 +99,11 @@ const summarizeNote = async ({ title, description, tag }) => {
 	}
 
 	if (message.stop_reason === 'refusal') {
-		throw summaryError('This note can not be summarized', 422);
+		throw answered(summaryError('This note can not be summarized', 422));
 	}
 	const summary = message.content.find((block) => block.type === 'text')?.text?.trim();
 	if (!summary) {
-		throw new Error('AI returned an empty summary');
+		throw answered(new Error('AI returned an empty summary'));
 	}
 	return scrubLabels(summary).replace(/&lt;/g, '<');
 };

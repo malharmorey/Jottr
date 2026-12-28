@@ -230,7 +230,7 @@ router.post('/summarize/:id', summarizeLimiter, fetchuser, async (req, res) => {
 			const summary = await summarizeNote(note);
 			res.json({ success: true, summary });
 		} catch (error) {
-			await refundSummary(req.user.id);
+			if (!error.answered) await refundSummary(req.user.id);
 			console.error('Summary generation failed:', error.message);
 			res.status(error.statusCode || 502).json({
 				success: false,
