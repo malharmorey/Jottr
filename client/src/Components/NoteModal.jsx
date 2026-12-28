@@ -4,6 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import useNoteModalStore from '../stores/noteModalStore';
 import CharCounter from './CharCounter';
 import Modal from './Modal';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus } from '@fortawesome/free-solid-svg-icons';
 
 const fieldClass =
 	'block w-full rounded-md border border-[#ced4da] bg-white px-3 py-1.5 text-base text-[#212529] focus:border-[#86b7fe] focus:outline-none focus:ring focus:ring-[rgba(13,110,253,0.25)]';
@@ -64,7 +66,7 @@ function NoteModal() {
 				onClick={openAdd}
 				aria-label='Add a note'
 			>
-				<i className='fa-solid fa-plus' aria-hidden='true'></i>
+				<FontAwesomeIcon icon={faPlus} widthAuto />
 			</button>
 
 			<Modal
