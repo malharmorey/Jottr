@@ -7,8 +7,8 @@ const RouteError = () => {
 	// No error object means this rendered as the catch-all '*' route → treat as 404.
 	const is404 = !error || (isRouteErrorResponse(error) && error.status === 404);
 
-	let heading;
-	let message;
+	let heading: string;
+	let message: string;
 	if (is404) {
 		heading = '404 — Lost in space 🛸';
 		message = 'This page floated off into the void. Even our astronaut could not find it.';

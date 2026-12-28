@@ -1,25 +1,32 @@
-import { useState } from 'react';
+import { useState, type ChangeEvent, type SubmitEvent } from 'react';
+import type { SignupFields } from '../api/auth';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { Link } from 'react-router';
-import useLogin from '../hooks/useLogin';
+import useSignup from '../hooks/useSignup';
 
 const inputClass =
 	'frost-input mb-0 block w-full rounded-md px-3 py-1.5 text-base text-white placeholder:text-[rgba(33,37,41,0.75)] focus:outline-none';
 
-const Login = ({ title }) => {
-	const [credentials, setCredentials] = useState({ email: '', password: '' });
+type SignUpProps = { title: string };
+
+const SignUp = ({ title }: SignUpProps) => {
+	const [credentials, setCredentials] = useState<SignupFields>({
+		name: '',
+		email: '',
+		password: '',
+	});
 	const [showPassword, setShowPassword] = useState(false);
-	const { mutate: submitLogin, isPending } = useLogin();
+	const { mutate: submitSignup, isPending } = useSignup();
 
 	useDocumentTitle(title);
 
-	const handleLogin = (e) => {
+	const handleSignUp = (e: SubmitEvent<HTMLFormElement>) => {
 		e.preventDefault();
-		submitLogin(credentials);
+		submitSignup(credentials);
 	};
 
-	const onChange = (e) => {
-		setCredentials({ ...credentials, [e.target.name]: e.target.value });
+	const onChange = (field: keyof SignupFields) => (e: ChangeEvent<HTMLInputElement>) => {
+		setCredentials({ ...credentials, [field]: e.target.value });
 	};
 
 	return (
@@ -27,11 +34,27 @@ const Login = ({ title }) => {
 			<div className='frost relative w-2/5 max-w-md max-[1000px]:w-1/2 max-[700px]:w-[65%] max-[500px]:w-4/5 max-[400px]:w-full'>
 				<div>
 					<p className='mx-8 mb-2 mt-8 text-center font-secondary text-[2.1rem] font-semibold max-[500px]:text-[2rem] max-[400px]:text-[1.8rem]'>
-						Login
+						Sign Up
 					</p>
 				</div>
 				<div className='mx-8 mb-8 mt-2'>
-					<form onSubmit={handleLogin}>
+					<form onSubmit={handleSignUp}>
+						<div className='mb-4'>
+							<label htmlFor='name' className='mb-2 inline-block'>
+								Full Name
+							</label>
+							<input
+								type='name'
+								name='name'
+								className={inputClass}
+								id='name'
+								placeholder='John Doe'
+								value={credentials.name}
+								onChange={onChange('name')}
+								required
+								minLength={4}
+							/>
+						</div>
 						<div className='mb-4'>
 							<label htmlFor='email' className='mb-2 inline-block'>
 								Username
@@ -43,7 +66,7 @@ const Login = ({ title }) => {
 								id='email'
 								placeholder='john@example.com'
 								value={credentials.email}
-								onChange={onChange}
+								onChange={onChange('email')}
 								required
 							/>
 						</div>
@@ -59,8 +82,10 @@ const Login = ({ title }) => {
 									id='password'
 									placeholder='Password'
 									value={credentials.password}
-									onChange={onChange}
+									onChange={onChange('password')}
+									minLength={5}
 									required
+									title='Password must contain at least 1 lowerCase, 1 upperCase, 1 number and 1 symbol'
 								/>
 								{credentials.password && (
 									<button
@@ -104,8 +129,8 @@ const Login = ({ title }) => {
 							</div>
 						</div>
 						<div className='mb-4 text-center'>
-							<Link className='font-secondary text-[rgb(108,204,252)] no-underline' to='/signup'>
-								Sign Up here
+							<Link className='font-secondary text-[rgb(108,204,252)] no-underline' to='/login'>
+								Login Here
 							</Link>
 						</div>
 						<button
@@ -113,7 +138,7 @@ const Login = ({ title }) => {
 							className="relative mb-8 w-full cursor-pointer overflow-hidden rounded-md border-none bg-white px-3 py-1.5 font-secondary text-[1.15rem] font-bold text-black transition-colors duration-300 before:absolute before:inset-0 before:rounded-[inherit] before:bg-linear-to-r before:from-[#3c1053] before:to-[#ad5389] before:opacity-0 before:transition-opacity before:duration-300 before:content-[''] enabled:hover:bg-transparent enabled:hover:text-white enabled:hover:before:opacity-100 disabled:cursor-wait disabled:opacity-70"
 							disabled={isPending}
 						>
-							<span className='relative'>{isPending ? 'Logging in…' : 'Log In'}</span>
+							<span className='relative'>{isPending ? 'Signing up…' : 'Sign Up'}</span>
 						</button>
 					</form>
 				</div>
@@ -122,4 +147,4 @@ const Login = ({ title }) => {
 	);
 };
 
-export default Login;
+export default SignUp;

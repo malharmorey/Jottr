@@ -1,8 +1,18 @@
+import type { ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
 
-function Modal({ open, onOpenChange, title, children, footer, size = 'lg' }) {
+type ModalProps = {
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+	title: string;
+	children: ReactNode;
+	footer?: ReactNode;
+	size?: 'sm' | 'lg';
+};
+
+function Modal({ open, onOpenChange, title, children, footer, size = 'lg' }: ModalProps) {
 	const maxWidth = size === 'sm' ? 'max-w-[300px]' : 'max-w-[800px]';
 	return (
 		<Dialog.Root open={open} onOpenChange={onOpenChange}>

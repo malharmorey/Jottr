@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { Link } from 'react-router';
 
-const WandIcon = ({ className }) => (
+const WandIcon = ({ className }: { className: string }) => (
 	<svg viewBox='0 0 24 24' className={className} aria-hidden='true'>
 		<line
 			x1='4'
@@ -36,9 +36,11 @@ const SUMMARIES = [
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const About = ({ title }) => {
+type AboutProps = { title: string };
+
+const About = ({ title }: AboutProps) => {
 	useDocumentTitle(`Jottr | ${title}`);
-	const [phase, setPhase] = useState('idle'); // 'idle' | 'loading' | 'done'
+	const [phase, setPhase] = useState<'idle' | 'loading' | 'done'>('idle');
 	const [index, setIndex] = useState(0);
 
 	// pick a different summary than the one showing

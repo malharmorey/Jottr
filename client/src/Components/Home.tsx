@@ -8,7 +8,9 @@ import AiSummaryModal from './AiSummaryModal';
 import ConfirmDeleteModal from './ConfirmDeleteModal';
 import ScrollToTopBtn from './ScrollToTopBtn';
 
-const Home = ({ title }) => {
+type HomeProps = { title: string };
+
+const Home = ({ title }: HomeProps) => {
 	useDocumentTitle(`Jottr | ${title}`);
 	const [query, setQuery] = useState('');
 	const [searchOpen, setSearchOpen] = useState(false);

@@ -1,8 +1,16 @@
-import { useRef } from 'react';
+import { useRef, type MouseEvent } from 'react';
+
+type SearchBarProps = {
+	value: string;
+	onChange: (value: string) => void;
+	open: boolean;
+	onOpen: () => void;
+	onClose: () => void;
+};
 
 // frosted title search; always expanded from md up, icon-that-expands below it
-const SearchBar = ({ value, onChange, open, onOpen, onClose }) => {
-	const inputRef = useRef(null);
+const SearchBar = ({ value, onChange, open, onOpen, onClose }: SearchBarProps) => {
+	const inputRef = useRef<HTMLInputElement>(null);
 
 	const handleIconClick = () => {
 		// expand only below md — from md up the input is always out
@@ -17,7 +25,7 @@ const SearchBar = ({ value, onChange, open, onOpen, onClose }) => {
 
 	// a press anywhere in the pill must not steal focus from the input —
 	// losing it while empty collapses the bar mid-tap
-	const handlePillPress = (e) => {
+	const handlePillPress = (e: MouseEvent<HTMLDivElement>) => {
 		if (e.target !== inputRef.current) e.preventDefault();
 	};
 

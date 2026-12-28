@@ -10,7 +10,9 @@ import { useAutoAnimate } from '@formkit/auto-animate/react';
 import NoteCard from './NoteCard';
 import Shimmer from './Shimmer';
 
-function NotesList({ searchQuery = '' }) {
+type NotesListProps = { searchQuery?: string };
+
+function NotesList({ searchQuery = '' }: NotesListProps) {
 	const isSearching = searchQuery.length > 0;
 	useMinuteTick();
 	const allNotes = useNotes();

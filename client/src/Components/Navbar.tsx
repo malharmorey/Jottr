@@ -26,7 +26,7 @@ const Navbar = () => {
 
 	useEffect(() => {
 		const mq = window.matchMedia('(min-width: 992px)');
-		const onChange = (e) => setIsDesktop(e.matches);
+		const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
 		mq.addEventListener('change', onChange);
 		return () => mq.removeEventListener('change', onChange);
 	}, []);
@@ -34,9 +34,10 @@ const Navbar = () => {
 	// Close the open mobile menu (and its logout dropdown) on any click outside
 	useEffect(() => {
 		if (!menuOpen) return;
-		const onPointerDown = (e) => {
+		const onPointerDown = (e: PointerEvent) => {
 			const nav = document.getElementById('navbar');
-			if (nav && !nav.contains(e.target)) setMenuOpen(false);
+			const inside = e.target instanceof Node && nav?.contains(e.target);
+			if (nav && !inside) setMenuOpen(false);
 		};
 		document.addEventListener('pointerdown', onPointerDown);
 		return () => document.removeEventListener('pointerdown', onPointerDown);

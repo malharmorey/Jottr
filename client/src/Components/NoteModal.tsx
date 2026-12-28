@@ -1,3 +1,7 @@
+import type { ChangeEvent } from 'react';
+import type { NoteFields } from '../api/notes';
+import useAuth from '../hooks/useAuth';
+import { notesQuery } from '../hooks/notesQuery';
 import { useAddNote } from '../hooks/useAddNote';
 import { useEditNote } from '../hooks/useEditNote';
 import { useQueryClient } from '@tanstack/react-query';
@@ -15,23 +19,23 @@ function NoteModal() {
 	const { mutate: addNote } = useAddNote();
 	const { mutate: editNote } = useEditNote();
 	const queryClient = useQueryClient();
+	const { token } = useAuth();
 
-	const open = useNoteModalStore((state) => state.open);
-	const mode = useNoteModalStore((state) => state.mode);
-	const editId = useNoteModalStore((state) => state.editId);
-	const draft = useNoteModalStore((state) => state.draft);
-	const openAdd = useNoteModalStore((state) => state.openAdd);
-	const setField = useNoteModalStore((state) => state.setField);
-	const close = useNoteModalStore((state) => state.close);
+	// the full state in one piece, so that the mode also gives the type of editId
+	const modal = useNoteModalStore();
+	const { open, draft, openAdd, setField, close } = modal;
 
-	const isEdit = mode === 'edit';
+	const isEdit = modal.mode === 'edit';
 
-	const onChange = (e) => setField(e.target.name, e.target.value);
+	const onChange =
+		(field: keyof NoteFields) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+			setField(field, e.target.value);
 
 	const handleSave = () => {
-		if (isEdit) {
+		if (modal.mode === 'edit') {
+			const { editId } = modal;
 			const original = queryClient
-				.getQueryData(['notes'])
+				.getQueryData(notesQuery(token).queryKey)
 				?.pages.flatMap((page) => page.notes)
 				.find((note) => note._id === editId);
 			const unchanged =
@@ -101,7 +105,7 @@ function NoteModal() {
 							name='title'
 							className={fieldClass}
 							id='title'
-							onChange={onChange}
+							onChange={onChange('title')}
 							value={draft.title}
 							minLength={3}
 							maxLength={200}
@@ -120,8 +124,8 @@ function NoteModal() {
 							className={fieldClass}
 							id='description'
 							name='description'
-							rows='6'
-							onChange={onChange}
+							rows={6}
+							onChange={onChange('description')}
 							value={draft.description}
 							minLength={5}
 							maxLength={10000}
@@ -141,7 +145,7 @@ function NoteModal() {
 							className={fieldClass}
 							id='tag'
 							name='tag'
-							onChange={onChange}
+							onChange={onChange('tag')}
 							value={draft.tag}
 							maxLength={60}
 							placeholder={'#Personal'}

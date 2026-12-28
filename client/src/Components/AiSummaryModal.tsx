@@ -13,7 +13,7 @@ function AiSummaryModal() {
 	const queryClient = useQueryClient();
 
 	// On any dismiss: evict an errored summary so reopening regenerates it.
-	const handleOpenChange = (isOpen) => {
+	const handleOpenChange = (isOpen: boolean) => {
 		if (!isOpen) {
 			if (isError) {
 				queryClient.removeQueries({ queryKey: ['summary', noteId] });
@@ -42,7 +42,7 @@ function AiSummaryModal() {
 					<button
 						type='button'
 						className='modalBtn modalBtn-secondary'
-						onClick={() => refetch()}
+						onClick={() => void refetch()}
 						disabled={isFetching}
 					>
 						Retry

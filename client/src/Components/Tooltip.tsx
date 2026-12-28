@@ -1,7 +1,10 @@
+import type { ReactElement } from 'react';
 import * as RadixTooltip from '@radix-ui/react-tooltip';
 
+type TooltipProps = { label: string; children: ReactElement };
+
 // hover/keyboard-focus label for icon-only buttons; never opens on touch
-function Tooltip({ label, children }) {
+function Tooltip({ label, children }: TooltipProps) {
 	return (
 		<RadixTooltip.Provider delayDuration={400} disableHoverableContent>
 			<RadixTooltip.Root>

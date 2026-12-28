@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import type { Note } from '../api/notes';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import useNoteModalStore from '../stores/noteModalStore';
 import useAiSummaryStore from '../stores/aiSummaryStore';
@@ -13,7 +14,26 @@ dayjs.extend(relativeTime);
 
 const iconBtn = 'cursor-pointer border-none bg-transparent p-0 leading-none';
 
-function NoteCard({ title, description, tag, date, id, note }) {
+type NoteCardProps =
+	| {
+			title: string;
+			description: string;
+			tag: string | null;
+			date: number;
+			id: string;
+			note: Note;
+	  }
+	// the card for an empty list: no note, so its buttons are hidden
+	| {
+			title: string;
+			description?: undefined;
+			tag?: undefined;
+			date: '';
+			id?: undefined;
+			note?: undefined;
+	  };
+
+function NoteCard({ title, description, tag, date, id, note }: NoteCardProps) {
 	const openEdit = useNoteModalStore((state) => state.openEdit);
 	const openSummary = useAiSummaryStore((state) => state.open);
 	const openConfirmDelete = useConfirmDeleteStore((state) => state.open);
@@ -31,7 +51,7 @@ function NoteCard({ title, description, tag, date, id, note }) {
 							dayjs(date).isValid() ? '' : 'hidden'
 						}`}
 						aria-label='Summarize note'
-						onClick={() => openSummary(id)}
+						onClick={() => id && openSummary(id)}
 					>
 						<FontAwesomeIcon
 							icon={faWandMagicSparkles}
@@ -69,7 +89,7 @@ function NoteCard({ title, description, tag, date, id, note }) {
 							type='button'
 							className={`${iconBtn} text-[#ffc107] ${dayjs(date).isValid() ? '' : 'hidden'}`}
 							aria-label='Edit note'
-							onClick={() => openEdit(note)}
+							onClick={() => note && openEdit(note)}
 						>
 							<FontAwesomeIcon
 								icon={faPenToSquare}
@@ -85,7 +105,7 @@ function NoteCard({ title, description, tag, date, id, note }) {
 							type='button'
 							className={`${iconBtn} mx-6 text-[#dc3545] ${dayjs(date).isValid() ? '' : 'hidden'}`}
 							aria-label='Delete note'
-							onClick={() => openConfirmDelete(id)}
+							onClick={() => id && openConfirmDelete(id)}
 						>
 							<FontAwesomeIcon
 								icon={faTrashCan}
