@@ -32,7 +32,7 @@ Jottr is an open-source, cross-platform note app that helps you capture thoughts
 
 **Backend** — Node · Express · Mongoose (MongoDB) · JSON Web Tokens · bcrypt · Helmet · express-rate-limit · express-validator
 
-**AI** — Anthropic Claude (Haiku 4.5)
+**AI** — Anthropic Claude (Haiku 5.5)
 
 **Testing** — Vitest · React Testing Library · Supertest (132 tests across client and server)
 

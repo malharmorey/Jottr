@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 
-const MODEL = 'claude-haiku-4-5';
+const MODEL = 'claude-haiku-5-5';
 const TIMEOUT_MS = 15000;
 
 const anthropic = new Anthropic({ timeout: TIMEOUT_MS });
@@ -87,7 +87,8 @@ const summarizeNote = async ({ title, description, tag }) => {
 	try {
 		message = await anthropic.messages.create({
 			model: MODEL,
-			max_tokens: 150,
+			max_tokens: 300,
+			thinking: { type: 'disabled' },
 			system: INSTRUCTIONS,
 			messages: [{ role: 'user', content: buildPrompt({ title, description, tag }) }],
 		});

@@ -57,4 +57,14 @@ describe('summarizeNote prompt', () => {
 		create.mockResolvedValue({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Keep a &lt; b.' }] });
 		expect(await summarizeNote({ title: 'T', description: 'a < b' })).toBe('Keep a < b.');
 	});
+
+	it('asks the current model for a short answer without thinking', async () => {
+		await summarizeNote({ title: 'Trip', description: 'Pack bags' });
+
+		expect(create.mock.calls[0][0]).toMatchObject({
+			model: 'claude-haiku-5-5',
+			thinking: { type: 'disabled' },
+			max_tokens: 300,
+		});
+	});
 });
