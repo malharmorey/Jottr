@@ -24,7 +24,7 @@ export default defineConfig({
 		{
 			name: 'api',
 			cwd: '../server',
-			command: 'node tests/e2eServer.js',
+			command: 'npm run build && node tests/e2eServer.js',
 			url: API_URL,
 			timeout: 180_000,
 			reuseExistingServer: false,

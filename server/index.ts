@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import './lib/checkEnv.ts';
-import connectToMongo from './db.js';
+import connectToMongo from './db.ts';
 import app from './app.ts';
 
 connectToMongo();

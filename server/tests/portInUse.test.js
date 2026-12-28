@@ -6,7 +6,7 @@ it('stops with an error when the port is in use', async () => {
 	const blocker = net.createServer().listen(0);
 	await new Promise((resolve) => blocker.once('listening', resolve));
 
-	const child = spawn(process.execPath, ['index.js'], {
+	const child = spawn(process.execPath, ['index.ts'], {
 		env: {
 			PATH: process.env.PATH,
 			PORT: String(blocker.address().port),

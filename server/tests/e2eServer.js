@@ -9,8 +9,9 @@ const AI_PORT = 8082;
 process.env.CLIENT_ORIGIN = 'http://localhost:4173';
 process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${AI_PORT}`;
 
-// app.js makes the AI client when it loads, so the address must be set before this import
-const { default: app } = await import('../app.ts');
+// The compiled app, the same files as in production. It makes the AI client when it loads,
+// so the address must be set before this import.
+const { default: app } = await import('../dist/app.js');
 const { connectTestDb, disconnectTestDb } = await import('./db.js');
 
 http
