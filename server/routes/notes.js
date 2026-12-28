@@ -6,6 +6,7 @@ import { body } from 'express-validator';
 import { formatMaxLengthError, maxLength, validate } from '../lib/validation.js';
 import rateLimit from 'express-rate-limit';
 import { reserveSummary, refundSummary } from '../lib/quota.js';
+import checkNoteLimits from '../lib/noteLimits.js';
 import summarizeNote from '../lib/summarize.js';
 
 const router = express.Router();
@@ -92,6 +93,10 @@ router.post(
 	async (req, res) => {
 		const { title, description, tag } = req.body;
 		try {
+			const limit = await checkNoteLimits(req.user.id);
+			if (limit) {
+				return res.status(limit.status).json({ success: false, message: limit.message });
+			}
 			// Creating a new note
 			const note = new Note({
 				title,

@@ -12,6 +12,11 @@ const request = async (url, options, fallback) => {
 	} catch {
 		throw new Error(fallback);
 	}
+	if (response.status === 413) {
+		throw new Error(
+			'This note is too long. Notes in Hindi and similar scripts can have about 6,000 characters.'
+		);
+	}
 	const data = await response.json();
 	if (!response.ok || !data.success) {
 		if (Array.isArray(data.errors)) {
