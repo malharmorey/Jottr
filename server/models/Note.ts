@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose, { type HydratedDocument, type InferSchemaType } from 'mongoose';
 const { Schema } = mongoose;
 
 const NotesSchema = new Schema({
@@ -19,6 +19,8 @@ const NotesSchema = new Schema({
 	tag: {
 		type: String,
 		default: 'General',
+		// an old or an API-made note can hold null
+		required: false,
 		maxlength: 60,
 	},
 	date: {
@@ -28,6 +30,8 @@ const NotesSchema = new Schema({
 });
 
 NotesSchema.index({ user: 1, _id: -1 });
+
+export type NoteDocument = HydratedDocument<InferSchemaType<typeof NotesSchema>>;
 
 const Note = mongoose.model('note', NotesSchema);
 export default Note;

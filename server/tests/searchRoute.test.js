@@ -2,7 +2,7 @@ import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import app from '../app.js';
-import Note from '../models/Note.js';
+import Note from '../models/Note.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.js';
 
 // searchLimiter allows 30 hits/min per file-level bucket — this suite stays well under

@@ -1,7 +1,7 @@
 import request from 'supertest';
 import bcrypt from 'bcryptjs';
 import app from '../app.js';
-import User from '../models/User.js';
+import User from '../models/User.ts';
 import { connectTestDb, disconnectTestDb } from './db.js';
 
 beforeAll(connectTestDb);

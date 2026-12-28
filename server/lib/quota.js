@@ -1,4 +1,4 @@
-import SummaryUsage from '../models/SummaryUsage.js';
+import SummaryUsage from '../models/SummaryUsage.ts';
 
 const DAILY_LIMIT = 5;
 

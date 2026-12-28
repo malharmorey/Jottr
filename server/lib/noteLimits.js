@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import Note from '../models/Note.js';
+import Note from '../models/Note.ts';
 
 const DAILY_LIMIT = 50;
 const TOTAL_LIMIT = 1000;

@@ -1,6 +1,6 @@
 import express from 'express';
 import mongoose from 'mongoose';
-import Note from '../models/Note.js';
+import Note from '../models/Note.ts';
 import fetchuser from '../middleware/fetchuser.js';
 import { body } from 'express-validator';
 import { formatMaxLengthError, maxLength, validate } from '../lib/validation.js';

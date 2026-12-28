@@ -1,7 +1,7 @@
 import request from 'supertest';
 import bcrypt from 'bcryptjs';
 import app from '../app.js';
-import User from '../models/User.js';
+import User from '../models/User.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.js';
 
 const login = (email, password) => request(app).post('/api/auth/login').send({ email, password });

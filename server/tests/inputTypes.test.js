@@ -2,8 +2,8 @@ import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import app from '../app.js';
-import Note from '../models/Note.js';
-import User from '../models/User.js';
+import Note from '../models/Note.ts';
+import User from '../models/User.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.js';
 
 // JSON can carry arrays, objects and numbers. Each body field accepts only text.

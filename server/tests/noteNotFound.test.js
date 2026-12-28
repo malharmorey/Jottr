@@ -6,7 +6,7 @@ vi.mock('../lib/summarize.js', () => ({ default: vi.fn() }));
 
 import summarizeNote from '../lib/summarize.js';
 import app from '../app.js';
-import Note from '../models/Note.js';
+import Note from '../models/Note.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.js';
 
 const token = jwt.sign(

@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import SummaryUsage from '../models/SummaryUsage.js';
+import SummaryUsage from '../models/SummaryUsage.ts';
 import { reserveSummary, refundSummary, DAILY_LIMIT } from '../lib/quota.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.js';
 

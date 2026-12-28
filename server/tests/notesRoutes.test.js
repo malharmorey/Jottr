@@ -2,7 +2,7 @@ import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import app from '../app.js';
-import Note from '../models/Note.js';
+import Note from '../models/Note.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.js';
 
 // fetchuser only decodes the JWT (no DB lookup), so users are just signed ids —
