@@ -5,7 +5,7 @@ import mongoose from 'mongoose';
 vi.mock('../lib/summarize.ts', () => ({ default: vi.fn() }));
 
 import summarizeNote from '../lib/summarize.ts';
-import app from '../app.js';
+import app from '../app.ts';
 import Note from '../models/Note.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.js';
 

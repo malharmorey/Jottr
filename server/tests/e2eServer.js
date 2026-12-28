@@ -10,7 +10,7 @@ process.env.CLIENT_ORIGIN = 'http://localhost:4173';
 process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${AI_PORT}`;
 
 // app.js makes the AI client when it loads, so the address must be set before this import
-const { default: app } = await import('../app.js');
+const { default: app } = await import('../app.ts');
 const { connectTestDb, disconnectTestDb } = await import('./db.js');
 
 http

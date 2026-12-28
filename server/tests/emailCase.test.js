@@ -1,5 +1,5 @@
 import request from 'supertest';
-import app from '../app.js';
+import app from '../app.ts';
 import User from '../models/User.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.js';
 

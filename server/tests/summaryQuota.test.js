@@ -16,7 +16,7 @@ vi.mock('@anthropic-ai/sdk', () => {
 });
 
 const { default: Anthropic } = await import('@anthropic-ai/sdk');
-const { default: app } = await import('../app.js');
+const { default: app } = await import('../app.ts');
 const { default: Note } = await import('../models/Note.ts');
 const { default: SummaryUsage } = await import('../models/SummaryUsage.ts');
 const { connectTestDb, clearTestDb, disconnectTestDb } = await import('./db.js');

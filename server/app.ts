@@ -1,9 +1,12 @@
-import express from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import authRouter from './routes/auth.ts';
 import notesRouter from './routes/notes.ts';
+import { statusOf } from './lib/errors.ts';
+import { isRecord } from './lib/guards.ts';
+import type { Failure } from './lib/wire.ts';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -31,15 +34,16 @@ app.get('/', (_req, res) => {
 });
 
 // Express's own handler would log the error with the request text in it, also a password
-app.use((err, _req, res, next) => {
+app.use((err: unknown, _req: Request, res: Response<Failure>, next: NextFunction) => {
 	if (res.headersSent) return next(err);
-	if (err.type === 'entity.too.large') {
+	if (isRecord(err) && err['type'] === 'entity.too.large') {
 		return res.status(413).json({ success: false, message: 'Request too large' });
 	}
-	if (err.status >= 400 && err.status < 500) {
-		return res.status(err.status).json({ success: false, message: 'Invalid request' });
+	const status = statusOf(err) ?? 500;
+	if (status >= 400 && status < 500) {
+		return res.status(status).json({ success: false, message: 'Invalid request' });
 	}
-	console.error(err.stack);
+	console.error(err instanceof Error ? err.stack : err);
 	res.status(500).json({ success: false, message: 'Internal server error' });
 });
 

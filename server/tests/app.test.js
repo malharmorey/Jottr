@@ -1,6 +1,6 @@
 import { gzipSync } from 'node:zlib';
 import request from 'supertest';
-import app from '../app.js';
+import app from '../app.ts';
 
 // App-shell behaviors that live outside the routers, no DB needed.
 

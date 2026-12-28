@@ -1,7 +1,7 @@
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
-import app from '../app.js';
+import app from '../app.ts';
 
 const token = jwt.sign(
 	{ user: { id: new mongoose.Types.ObjectId().toString(), name: 'Bad Request' } },
