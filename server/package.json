@@ -16,6 +16,9 @@
 	"version": "2.1.0",
 	"main": "index.js",
 	"type": "module",
+	"engines": {
+		"node": "26.15.1"
+	},
 	"devDependencies": {
 		"@vitest/coverage-v8": "4.1.9",
 		"mongodb-memory-server": "11.2.0",
