@@ -52,7 +52,7 @@ function NoteCard({ title, description, tag, date, id, note }) {
 						{description}
 						{!dayjs(date).isValid() && (
 							<img
-								className='h-84 w-108 max-[530px]:h-full max-[530px]:w-full'
+								className='h-auto w-108 max-w-full'
 								src={pic}
 								alt=''
 							/>
