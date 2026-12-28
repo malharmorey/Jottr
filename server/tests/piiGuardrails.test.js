@@ -1,4 +1,4 @@
-import { redactPII, scrubLabels } from '../lib/summarize.js';
+import { redactPII, scrubLabels } from '../lib/summarize.ts';
 
 describe('redactPII', () => {
 	it('redacts email addresses', () => {

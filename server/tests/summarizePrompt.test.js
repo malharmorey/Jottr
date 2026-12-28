@@ -10,7 +10,7 @@ vi.mock('@anthropic-ai/sdk', () => {
 	return { default: Anthropic };
 });
 
-const { default: summarizeNote } = await import('../lib/summarize.js');
+const { default: summarizeNote } = await import('../lib/summarize.ts');
 
 describe('summarizeNote prompt', () => {
 	beforeEach(() => {

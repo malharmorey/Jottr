@@ -7,7 +7,7 @@ import { formatMaxLengthError, maxLength, validate } from '../lib/validation.ts'
 import { rateLimit } from 'express-rate-limit';
 import { reserveSummary, refundSummary } from '../lib/quota.ts';
 import checkNoteLimits from '../lib/noteLimits.ts';
-import summarizeNote from '../lib/summarize.js';
+import summarizeNote from '../lib/summarize.ts';
 
 const router = express.Router();
 

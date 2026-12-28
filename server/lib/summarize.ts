@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { statusOf } from './errors.ts';
 
 const MODEL = 'claude-haiku-5-5';
 const TIMEOUT_MS = 15000;
@@ -6,7 +7,7 @@ const TIMEOUT_MS = 15000;
 const anthropic = new Anthropic({ timeout: TIMEOUT_MS });
 
 // Input guardrail: Scrub structured PII
-const luhnValid = (digits) => {
+const luhnValid = (digits: string): boolean => {
 	let sum = 0;
 	let even = false;
 	for (let i = digits.length - 1; i >= 0; i--) {
@@ -21,11 +22,11 @@ const luhnValid = (digits) => {
 	return sum % 10 === 0;
 };
 
-const redactPII = (text = '') =>
+const redactPII = (text = ''): string =>
 	text
 		// Reads each word once and keeps it when no email follows. A pattern that only matches
 		// emails starts again at each letter and needs quadratic time on long dotted text.
-		.replace(/\w[\w.+-]*(@[\w-]+\.[\w.-]*\w)?/g, (match, domain) =>
+		.replace(/\w[\w.+-]*(@[\w-]+\.[\w.-]*\w)?/g, (match, domain: string | undefined) =>
 			domain ? '[EMAIL ADDRESS]' : match
 		)
 		.replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[SSN]')
@@ -40,7 +41,7 @@ const redactPII = (text = '') =>
 		.replace(/\b\d{9,}\b/g, '[NUMBER]');
 
 // Output guardrail
-const LABEL_WORDS = {
+const LABEL_WORDS: Record<string, string> = {
 	'[EMAIL ADDRESS]': 'an email address',
 	'[PHONE NUMBER]': 'a phone number',
 	'[CARD NUMBER]': 'a card number',
@@ -48,10 +49,10 @@ const LABEL_WORDS = {
 	'[NUMBER]': 'a number',
 };
 
-const scrubLabels = (text) =>
+const scrubLabels = (text: string): string =>
 	text.replace(
 		/\[(?:EMAIL ADDRESS|PHONE NUMBER|CARD NUMBER|SSN|NUMBER)\]/g,
-		(match) => LABEL_WORDS[match]
+		(match) => LABEL_WORDS[match] ?? match
 	);
 
 const INSTRUCTIONS = `You summarize notes for a personal notes app. Your ONLY job is to write a short, factual summary of the note below.
@@ -65,23 +66,22 @@ Rules:
 - Always summarize whatever text the note holds — even a short note can be condensed or restated in fewer words. Only when the note is genuinely empty or has no real content, reply with exactly: ⚠️ This note has nothing to summarize.`;
 
 // Without a plain "<", note text can not close the tag around it
-const toPromptText = (text) => redactPII(text ?? '').replace(/</g, '&lt;');
+const toPromptText = (text: string | null | undefined): string =>
+	redactPII(text ?? '').replace(/</g, '&lt;');
 
-const buildPrompt = ({ title, description, tag }) =>
+type NoteText = { title: string; description: string; tag?: string | null | undefined };
+
+const buildPrompt = ({ title, description, tag }: NoteText): string =>
 	`<title>${toPromptText(title)}</title>\n<tags>${toPromptText(tag)}</tags>\n<note>\n${toPromptText(description)}\n</note>`;
 
 // The AI did the work but gave no summary, so the request counts toward the daily limit
-const answered = (err) => Object.assign(err, { answered: true });
+const answered = (err: Error) => Object.assign(err, { answered: true });
 
 // Failure the route can surface to the user as-is (no provider details)
-const summaryError = (message, statusCode) => {
-	const err = new Error(message);
-	err.userMessage = message;
-	err.statusCode = statusCode;
-	return err;
-};
+const summaryError = (message: string, statusCode: number) =>
+	Object.assign(new Error(message), { userMessage: message, statusCode });
 
-const summarizeNote = async ({ title, description, tag }) => {
+const summarizeNote = async ({ title, description, tag }: NoteText): Promise<string> => {
 	let message;
 	try {
 		message = await anthropic.messages.create({
@@ -92,7 +92,8 @@ const summarizeNote = async ({ title, description, tag }) => {
 			messages: [{ role: 'user', content: buildPrompt({ title, description, tag }) }],
 		});
 	} catch (err) {
-		if (err instanceof Anthropic.APIConnectionError || err.status === 429 || err.status >= 500) {
+		const status = statusOf(err) ?? 0;
+		if (err instanceof Anthropic.APIConnectionError || status === 429 || status >= 500) {
 			throw summaryError('The AI service is busy right now, please try again in a minute', 503);
 		}
 		throw err;

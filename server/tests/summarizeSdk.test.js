@@ -7,7 +7,7 @@ const fetchMock = vi.hoisted(() => {
 	return mock;
 });
 
-const { default: summarizeNote } = await import('../lib/summarize.js');
+const { default: summarizeNote } = await import('../lib/summarize.ts');
 
 const note = { title: 'Trip', description: 'Pack bags', tag: 'travel' };
 const reply = (status, body) =>

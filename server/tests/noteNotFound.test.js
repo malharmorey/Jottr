@@ -2,9 +2,9 @@ import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 
-vi.mock('../lib/summarize.js', () => ({ default: vi.fn() }));
+vi.mock('../lib/summarize.ts', () => ({ default: vi.fn() }));
 
-import summarizeNote from '../lib/summarize.js';
+import summarizeNote from '../lib/summarize.ts';
 import app from '../app.js';
 import Note from '../models/Note.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.js';
