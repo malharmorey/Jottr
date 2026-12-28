@@ -23,7 +23,11 @@ const luhnValid = (digits) => {
 
 const redactPII = (text = '') =>
 	text
-		.replace(/\b[\w.+-]+@[\w-]+\.[\w.-]+\b/g, '[EMAIL ADDRESS]')
+		// Reads each word once and keeps it when no email follows. A pattern that only matches
+		// emails starts again at each letter and needs quadratic time on long dotted text.
+		.replace(/\w[\w.+-]*(@[\w-]+\.[\w.-]*\w)?/g, (match, domain) =>
+			domain ? '[EMAIL ADDRESS]' : match,
+		)
 		.replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[SSN]')
 		.replace(/\b\d(?:[ -]?\d){12,15}\b/g, (match) =>
 			luhnValid(match.replace(/\D/g, '')) ? '[CARD NUMBER]' : match,

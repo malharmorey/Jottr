@@ -33,6 +33,24 @@ describe('redactPII', () => {
 		expect(redactPII('groceries: milk, eggs and bread')).toBe('groceries: milk, eggs and bread');
 	});
 
+	it.each([
+		['Mail ..jo.b+x@mail.example.co.uk. Bye', 'Mail ..[EMAIL ADDRESS]. Bye'],
+		['a@b.com,c@d.org', '[EMAIL ADDRESS],[EMAIL ADDRESS]'],
+		['no mail: a@b, @home, x.y.z', 'no mail: a@b, @home, x.y.z'],
+		[`${'long.'.repeat(30)}name@site.com`, '[EMAIL ADDRESS]'],
+	])('finds only full email addresses in %s', (text, expected) => {
+		expect(redactPII(text)).toBe(expected);
+	});
+
+	it.each([['a.'.repeat(5000)], [`${'a.'.repeat(2500)}@${'b'.repeat(5000)}`], ['1-'.repeat(5000)]])(
+		'stays fast on the slowest 10,000-character text',
+		(text) => {
+			const start = performance.now();
+			redactPII(text);
+			expect(performance.now() - start).toBeLessThan(20);
+		}
+	);
+
 	it('defaults to an empty string', () => {
 		expect(redactPII()).toBe('');
 	});
