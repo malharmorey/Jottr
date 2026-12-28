@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import Note from '../models/Note.js';
 import fetchuser from '../middleware/fetchuser.js';
 import { body } from 'express-validator';
-import { formatMaxLengthError, validate } from '../lib/validation.js';
+import { formatMaxLengthError, maxLength, validate } from '../lib/validation.js';
 import rateLimit from 'express-rate-limit';
 import { reserveSummary, refundSummary } from '../lib/quota.js';
 import summarizeNote from '../lib/summarize.js';
@@ -63,14 +63,26 @@ router.post(
 	fetchuser,
 	[
 		// Validating the input from user
-		body('title', 'Title should contain at least 3 characters').isString().bail().isLength({ min: 3 }),
+		body('title', 'Title should contain at least 3 characters')
+			.isString()
+			.bail()
+			.isLength({ min: 3 })
+			.custom(maxLength(200))
+			.withMessage('title is too long'),
 		body('description', 'Description can not be blank')
 			.isString()
 			.bail()
 			.notEmpty()
 			.isLength({ min: 5 })
-			.withMessage('Description must contain at least 5 characters'),
-		body('tag').optional({ values: 'null' }).isString().withMessage('Tag must be text'),
+			.withMessage('Description must contain at least 5 characters')
+			.custom(maxLength(10000))
+			.withMessage('description is too long'),
+		body('tag', 'Tag must be text')
+			.optional({ values: 'null' })
+			.isString()
+			.bail()
+			.custom(maxLength(60))
+			.withMessage('tag is too long'),
 	],
 	validate,
 	async (req, res) => {
@@ -107,14 +119,26 @@ router.put(
 	fetchuser,
 	[
 		// Validating the input from user
-		body('title', 'Title should contain at least 3 characters').isString().bail().isLength({ min: 3 }),
+		body('title', 'Title should contain at least 3 characters')
+			.isString()
+			.bail()
+			.isLength({ min: 3 })
+			.custom(maxLength(200))
+			.withMessage('title is too long'),
 		body('description', 'Description can not be blank')
 			.isString()
 			.bail()
 			.notEmpty()
 			.isLength({ min: 5 })
-			.withMessage('Description must contain at least 5 characters'),
-		body('tag').optional({ values: 'null' }).isString().withMessage('Tag must be text'),
+			.withMessage('Description must contain at least 5 characters')
+			.custom(maxLength(10000))
+			.withMessage('description is too long'),
+		body('tag', 'Tag must be text')
+			.optional({ values: 'null' })
+			.isString()
+			.bail()
+			.custom(maxLength(60))
+			.withMessage('tag is too long'),
 	],
 	validate,
 	async (req, res) => {

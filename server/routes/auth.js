@@ -4,7 +4,7 @@ import { body } from 'express-validator';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import rateLimit from 'express-rate-limit';
-import { formatMaxLengthError, validate } from '../lib/validation.js';
+import { formatMaxLengthError, maxLength, validate } from '../lib/validation.js';
 
 const router = express.Router();
 
@@ -44,7 +44,12 @@ router.post(
 	signupLimiter,
 	[
 		//Validating the input from user
-		body('name', 'Name should contain at least 4 characters').isString().bail().isLength({ min: 4 }),
+		body('name', 'Name should contain at least 4 characters')
+			.isString()
+			.bail()
+			.isLength({ min: 4 })
+			.custom(maxLength(50))
+			.withMessage('name is too long'),
 		body('email', 'Enter a valid email').isString().bail().isEmail(),
 		body('password')
 			.isString()
@@ -61,19 +66,19 @@ router.post(
 	],
 	validate,
 	async (req, res) => {
-		//Checking if user with same email already exist
 		try {
+			if (Buffer.byteLength(req.body.password, 'utf8') > 72) {
+				return res.status(400).json({
+					success: false,
+					message: 'Password must be 72 characters or fewer',
+				});
+			}
+			//Checking if user with same email already exist
 			let user = await User.findOne({ email: req.body.email });
 			if (user) {
 				return res.status(400).json({
 					success: false,
 					message: 'Email already in use, Please use different Email',
-				});
-			}
-			if (Buffer.byteLength(req.body.password, 'utf8') > 72) {
-				return res.status(400).json({
-					success: false,
-					message: 'Password must be 72 characters or fewer',
 				});
 			}
 			//Hashing the new user password before storing it to our DB
