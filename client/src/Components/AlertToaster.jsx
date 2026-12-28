@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import useAlertStore from '../stores/alertStore';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faRotateLeft, faXmark } from '@fortawesome/free-solid-svg-icons';
@@ -14,16 +14,9 @@ const AlertToaster = () => {
 	const dismissAlert = useAlertStore((state) => state.dismissAlert);
 
 	const [shown, setShown] = useState(alert);
-	const [open, setOpen] = useState(false);
-
-	useEffect(() => {
-		if (alert) {
-			setShown(alert);
-			setOpen(true);
-		} else {
-			setOpen(false);
-		}
-	}, [alert]);
+	const open = alert !== null;
+	// Keeps the last alert on the screen while it moves out
+	if (alert && alert !== shown) setShown(alert);
 
 	if (!shown) return null;
 

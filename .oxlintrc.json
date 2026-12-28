@@ -4,19 +4,33 @@
 	"categories": { "correctness": "error" },
 	"options": { "typeAware": true },
 	"env": { "es2025": true },
-	"ignorePatterns": ["client", "**/dist", "**/coverage", "**/playwright-report", "**/test-results"],
+	"ignorePatterns": ["**/dist", "**/coverage", "**/playwright-report", "**/test-results"],
 	"rules": {
 		"no-undef": "error",
 		"no-unused-vars": ["error", { "varsIgnorePattern": "^[A-Z_]", "argsIgnorePattern": "^_" }],
-		"prefer-const": "error"
+		"prefer-const": "error",
+		"typescript/no-implied-eval": "off"
 	},
 	"overrides": [
 		{ "files": ["server/**", "e2e/**"], "env": { "node": true } },
-		{ "files": ["server/tests/**"], "env": { "vitest": true } },
+		{ "files": ["server/tests/**", "client/src/tests/**"], "env": { "vitest": true } },
+		{
+			"files": ["client/src/**"],
+			"env": { "browser": true },
+			"plugins": ["react"],
+			"rules": {
+				"react/rules-of-hooks": "error",
+				"react/exhaustive-deps": "error",
+				"react/set-state-in-effect": "error",
+				"react/only-export-components": "error"
+			}
+		},
+		{ "files": ["client/src/tests/**"], "env": { "node": true } },
 		{
 			"files": ["**/*.ts", "**/*.tsx"],
 			"rules": {
 				"no-undef": "off",
+				"typescript/no-implied-eval": "error",
 				"typescript/no-explicit-any": "error",
 				"typescript/no-unsafe-assignment": "error",
 				"typescript/no-unsafe-argument": "error",

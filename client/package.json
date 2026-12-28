@@ -20,7 +20,6 @@
     "zustand": "5.1.0"
   },
   "devDependencies": {
-    "@eslint/js": "9.39.5",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
@@ -28,10 +27,6 @@
     "@testing-library/user-event": "14.6.15",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "5.1.2",
-    "eslint": "9.39.5",
-    "eslint-plugin-react-hooks": "5.2.0",
-    "eslint-plugin-react-refresh": "0.4.26",
-    "globals": "16.5.0",
     "jsdom": "31.3.0",
     "tailwindcss": "4.3.5",
     "vite": "8.4.5",
@@ -40,7 +35,6 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest",
     "test:run": "vitest run",

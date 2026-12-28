@@ -44,7 +44,7 @@ export const useEditNote = () => {
 			removeSummary(id);
 		},
 		onSettled: () => {
-			queryClient.invalidateQueries({ queryKey: ['notes'] });
+			void queryClient.invalidateQueries({ queryKey: ['notes'] });
 		},
 	});
 };

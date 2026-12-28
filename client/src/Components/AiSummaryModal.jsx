@@ -51,7 +51,7 @@ function AiSummaryModal() {
 						type='button'
 						className='modalBtn modalBtn-primary'
 						onClick={() => {
-							copySummary();
+							void copySummary();
 							close();
 						}}
 						disabled={!summary || isFetching}

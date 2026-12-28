@@ -30,7 +30,7 @@ export const useDeleteNote = () => {
 						}
 					: old
 			);
-			queryClient.invalidateQueries({ queryKey: ['notes'] });
+			void queryClient.invalidateQueries({ queryKey: ['notes'] });
 		} catch (error) {
 			useAlertStore.getState().showAlert(error.message, 'danger');
 		} finally {
@@ -49,7 +49,7 @@ export const useDeleteNote = () => {
 		clearTimeout(task.timer);
 		if (pending === task) pending = null;
 		useAlertStore.getState().dismissAlert();
-		commit(task);
+		void commit(task);
 	};
 
 	const requestDelete = (id) => {

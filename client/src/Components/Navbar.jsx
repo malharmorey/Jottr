@@ -47,7 +47,7 @@ const Navbar = () => {
 	// Logging out current user and clearing user's notes array
 	const handleLogout = () => {
 		logout();
-		navigate('/login');
+		void navigate('/login');
 		queryClient.removeQueries({ queryKey: ['notes'] });
 		queryClient.removeQueries({ queryKey: ['summary'] });
 		clearSummaries();

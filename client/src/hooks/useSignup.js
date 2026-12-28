@@ -16,7 +16,7 @@ const useSignup = () => {
 		onSuccess: ({ authToken }) => {
 			login(authToken);
 			showAlert('Account created successfully!', 'success');
-			navigate('/');
+			void navigate('/');
 		},
 		onError: (error) => {
 			showAlert(error.message, 'danger');

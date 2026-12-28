@@ -16,7 +16,7 @@ const useLogin = () => {
 		onSuccess: ({ authToken }) => {
 			login(authToken);
 			showAlert('Successfully logged in', 'success');
-			navigate('/');
+			void navigate('/');
 		},
 		onError: (error) => {
 			showAlert(error.message, 'danger');
