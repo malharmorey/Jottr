@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
-import authRouter from './routes/auth.js';
+import authRouter from './routes/auth.ts';
 import notesRouter from './routes/notes.js';
 
 const app = express();

@@ -1,27 +1,40 @@
-import express from 'express';
+import express, { type Request, type Response } from 'express';
+import mongoose from 'mongoose';
 import User from '../models/User.ts';
 import { body } from 'express-validator';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { rateLimit } from 'express-rate-limit';
+import { readText } from '../lib/body.ts';
+import { requireEnv } from '../lib/env.ts';
+import { isDuplicateKeyError } from '../lib/errors.ts';
 import { formatMaxLengthError, maxLength, validate } from '../lib/validation.ts';
+import type { Failure, LoginReply, SignupReply } from '../lib/wire.ts';
 
 const router = express.Router();
 
-const JWT_SECRET = `${process.env.JWT_SECRET_KEY}`;
+const JWT_SECRET = requireEnv('JWT_SECRET_KEY');
 
 const EMAIL_IN_USE = 'Email already in use, Please use different Email';
 
 // Compared when no account matches, so both kinds of failed login do the same work
 const DUMMY_HASH = '$2b$10$SPe/itfPB9OIu6ewHhghjOPqFP/76d45RCVDYjmyPpTDh2kkXh7s2';
 
+type AuthLimit = {
+	windowMs: number;
+	limit: number;
+	message: string;
+	skipSuccessfulRequests?: boolean;
+	skipFailedRequests?: boolean;
+};
+
 const buildAuthLimiter = ({
 	windowMs,
 	limit,
 	message,
-	skipSuccessfulRequests,
-	skipFailedRequests,
-}) =>
+	skipSuccessfulRequests = false,
+	skipFailedRequests = false,
+}: AuthLimit) =>
 	rateLimit({
 		windowMs,
 		limit,
@@ -29,7 +42,7 @@ const buildAuthLimiter = ({
 		skipFailedRequests,
 		standardHeaders: 'draft-7',
 		legacyHeaders: false,
-		handler: (req, res) => {
+		handler: (_req, res) => {
 			res.status(429).json({ success: false, message });
 		},
 	});
@@ -76,28 +89,26 @@ router.post(
 			),
 	],
 	validate,
-	async (req, res) => {
+	async (req: Request<object, unknown, unknown>, res: Response<SignupReply | Failure>) => {
 		try {
-			if (Buffer.byteLength(req.body.password, 'utf8') > 72) {
+			const name = readText(req.body, 'name');
+			const email = readText(req.body, 'email');
+			const password = readText(req.body, 'password');
+			if (Buffer.byteLength(password, 'utf8') > 72) {
 				return res.status(400).json({
 					success: false,
 					message: 'Password must be 72 characters or fewer',
 				});
 			}
 			//Checking if user with same email already exist
-			let user = await User.findOne({ email: req.body.email });
-			if (user) {
+			if (await User.findOne({ email })) {
 				return res.status(400).json({ success: false, message: EMAIL_IN_USE });
 			}
 			//Hashing the new user password before storing it to our DB
 			const salt = await bcrypt.genSalt(10);
-			const encryptedPassword = await bcrypt.hash(req.body.password, salt);
+			const encryptedPassword = await bcrypt.hash(password, salt);
 			//Creating a new user
-			user = await User.create({
-				name: req.body.name,
-				email: req.body.email,
-				password: encryptedPassword,
-			});
+			const user = await User.create({ name, email, password: encryptedPassword });
 			//Sending signed Auth-Token as a response
 			const data = {
 				user: {
@@ -108,12 +119,12 @@ router.post(
 			const authToken = jwt.sign(data, JWT_SECRET, { algorithm: 'HS256' });
 			res.json({ success: true, authToken, message: 'User added successfully' });
 		} catch (error) {
-			if (error.name === 'ValidationError') {
+			if (error instanceof mongoose.Error.ValidationError) {
 				const msg = formatMaxLengthError(error);
 				if (msg) return res.status(400).json({ success: false, message: msg });
 			}
 			// Two signups at the same moment both pass the check above; the unique index stops one
-			if (error.code === 11000) {
+			if (isDuplicateKeyError(error)) {
 				return res.status(400).json({ success: false, message: EMAIL_IN_USE });
 			}
 			res.status(500).json({ success: false, message: 'Internal server error' });
@@ -132,9 +143,10 @@ router.post(
 		body('password').isString().withMessage('Password can not be blank'),
 	],
 	validate,
-	async (req, res) => {
-		const { email, password } = req.body;
+	async (req: Request<object, unknown, unknown>, res: Response<LoginReply | Failure>) => {
 		try {
+			const email = readText(req.body, 'email');
+			const password = readText(req.body, 'password');
 			const user = await User.findOne({ email });
 			//Verifying the user password input
 			const passwordMatches = await bcrypt.compare(password, user?.password ?? DUMMY_HASH);
