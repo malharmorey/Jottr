@@ -1,4 +1,4 @@
 {
-	"*.{js,ts}": ["oxlint --deny-warnings", "prettier --write"],
-	"*.{jsx,tsx,css,html,json,yml}": "prettier --write"
+	"*.{js,jsx,ts,tsx}": ["oxlint --deny-warnings", "prettier --write"],
+	"*.{css,html,json,yml}": "prettier --write"
 }

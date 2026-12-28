@@ -35,13 +35,13 @@ function NotesList({ searchQuery = '' }) {
 
 	useEffect(() => {
 		if (!isLoggedIn) {
-			navigate('/login');
+			void navigate('/login');
 			showAlert('Please login first', 'danger');
 		}
 	}, [isLoggedIn, navigate, showAlert]);
 
 	useEffect(() => {
-		if (sentinelInView && hasNextPage && !isFetchingNextPage) fetchNextPage();
+		if (sentinelInView && hasNextPage && !isFetchingNextPage) void fetchNextPage();
 	}, [sentinelInView, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
 	if (!isLoggedIn) return null;

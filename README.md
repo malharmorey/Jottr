@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img alt="React" src="https://img.shields.io/badge/React-18.3-149eca?logo=react&logoColor=white">
+  <img alt="React" src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white">
   <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white">
   <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-v4-38bdf8?logo=tailwindcss&logoColor=white">
   <img alt="Node" src="https://img.shields.io/badge/Node-26-5fa04e?logo=nodedotjs&logoColor=white">
@@ -103,10 +103,11 @@ npm run dev
 ```bash
 npm run dev          # start the dev server
 npm run build        # production build → dist/
-npm run lint         # ESLint
 npm run test:run     # run the test suite once
 npm run coverage     # tests with a coverage report
 ```
+
+In the root, `npm run lint` checks all code with Oxlint, and `npm test --prefix e2e` runs the browser tests.
 
 `server/` has the same `test:run` and `coverage` scripts — routes are tested with Supertest against an in-memory MongoDB, with the AI call mocked.
 

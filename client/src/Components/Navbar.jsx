@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { NavLink, useNavigate } from 'react-router';
+import { NavLink, useLocation, useNavigate } from 'react-router';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { useQueryClient } from '@tanstack/react-query';
 import useAlertStore from '../stores/alertStore';
@@ -20,6 +20,9 @@ const Navbar = () => {
 	const { logout, isLoggedIn, userName } = useAuth();
 
 	const navigate = useNavigate();
+	// useAuth does not tell React about a login or logout. Both change the page, and this
+	// draws the top bar again for each page.
+	useLocation();
 
 	useEffect(() => {
 		const mq = window.matchMedia('(min-width: 992px)');
@@ -44,7 +47,7 @@ const Navbar = () => {
 	// Logging out current user and clearing user's notes array
 	const handleLogout = () => {
 		logout();
-		navigate('/login');
+		void navigate('/login');
 		queryClient.removeQueries({ queryKey: ['notes'] });
 		queryClient.removeQueries({ queryKey: ['summary'] });
 		clearSummaries();

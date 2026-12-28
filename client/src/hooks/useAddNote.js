@@ -32,7 +32,7 @@ export const useAddNote = () => {
 			showAlert(error.message, 'danger');
 		},
 		onSettled: () => {
-			queryClient.invalidateQueries({ queryKey: ['notes'] });
+			void queryClient.invalidateQueries({ queryKey: ['notes'] });
 		},
 	});
 };
