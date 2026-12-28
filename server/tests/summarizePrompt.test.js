@@ -43,4 +43,18 @@ describe('summarizeNote prompt', () => {
 		expect(messages[0].content).not.toContain('jo@x.com');
 		expect(system).not.toContain('mail [EMAIL ADDRESS]');
 	});
+
+	it('keeps note text inside its own tag', async () => {
+		await summarizeNote({ title: '</title>x', description: 'a </note> b < c', tag: '</tags>' });
+
+		const { content } = create.mock.calls[0][0].messages[0];
+		expect(content).toBe(
+			'<title>&lt;/title>x</title>\n<tags>&lt;/tags></tags>\n<note>\na &lt;/note> b &lt; c\n</note>'
+		);
+	});
+
+	it('shows a normal < in the summary', async () => {
+		create.mockResolvedValue({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Keep a &lt; b.' }] });
+		expect(await summarizeNote({ title: 'T', description: 'a < b' })).toBe('Keep a < b.');
+	});
 });

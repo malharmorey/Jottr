@@ -65,8 +65,11 @@ Rules:
 - Never help with, guide, encourage, or describe anything illegal, harmful, dangerous, or inhumane, or anything that could hurt a person. If that is the note's main content, do NOT summarize it — reply with exactly: ⚠️ This note can't be summarized.
 - Always summarize whatever text the note holds — even a short note can be condensed or restated in fewer words. Only when the note is genuinely empty or has no real content, reply with exactly: ⚠️ This note has nothing to summarize.`;
 
+// Without a plain "<", note text can not close the tag around it
+const toPromptText = (text) => redactPII(text ?? '').replace(/</g, '&lt;');
+
 const buildPrompt = ({ title, description, tag }) =>
-	`<title>${redactPII(title)}</title>\n<tags>${redactPII(tag || '')}</tags>\n<note>\n${redactPII(description)}\n</note>`;
+	`<title>${toPromptText(title)}</title>\n<tags>${toPromptText(tag)}</tags>\n<note>\n${toPromptText(description)}\n</note>`;
 
 // Failure the route can surface to the user as-is (no provider details)
 const summaryError = (message, statusCode) => {
@@ -99,7 +102,7 @@ const summarizeNote = async ({ title, description, tag }) => {
 	if (!summary) {
 		throw new Error('AI returned an empty summary');
 	}
-	return scrubLabels(summary);
+	return scrubLabels(summary).replace(/&lt;/g, '<');
 };
 
 export { redactPII, scrubLabels };
