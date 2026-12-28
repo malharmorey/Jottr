@@ -41,6 +41,12 @@ describe('POST /api/auth/createUser', () => {
 		expect(res.body.errors.some((e) => /1 lowerCase, 1 upperCase/.test(e.msg))).toBe(true);
 	});
 
+	it('does not send the rejected password back', async () => {
+		const res = await signup({ password: 'weakpass' });
+		expect(res.status).toBe(400);
+		expect(res.text).not.toContain('weakpass');
+	});
+
 	it('rejects an invalid email', async () => {
 		const res = await signup({ email: 'not-an-email' });
 		expect(res.status).toBe(400);

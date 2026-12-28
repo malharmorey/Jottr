@@ -17,7 +17,9 @@ export const validate = (req, res, next) => {
 		if (tooLong.length === all.length) {
 			return res.status(400).json({ success: false, message: tooLongMessage(tooLong) });
 		}
-		return res.status(400).json({ success: false, errors: all });
+		// "value" is what the user typed, also a password, so it does not go back
+		const withoutValues = all.map(({ value: _value, ...error }) => error);
+		return res.status(400).json({ success: false, errors: withoutValues });
 	}
 	next();
 };
