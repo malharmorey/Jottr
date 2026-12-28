@@ -11,7 +11,7 @@
   <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white">
   <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-v4-38bdf8?logo=tailwindcss&logoColor=white">
   <img alt="Node" src="https://img.shields.io/badge/Node-26-5fa04e?logo=nodedotjs&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-132%20passing-success">
+  <img alt="CI" src="https://github.com/malharmorey/Jottr/actions/workflows/ci.yml/badge.svg?branch=main">
 </p>
 
 [![Netlify Status](https://api.netlify.com/api/v1/badges/1c84bcb9-33d2-4ab2-ba93-ba58b0aecf96/deploy-status)](https://app.netlify.com/projects/jottr-app/deploys)
@@ -34,7 +34,7 @@ Jottr is an open-source, cross-platform note app that helps you capture thoughts
 
 **AI** — Anthropic Claude (Haiku 5.5)
 
-**Testing** — Vitest · React Testing Library · Supertest (132 tests across client and server)
+**Testing** — Vitest · React Testing Library · Supertest
 
 **Hosting** — Netlify (client) · Google Cloud Run (API) · MongoDB Atlas (data)
 
