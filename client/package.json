@@ -25,10 +25,15 @@
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "14.6.15",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "5.1.2",
     "jsdom": "31.3.0",
     "tailwindcss": "4.3.5",
+    "type-coverage": "2.31.3",
+    "typescript": "7.1.2",
     "vite": "8.4.5",
     "vitest": "5.1.2"
   },
@@ -36,6 +41,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "typecheck": "tsc -b",
     "test": "vitest",
     "test:run": "vitest run",
     "coverage": "vitest run --coverage"

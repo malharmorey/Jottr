@@ -29,6 +29,11 @@ jobs:
         working-directory: .
       - run: npm run lint -- client
         working-directory: .
+      - run: npm run check:fake-types
+        working-directory: .
+      - run: npm run check:reply-types
+        working-directory: .
+      - run: npm run typecheck
       - run: npm run test:run
       - run: npm run build
 
