@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { createUser } from '../api/auth';
 import useAuth from './useAuth';
@@ -8,16 +9,19 @@ const useSignup = () => {
 	const { login } = useAuth();
 	const showAlert = useAlertStore((state) => state.showAlert);
 
-	return async (credentials) => {
-		try {
-			const { authToken } = await createUser(credentials);
+	return useMutation({
+		mutationFn: createUser,
+		// Without this, an offline request waits in silence instead of showing an error
+		networkMode: 'always',
+		onSuccess: ({ authToken }) => {
 			login(authToken);
 			showAlert('Account created successfully!', 'success');
 			navigate('/');
-		} catch (error) {
+		},
+		onError: (error) => {
 			showAlert(error.message, 'danger');
-		}
-	};
+		},
+	});
 };
 
 export default useSignup;

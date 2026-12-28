@@ -1,3 +1,4 @@
+import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { login as loginRequest } from '../api/auth';
 import useAuth from './useAuth';
@@ -8,16 +9,19 @@ const useLogin = () => {
 	const { login } = useAuth();
 	const showAlert = useAlertStore((state) => state.showAlert);
 
-	return async (credentials) => {
-		try {
-			const { authToken } = await loginRequest(credentials);
+	return useMutation({
+		mutationFn: loginRequest,
+		// Without this, an offline request waits in silence instead of showing an error
+		networkMode: 'always',
+		onSuccess: ({ authToken }) => {
 			login(authToken);
 			showAlert('Successfully logged in', 'success');
 			navigate('/');
-		} catch (error) {
+		},
+		onError: (error) => {
 			showAlert(error.message, 'danger');
-		}
-	};
+		},
+	});
 };
 
 export default useLogin;
