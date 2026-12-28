@@ -43,9 +43,9 @@
 	}
 
 	body {
-		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
-			'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans',
-			'Helvetica Neue', sans-serif;
+		font-family:
+			-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell',
+			'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
 		color: white;
@@ -61,7 +61,7 @@
 		min-height: 100vh;
 		min-height: 100lvh;
 		z-index: 0;
-		background: url(../images/1.jpg);
+		background: url(../images/backdrop.webp);
 		filter: invert(94%);
 		background-position: center;
 		background-size: cover;
@@ -175,11 +175,7 @@
 		font-family: var(--font-secondary);
 		color: #fff;
 		cursor: pointer;
-		background-image: linear-gradient(
-			180deg,
-			rgba(255, 255, 255, 0.15),
-			rgba(255, 255, 255, 0)
-		);
+		background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0));
 	}
 	.modalBtn:disabled {
 		opacity: 0.65;
@@ -248,10 +244,7 @@
 		display: block;
 		width: 1.5em;
 		height: 1.5em;
-		background-image: linear-gradient(
-			rgba(255, 255, 255, 0.75),
-			rgba(255, 255, 255, 0.75)
-		);
+		background-image: linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75));
 		background-size: 100% 2px;
 		background-position: center;
 		background-repeat: no-repeat;
@@ -266,7 +259,9 @@
 		height: 2px;
 		border-radius: 2px;
 		background-color: rgba(255, 255, 255, 0.75);
-		transition: top 0.3s var(--ease-pro), bottom 0.3s var(--ease-pro),
+		transition:
+			top 0.3s var(--ease-pro),
+			bottom 0.3s var(--ease-pro),
 			transform 0.3s var(--ease-pro);
 	}
 	.hamburgerIcon::before {
