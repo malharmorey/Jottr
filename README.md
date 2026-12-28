@@ -10,7 +10,7 @@
   <img alt="React" src="https://img.shields.io/badge/React-18.3-149eca?logo=react&logoColor=white">
   <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white">
   <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-v4-38bdf8?logo=tailwindcss&logoColor=white">
-  <img alt="Node" src="https://img.shields.io/badge/Node-22-5fa04e?logo=nodedotjs&logoColor=white">
+  <img alt="Node" src="https://img.shields.io/badge/Node-26-5fa04e?logo=nodedotjs&logoColor=white">
   <img alt="Tests" src="https://img.shields.io/badge/tests-132%20passing-success">
 </p>
 
@@ -63,7 +63,7 @@ client/                          server/
 
 ### Prerequisites
 
-- Node 22+
+- Node 26.15.1 (see `.nvmrc`)
 - A MongoDB connection (Atlas or local)
 - An Anthropic API key
 
@@ -112,7 +112,7 @@ npm run coverage     # tests with a coverage report
 
 ## Deployment
 
-- **Client** → Netlify. Build `npm run build`, publish `dist/`, Node 22. SPA routing via `client/public/_redirects`.
+- **Client** → Netlify. Build `npm run build`, publish `dist/`, Node 26. SPA routing via `client/public/_redirects`.
 - **API** → Google Cloud Run, with the runtime environment variables above set on the service.
 - **Data** → MongoDB Atlas.
 

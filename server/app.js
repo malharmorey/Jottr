@@ -11,7 +11,7 @@ app.set('trust proxy', 1);
 //Middleware function
 app.use(helmet());
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
-app.use(express.json({ limit: '18kb' }));
+app.use(express.json({ limit: '18kb', inflate: false }));
 app.use(
 	cors({
 		origin: (origin, cb) => {

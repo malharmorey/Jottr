@@ -10,7 +10,7 @@ const reserveSummary = async (userId) => {
 		const doc = await SummaryUsage.findOneAndUpdate(
 			{ user: userId, day: utcDay(), count: { $lt: DAILY_LIMIT } },
 			{ $inc: { count: 1 } },
-			{ new: true, upsert: true }
+			{ returnDocument: 'after', upsert: true }
 		);
 		return doc !== null;
 	} catch (err) {

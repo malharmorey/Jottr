@@ -1,3 +1,4 @@
+import { gzipSync } from 'node:zlib';
 import request from 'supertest';
 import app from '../app.js';
 
@@ -17,5 +18,15 @@ describe('app shell', () => {
 			.send({ email: 'a@b.com', password: 'x'.repeat(19000) });
 		expect(res.status).toBe(413);
 		expect(res.body.message).toBe('Request too large');
+	});
+
+	it('refuses a compressed body', async () => {
+		const res = await request(app)
+			.post('/api/auth/login')
+			.set('Content-Type', 'application/json')
+			.set('Content-Encoding', 'gzip')
+			.serialize((body) => body)
+			.send(gzipSync(JSON.stringify({ email: 'not-an-email' })));
+		expect(res.status).toBe(415);
 	});
 });
