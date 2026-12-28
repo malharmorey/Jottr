@@ -3,10 +3,10 @@ import mongoose from 'mongoose';
 import Note from '../models/Note.ts';
 import fetchuser from '../middleware/fetchuser.js';
 import { body } from 'express-validator';
-import { formatMaxLengthError, maxLength, validate } from '../lib/validation.js';
+import { formatMaxLengthError, maxLength, validate } from '../lib/validation.ts';
 import { rateLimit } from 'express-rate-limit';
-import { reserveSummary, refundSummary } from '../lib/quota.js';
-import checkNoteLimits from '../lib/noteLimits.js';
+import { reserveSummary, refundSummary } from '../lib/quota.ts';
+import checkNoteLimits from '../lib/noteLimits.ts';
 import summarizeNote from '../lib/summarize.js';
 
 const router = express.Router();

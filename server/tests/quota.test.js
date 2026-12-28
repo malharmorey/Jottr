@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import SummaryUsage from '../models/SummaryUsage.ts';
-import { reserveSummary, refundSummary, DAILY_LIMIT } from '../lib/quota.js';
+import { reserveSummary, refundSummary, DAILY_LIMIT } from '../lib/quota.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.js';
 
 const userId = new mongoose.Types.ObjectId();

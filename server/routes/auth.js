@@ -4,7 +4,7 @@ import { body } from 'express-validator';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { rateLimit } from 'express-rate-limit';
-import { formatMaxLengthError, maxLength, validate } from '../lib/validation.js';
+import { formatMaxLengthError, maxLength, validate } from '../lib/validation.ts';
 
 const router = express.Router();
 
