@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNotes } from '../hooks/useNotes';
 import { useSearchNotes } from '../hooks/useSearchNotes';
 import useInView from '../hooks/useInView';
+import useMinuteTick from '../hooks/useMinuteTick';
 import useAlertStore from '../stores/alertStore';
 import useAuth from '../hooks/useAuth';
 import { useNavigate } from 'react-router';
@@ -11,6 +12,7 @@ import Shimmer from './Shimmer';
 
 function NotesList({ searchQuery = '' }) {
 	const isSearching = searchQuery.length > 0;
+	useMinuteTick();
 	const allNotes = useNotes();
 	const searchResults = useSearchNotes(searchQuery);
 	const {
