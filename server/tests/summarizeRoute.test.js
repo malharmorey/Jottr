@@ -15,9 +15,13 @@ import { connectTestDb, clearTestDb, disconnectTestDb } from './db.js';
 
 const ownerId = new mongoose.Types.ObjectId();
 const strangerId = new mongoose.Types.ObjectId();
-const token = jwt.sign({ user: { id: ownerId.toString(), name: 'Owner' } }, process.env.JWT_SECRET_KEY, {
-	algorithm: 'HS256',
-});
+const token = jwt.sign(
+	{ user: { id: ownerId.toString(), name: 'Owner' } },
+	process.env.JWT_SECRET_KEY,
+	{
+		algorithm: 'HS256',
+	}
+);
 
 const createNote = (user = ownerId) =>
 	Note.create({ user, title: 'Trip plan', description: 'Pack bags and book the tickets' });
@@ -47,7 +51,7 @@ describe('POST /api/notes/summarize/:id', () => {
 		expect(summarizeNote).not.toHaveBeenCalled();
 	});
 
-	it('404s someone else\'s note the same way — no existence leak', async () => {
+	it("404s someone else's note the same way — no existence leak", async () => {
 		const note = await createNote(strangerId);
 		const res = await summarize(note.id);
 		expect(res.status).toBe(404);

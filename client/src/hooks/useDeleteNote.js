@@ -27,7 +27,7 @@ export const useDeleteNote = () => {
 								...page,
 								notes: page.notes.filter((note) => note._id !== task.id),
 							})),
-					  }
+						}
 					: old
 			);
 			queryClient.invalidateQueries({ queryKey: ['notes'] });

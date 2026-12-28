@@ -1,16 +1,15 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="theme-color" content="#151320" />
-		<meta
-			name="description"
-			content="Take notes, and let AI summarize them on demand."
-		/>
+		<meta name="description" content="Take notes, and let AI summarize them on demand." />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="manifest" href="/manifest.json" />
+		<!-- The backdrop is in the CSS, so without this the browser finds it late -->
+		<link rel="preload" as="image" type="image/webp" href="/src/images/backdrop.webp" />
 		<title>Jottr | AI-powered notes</title>
 	</head>
 	<body>

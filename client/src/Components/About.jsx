@@ -17,10 +17,7 @@ const WandIcon = ({ className }) => (
 			fill='currentColor'
 			d='M17.5 2.8l.95 2.25 2.25.95-2.25.95L17.5 9.2l-.95-2.25-2.25-.95 2.25-.95L17.5 2.8z'
 		/>
-		<path
-			fill='currentColor'
-			d='M7 2l.6 1.4L9 4l-1.4.6L7 6l-.6-1.4L5 4l1.4-.6L7 2z'
-		/>
+		<path fill='currentColor' d='M7 2l.6 1.4L9 4l-1.4.6L7 6l-.6-1.4L5 4l1.4-.6L7 2z' />
 		<path
 			fill='currentColor'
 			d='M20.5 11l.55 1.3 1.3.55-1.3.55L20.5 14.7l-.55-1.3-1.3-.55 1.3-.55L20.5 11z'
@@ -31,14 +28,13 @@ const WandIcon = ({ className }) => (
 const SUMMARIES = [
 	"Diya's birthday is a small family lunch at home Saturday, gulab jamun over cake. To do: call Nani, order sweets, get balloons, find a gift.",
 	"Hosting Diya's birthday lunch Saturday with close family. Action items: Nani, sweets, balloons, and a gift she'll love.",
-	"Saturday: an intimate birthday lunch for Diya at home. Still pending: call Nani, order sweets, buy balloons, sort the gift.",
+	'Saturday: an intimate birthday lunch for Diya at home. Still pending: call Nani, order sweets, buy balloons, sort the gift.',
 	"Plan for Diya's birthday: family lunch at home Saturday, gulab jamun not cake. Left to do: Nani, sweets, balloons, gift.",
 	"Diya's birthday Saturday is a quiet family lunch. Remaining tasks: ring Nani, order the sweets, grab balloons, choose a gift.",
 	"A small home lunch for Diya's birthday Saturday. To finish: call Nani, order sweets, pick up balloons, and find a gift.",
 ];
 
-const prefersReducedMotion = () =>
-	window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const About = ({ title }) => {
 	useDocumentTitle(`Jottr | ${title}`);
@@ -88,15 +84,13 @@ const About = ({ title }) => {
 				Jottr
 			</p>
 			<p className='mt-2 font-secondary text-[1.35rem] font-semibold max-[400px]:text-[1.2rem]'>
-				Your notes,{' '}
-				<span className='text-[rgb(108,204,252)]'>AI-powered.</span>
+				Your notes, <span className='text-[rgb(108,204,252)]'>AI-powered.</span>
 			</p>
 
 			<p className='mt-4 font-secondary text-[1.1rem] leading-relaxed text-white/85'>
-				Jottr is a cloud notebook for everything worth keeping: the thoughts,
-				reminders, and loose ideas. Write as much as
-				you like, and when a note runs long, one tap turns it into a clean summary
-				written by AI. Handy, right? Sign up below.
+				Jottr is a cloud notebook for everything worth keeping: the thoughts, reminders, and loose
+				ideas. Write as much as you like, and when a note runs long, one tap turns it into a clean
+				summary written by AI. Handy, right? Sign up below.
 			</p>
 
 			<div className='mt-6'>
@@ -105,10 +99,9 @@ const About = ({ title }) => {
 						your note
 					</span>
 					<p className='font-primary text-[1.1rem] leading-snug text-white/90'>
-						Mom called about Diya&rsquo;s birthday this Saturday. She wants a small
-						lunch at home, just close family, and gulab jamun instead of a cake. I
-						still need to call Nani, order the sweets, pick up balloons, and find a
-						gift she&rsquo;ll actually like.
+						Mom called about Diya&rsquo;s birthday this Saturday. She wants a small lunch at home,
+						just close family, and gulab jamun instead of a cake. I still need to call Nani, order
+						the sweets, pick up balloons, and find a gift she&rsquo;ll actually like.
 					</p>
 				</div>
 

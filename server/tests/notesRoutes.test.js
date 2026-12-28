@@ -11,7 +11,9 @@ const ownerId = new mongoose.Types.ObjectId();
 const strangerId = new mongoose.Types.ObjectId();
 
 const tokenFor = (id, name = 'Notes User') =>
-	jwt.sign({ user: { id: id.toString(), name } }, process.env.JWT_SECRET_KEY, { algorithm: 'HS256' });
+	jwt.sign({ user: { id: id.toString(), name } }, process.env.JWT_SECRET_KEY, {
+		algorithm: 'HS256',
+	});
 
 const ownerToken = tokenFor(ownerId);
 const strangerToken = tokenFor(strangerId, 'Stranger');
@@ -29,7 +31,7 @@ describe('GET /api/notes/getallnotes', () => {
 		expect(res.status).toBe(401);
 	});
 
-	it('returns only the logged-in user\'s notes', async () => {
+	it("returns only the logged-in user's notes", async () => {
 		await createNote(ownerId, 'Mine');
 		await createNote(strangerId, 'Not mine');
 		const res = await request(app).get('/api/notes/getallnotes').set('auth-token', ownerToken);
@@ -66,11 +68,13 @@ describe('GET /api/notes/getallnotes', () => {
 		expect(seen).toEqual(['Note 7', 'Note 6', 'Note 5', 'Note 4', 'Note 3', 'Note 2', 'Note 1']);
 	});
 
-	it('keeps other users\' notes out of every page', async () => {
+	it("keeps other users' notes out of every page", async () => {
 		await createNote(ownerId, 'Mine 1');
 		await createNote(strangerId, 'Not mine');
 		await createNote(ownerId, 'Mine 2');
-		const res = await request(app).get('/api/notes/getallnotes?limit=2').set('auth-token', ownerToken);
+		const res = await request(app)
+			.get('/api/notes/getallnotes?limit=2')
+			.set('auth-token', ownerToken);
 		expect(res.body.notes.map((n) => n.title)).toEqual(['Mine 2', 'Mine 1']);
 	});
 
@@ -82,14 +86,18 @@ describe('GET /api/notes/getallnotes', () => {
 				description: 'Filler body for the cap test',
 			}))
 		);
-		const res = await request(app).get('/api/notes/getallnotes?limit=999').set('auth-token', ownerToken);
+		const res = await request(app)
+			.get('/api/notes/getallnotes?limit=999')
+			.set('auth-token', ownerToken);
 		expect(res.body.notes).toHaveLength(50);
 		expect(res.body.nextCursor).not.toBeNull();
 	});
 
 	it('falls back to the default batch on a garbage limit', async () => {
 		await createNote(ownerId);
-		const res = await request(app).get('/api/notes/getallnotes?limit=abc').set('auth-token', ownerToken);
+		const res = await request(app)
+			.get('/api/notes/getallnotes?limit=abc')
+			.set('auth-token', ownerToken);
 		expect(res.status).toBe(200);
 		expect(res.body.notes).toHaveLength(1);
 	});
@@ -133,8 +141,11 @@ describe('POST /api/notes/addnote', () => {
 });
 
 describe('PUT /api/notes/updatenote/:id', () => {
-	const updateNote = (id, token, body = { title: 'New title', description: 'New description text', tag: 'Travel' }) =>
-		request(app).put(`/api/notes/updatenote/${id}`).set('auth-token', token).send(body);
+	const updateNote = (
+		id,
+		token,
+		body = { title: 'New title', description: 'New description text', tag: 'Travel' }
+	) => request(app).put(`/api/notes/updatenote/${id}`).set('auth-token', token).send(body);
 
 	it('updates your own note', async () => {
 		const note = await createNote();
@@ -143,7 +154,7 @@ describe('PUT /api/notes/updatenote/:id', () => {
 		expect((await Note.findById(note.id)).title).toBe('New title');
 	});
 
-	it('refuses to touch someone else\'s note', async () => {
+	it("refuses to touch someone else's note", async () => {
 		const note = await createNote(strangerId);
 		const res = await updateNote(note.id, ownerToken);
 		expect(res.status).toBe(404);
@@ -190,7 +201,7 @@ describe('DELETE /api/notes/deletenote/:id', () => {
 		expect(await Note.findById(note.id)).toBeNull();
 	});
 
-	it('refuses to delete someone else\'s note', async () => {
+	it("refuses to delete someone else's note", async () => {
 		const note = await createNote(ownerId);
 		const res = await deleteNote(note.id, strangerToken);
 		expect(res.status).toBe(404);

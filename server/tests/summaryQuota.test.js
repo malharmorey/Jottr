@@ -22,9 +22,13 @@ const { default: SummaryUsage } = await import('../models/SummaryUsage.js');
 const { connectTestDb, clearTestDb, disconnectTestDb } = await import('./db.js');
 
 const userId = new mongoose.Types.ObjectId();
-const token = jwt.sign({ user: { id: userId.toString(), name: 'Quota User' } }, process.env.JWT_SECRET_KEY, {
-	algorithm: 'HS256',
-});
+const token = jwt.sign(
+	{ user: { id: userId.toString(), name: 'Quota User' } },
+	process.env.JWT_SECRET_KEY,
+	{
+		algorithm: 'HS256',
+	}
+);
 
 const summarize = async () => {
 	const note = await Note.create({ user: userId, title: 'Trip plan', description: 'Pack bags' });

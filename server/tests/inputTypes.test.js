@@ -9,10 +9,18 @@ import { connectTestDb, clearTestDb, disconnectTestDb } from './db.js';
 // JSON can carry arrays, objects and numbers. Each body field accepts only text.
 
 const userId = new mongoose.Types.ObjectId();
-const token = jwt.sign({ user: { id: userId.toString(), name: 'Types User' } }, process.env.JWT_SECRET_KEY, {
-	algorithm: 'HS256',
-});
-const notText = [['a list', ['long enough', 'long enough']], ['an object', { _id: 'long enough' }], ['a number', 1234567]];
+const token = jwt.sign(
+	{ user: { id: userId.toString(), name: 'Types User' } },
+	process.env.JWT_SECRET_KEY,
+	{
+		algorithm: 'HS256',
+	}
+);
+const notText = [
+	['a list', ['long enough', 'long enough']],
+	['an object', { _id: 'long enough' }],
+	['a number', 1234567],
+];
 
 beforeAll(connectTestDb);
 afterAll(disconnectTestDb);

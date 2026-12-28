@@ -4,7 +4,9 @@ import User from '../models/User.js';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.js';
 
 const signup = (email) =>
-	request(app).post('/api/auth/createUser').send({ name: 'Case User', email, password: 'Sup3r@secret' });
+	request(app)
+		.post('/api/auth/createUser')
+		.send({ name: 'Case User', email, password: 'Sup3r@secret' });
 
 beforeAll(connectTestDb);
 afterAll(disconnectTestDb);

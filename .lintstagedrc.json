@@ -1,0 +1,3 @@
+{
+	"*.{js,jsx,css,html,json,yml}": "prettier --write"
+}

@@ -9,7 +9,7 @@ const inputClass =
 const Login = ({ title }) => {
 	const [credentials, setCredentials] = useState({ email: '', password: '' });
 	const [showPassword, setShowPassword] = useState(false);
-	const submitLogin = useLogin();
+	const { mutate: submitLogin, isPending } = useLogin();
 
 	useDocumentTitle(title);
 
@@ -104,18 +104,16 @@ const Login = ({ title }) => {
 							</div>
 						</div>
 						<div className='mb-4 text-center'>
-							<Link
-								className='font-secondary text-[rgb(108,204,252)] no-underline'
-								to='/signup'
-							>
+							<Link className='font-secondary text-[rgb(108,204,252)] no-underline' to='/signup'>
 								Sign Up here
 							</Link>
 						</div>
 						<button
 							type='submit'
-							className="relative mb-8 w-full cursor-pointer overflow-hidden rounded-md border-none bg-white px-3 py-1.5 font-secondary text-[1.15rem] font-bold text-black transition-colors duration-300 before:absolute before:inset-0 before:rounded-[inherit] before:bg-linear-to-r before:from-[#3c1053] before:to-[#ad5389] before:opacity-0 before:transition-opacity before:duration-300 before:content-[''] hover:bg-transparent hover:text-white hover:before:opacity-100"
+							className="relative mb-8 w-full cursor-pointer overflow-hidden rounded-md border-none bg-white px-3 py-1.5 font-secondary text-[1.15rem] font-bold text-black transition-colors duration-300 before:absolute before:inset-0 before:rounded-[inherit] before:bg-linear-to-r before:from-[#3c1053] before:to-[#ad5389] before:opacity-0 before:transition-opacity before:duration-300 before:content-[''] enabled:hover:bg-transparent enabled:hover:text-white enabled:hover:before:opacity-100 disabled:cursor-wait disabled:opacity-70"
+							disabled={isPending}
 						>
-							<span className='relative'>Log In</span>
+							<span className='relative'>{isPending ? 'Logging in…' : 'Log In'}</span>
 						</button>
 					</form>
 				</div>

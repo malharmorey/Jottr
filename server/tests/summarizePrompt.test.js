@@ -15,7 +15,10 @@ const { default: summarizeNote } = await import('../lib/summarize.js');
 describe('summarizeNote prompt', () => {
 	beforeEach(() => {
 		create.mockReset();
-		create.mockResolvedValue({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'A short summary.' }] });
+		create.mockResolvedValue({
+			stop_reason: 'end_turn',
+			content: [{ type: 'text', text: 'A short summary.' }],
+		});
 	});
 
 	it('sends the rules as the system prompt', async () => {
@@ -32,7 +35,9 @@ describe('summarizeNote prompt', () => {
 		const { messages } = create.mock.calls[0][0];
 		expect(messages).toHaveLength(1);
 		expect(messages[0].role).toBe('user');
-		expect(messages[0].content).toBe('<title>Trip</title>\n<tags>travel</tags>\n<note>\nPack bags\n</note>');
+		expect(messages[0].content).toBe(
+			'<title>Trip</title>\n<tags>travel</tags>\n<note>\nPack bags\n</note>'
+		);
 	});
 
 	it('redacts PII in the user message, not the rules', async () => {
@@ -54,7 +59,10 @@ describe('summarizeNote prompt', () => {
 	});
 
 	it('shows a normal < in the summary', async () => {
-		create.mockResolvedValue({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Keep a &lt; b.' }] });
+		create.mockResolvedValue({
+			stop_reason: 'end_turn',
+			content: [{ type: 'text', text: 'Keep a &lt; b.' }],
+		});
 		expect(await summarizeNote({ title: 'T', description: 'a < b' })).toBe('Keep a < b.');
 	});
 

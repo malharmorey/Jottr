@@ -15,7 +15,13 @@ const EMAIL_IN_USE = 'Email already in use, Please use different Email';
 // Compared when no account matches, so both kinds of failed login do the same work
 const DUMMY_HASH = '$2b$10$SPe/itfPB9OIu6ewHhghjOPqFP/76d45RCVDYjmyPpTDh2kkXh7s2';
 
-const buildAuthLimiter = ({ windowMs, limit, message, skipSuccessfulRequests, skipFailedRequests }) =>
+const buildAuthLimiter = ({
+	windowMs,
+	limit,
+	message,
+	skipSuccessfulRequests,
+	skipFailedRequests,
+}) =>
 	rateLimit({
 		windowMs,
 		limit,

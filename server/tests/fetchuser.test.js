@@ -45,7 +45,10 @@ describe('fetchuser', () => {
 	});
 
 	it('rejects an expired token', async () => {
-		const token = jwt.sign({ user }, process.env.JWT_SECRET_KEY, { algorithm: 'HS256', expiresIn: -10 });
+		const token = jwt.sign({ user }, process.env.JWT_SECRET_KEY, {
+			algorithm: 'HS256',
+			expiresIn: -10,
+		});
 		const result = await runFetchuser(token);
 		expect(result.statusCode).toBe(401);
 	});

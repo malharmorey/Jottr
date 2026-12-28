@@ -7,9 +7,13 @@ import { connectTestDb, clearTestDb, disconnectTestDb } from './db.js';
 
 const HOUR = 60 * 60 * 1000;
 const userId = new mongoose.Types.ObjectId();
-const token = jwt.sign({ user: { id: userId.toString(), name: 'Limit User' } }, process.env.JWT_SECRET_KEY, {
-	algorithm: 'HS256',
-});
+const token = jwt.sign(
+	{ user: { id: userId.toString(), name: 'Limit User' } },
+	process.env.JWT_SECRET_KEY,
+	{
+		algorithm: 'HS256',
+	}
+);
 
 const addNote = () =>
 	request(app)
@@ -24,7 +28,12 @@ const idFrom = (hoursAgo) => {
 };
 const seed = (count, hoursAgo, user = userId) =>
 	Note.insertMany(
-		Array.from({ length: count }, () => ({ _id: idFrom(hoursAgo), user, title: 'Seeded', description: 'Seeded note' }))
+		Array.from({ length: count }, () => ({
+			_id: idFrom(hoursAgo),
+			user,
+			title: 'Seeded',
+			description: 'Seeded note',
+		}))
 	);
 
 beforeAll(connectTestDb);

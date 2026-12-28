@@ -46,7 +46,8 @@ const AlertToaster = () => {
 						className='inline-flex shrink-0 items-center rounded border-none bg-[#8a5a00] px-2 py-1 text-[0.875rem] font-semibold text-[#fdf4e3] hover:opacity-90'
 						onClick={shown.onUndo}
 					>
-						<FontAwesomeIcon icon={faRotateLeft} widthAuto className='mr-1' />Undo
+						<FontAwesomeIcon icon={faRotateLeft} widthAuto className='mr-1' />
+						Undo
 					</button>
 				)}
 				<button

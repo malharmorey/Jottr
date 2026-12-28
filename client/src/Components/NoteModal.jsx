@@ -77,11 +77,7 @@ function NoteModal() {
 				title={isEdit ? 'Edit Note' : 'New Note'}
 				footer={
 					<>
-						<button
-							type='button'
-							className='modalBtn modalBtn-secondary'
-							onClick={close}
-						>
+						<button type='button' className='modalBtn modalBtn-secondary' onClick={close}>
 							Cancel
 						</button>
 						<button
@@ -129,9 +125,7 @@ function NoteModal() {
 							value={draft.description}
 							minLength={5}
 							maxLength={10000}
-							placeholder={
-								isEdit ? 'Type to edit your note...' : 'Type your note here....'
-							}
+							placeholder={isEdit ? 'Type to edit your note...' : 'Type your note here....'}
 							required
 						></textarea>
 						<div className='text-right'>
