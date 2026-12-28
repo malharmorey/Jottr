@@ -4,7 +4,7 @@ import Note from '../models/Note.js';
 import fetchuser from '../middleware/fetchuser.js';
 import { body } from 'express-validator';
 import { formatMaxLengthError, maxLength, validate } from '../lib/validation.js';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { reserveSummary, refundSummary } from '../lib/quota.js';
 import checkNoteLimits from '../lib/noteLimits.js';
 import summarizeNote from '../lib/summarize.js';
@@ -58,7 +58,7 @@ router.get('/getallnotes', fetchuser, async (req, res) => {
 		const notes = batch.slice(0, limit);
 		const nextCursor = batch.length > limit ? notes[notes.length - 1]._id : null;
 		res.json({ success: true, notes, nextCursor });
-	} catch (error) {
+	} catch {
 		res.status(500).json({ success: false, message: 'Internal server error' });
 	}
 });
@@ -203,7 +203,7 @@ router.delete('/deletenote/:id', fetchuser, async (req, res) => {
 
 		await note.deleteOne();
 		res.json({ success: true, message: 'Your note has been deleted successfully' });
-	} catch (error) {
+	} catch {
 		res.status(500).json({ success: false, message: 'Internal server error' });
 	}
 });
@@ -235,7 +235,7 @@ router.post('/summarize/:id', summarizeLimiter, fetchuser, async (req, res) => {
 				message: error.userMessage || 'Could not generate a summary, please try again',
 			});
 		}
-	} catch (error) {
+	} catch {
 		res.status(500).json({ success: false, message: 'Internal server error' });
 	}
 });
@@ -244,16 +244,16 @@ router.post('/summarize/:id', summarizeLimiter, fetchuser, async (req, res) => {
 // Searching a user's notes by title, paged like getallnotes : POST "api/notes/search".Login required
 // POST, because a URL stays in the request logs and the search text is private
 router.post('/search', searchLimiter, fetchuser, async (req, res) => {
-	const { cursor } = req.body;
+	const { cursor, limit: rawLimit, q: rawQ } = req.body ?? {};
 	// JSON can deliver q as an array/object — only a plain string may reach trim
-	const q = typeof req.body.q === 'string' ? req.body.q.trim() : '';
+	const q = typeof rawQ === 'string' ? rawQ.trim() : '';
 	if (!q || q.length > 100) {
 		return res
 			.status(400)
 			.json({ success: false, message: 'Search text must be 1 to 100 characters' });
 	}
 	try {
-		const parsed = parseInt(req.body.limit, 10);
+		const parsed = parseInt(rawLimit, 10);
 		const limit = parsed > 0 ? Math.min(parsed, 50) : 20;
 		if (cursor && (typeof cursor !== 'string' || !mongoose.isValidObjectId(cursor))) {
 			return res.status(400).json({ success: false, message: 'Invalid cursor' });
@@ -268,7 +268,7 @@ router.post('/search', searchLimiter, fetchuser, async (req, res) => {
 		const notes = batch.slice(0, limit);
 		const nextCursor = batch.length > limit ? notes[notes.length - 1]._id : null;
 		res.json({ success: true, notes, nextCursor });
-	} catch (error) {
+	} catch {
 		res.status(500).json({ success: false, message: 'Internal server error' });
 	}
 });

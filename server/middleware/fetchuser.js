@@ -22,7 +22,7 @@ const fetchuser = (req, res, next) => {
 				next();
 			}
 		});
-	} catch (error) {
+	} catch {
 		res.status(403).send({ success: false, errors: 'Invalid user' });
 	}
 };

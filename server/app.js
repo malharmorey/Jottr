@@ -30,11 +30,17 @@ app.get('/', (_req, res) => {
 	res.status(200).send('Welcome to server!');
 });
 
+// Express's own handler would log the error with the request text in it, also a password
 app.use((err, _req, res, next) => {
+	if (res.headersSent) return next(err);
 	if (err.type === 'entity.too.large') {
 		return res.status(413).json({ success: false, message: 'Request too large' });
 	}
-	next(err);
+	if (err.status >= 400 && err.status < 500) {
+		return res.status(err.status).json({ success: false, message: 'Invalid request' });
+	}
+	console.error(err.stack);
+	res.status(500).json({ success: false, message: 'Internal server error' });
 });
 
 export default app;

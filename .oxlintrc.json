@@ -1,0 +1,51 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["eslint", "typescript", "oxc"],
+	"categories": { "correctness": "error" },
+	"options": { "typeAware": true },
+	"env": { "es2025": true },
+	"ignorePatterns": ["client", "**/dist", "**/coverage", "**/playwright-report", "**/test-results"],
+	"rules": {
+		"no-undef": "error",
+		"no-unused-vars": ["error", { "varsIgnorePattern": "^[A-Z_]", "argsIgnorePattern": "^_" }],
+		"prefer-const": "error"
+	},
+	"overrides": [
+		{ "files": ["server/**", "e2e/**"], "env": { "node": true } },
+		{ "files": ["server/tests/**"], "env": { "vitest": true } },
+		{
+			"files": ["**/*.ts", "**/*.tsx"],
+			"rules": {
+				"no-undef": "off",
+				"typescript/no-explicit-any": "error",
+				"typescript/no-unsafe-assignment": "error",
+				"typescript/no-unsafe-argument": "error",
+				"typescript/no-unsafe-call": "error",
+				"typescript/no-unsafe-member-access": "error",
+				"typescript/no-unsafe-return": "error",
+				"typescript/no-unsafe-function-type": "error",
+				"typescript/no-unsafe-type-assertion": "error",
+				"typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
+				"typescript/no-non-null-assertion": "error",
+				"typescript/no-non-null-asserted-optional-chain": "error",
+				"typescript/no-unnecessary-type-assertion": "error",
+				"typescript/ban-ts-comment": [
+					"error",
+					{ "ts-expect-error": true, "ts-ignore": true, "ts-nocheck": true }
+				],
+				"typescript/no-empty-object-type": "error",
+				"typescript/no-wrapper-object-types": "error",
+				"typescript/no-namespace": "error",
+				"typescript/no-unnecessary-type-parameters": "error",
+				"typescript/no-floating-promises": "error",
+				"typescript/no-misused-promises": "error",
+				"typescript/await-thenable": "error",
+				"typescript/only-throw-error": "error",
+				"typescript/use-unknown-in-catch-callback-variable": "error",
+				"typescript/switch-exhaustiveness-check": "error",
+				"typescript/consistent-type-imports": "error",
+				"typescript/no-import-type-side-effects": "error"
+			}
+		}
+	]
+}

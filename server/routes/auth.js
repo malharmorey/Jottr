@@ -3,7 +3,7 @@ import User from '../models/User.js';
 import { body } from 'express-validator';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { formatMaxLengthError, maxLength, validate } from '../lib/validation.js';
 
 const router = express.Router();
@@ -153,7 +153,7 @@ router.post(
 			};
 			const authToken = jwt.sign(data, JWT_SECRET, { algorithm: 'HS256' });
 			res.json({ success: true, authToken });
-		} catch (error) {
+		} catch {
 			res.status(500).json({ success: false, message: 'Internal server error' });
 		}
 	}
