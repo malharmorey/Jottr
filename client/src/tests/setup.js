@@ -15,7 +15,7 @@ const stores = [
 	useAlertStore,
 ];
 
-window.matchMedia ??= (query) => ({
+window.matchMedia = (query) => ({
 	matches: false,
 	media: query,
 	onchange: null,
