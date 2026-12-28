@@ -1,8 +1,22 @@
 import { create } from 'zustand';
+import type { Note, NoteFields } from '../api/notes';
 
-const emptyDraft = { title: '', description: '', tag: '' };
+const emptyDraft: NoteFields = { title: '', description: '', tag: '' };
 
-const useNoteModalStore = create((set) => ({
+type NoteModalMode =
+	| { open: false; mode: null; editId: null }
+	| { open: true; mode: 'add'; editId: null }
+	| { open: true; mode: 'edit'; editId: string };
+
+type NoteModalState = NoteModalMode & {
+	draft: NoteFields;
+	openAdd: () => void;
+	openEdit: (note: Omit<Note, 'date'>) => void;
+	setField: (name: keyof NoteFields, value: string) => void;
+	close: () => void;
+};
+
+const useNoteModalStore = create<NoteModalState>()((set) => ({
 	open: false,
 	mode: null,
 	editId: null,

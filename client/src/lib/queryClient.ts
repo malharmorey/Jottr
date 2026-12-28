@@ -1,6 +1,14 @@
 import { QueryClient, QueryCache } from '@tanstack/react-query';
 import useAlertStore from '../stores/alertStore';
 
+type QueryMeta = { skipGlobalError?: boolean; errorMessage?: string };
+
+declare module '@tanstack/react-query' {
+	interface Register {
+		queryMeta: QueryMeta;
+	}
+}
+
 const queryClient = new QueryClient({
 	// Global cache for any failed read
 	queryCache: new QueryCache({
