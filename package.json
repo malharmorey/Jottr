@@ -9,6 +9,7 @@
 	"scripts": {
 		"prepare": "husky",
 		"lint": "oxlint --deny-warnings",
+		"check:fake-types": "scripts/check-fake-types.sh",
 		"format": "git ls-files -z | xargs -0 prettier --write --ignore-unknown",
 		"test": "echo \"Error: no test specified\" && exit 1",
 		"dev": "concurrently \"cd server && node --watch index.js\" \"cd client && npm run dev\""

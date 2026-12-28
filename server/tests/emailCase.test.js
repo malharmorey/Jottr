@@ -32,7 +32,7 @@ describe('one account for each email', () => {
 
 	it('makes one account when two signups arrive together', async () => {
 		const replies = await Promise.all([signup('two@jottr.app'), signup('two@jottr.app')]);
-		expect(replies.map((r) => r.status).sort()).toEqual([200, 400]);
+		expect(replies.map((r) => r.status).sort((a, b) => a - b)).toEqual([200, 400]);
 		expect(replies.find((r) => r.status === 400).body.message).toMatch(/already in use/i);
 		expect(await User.countDocuments()).toBe(1);
 	});

@@ -57,6 +57,9 @@ jobs:
         working-directory: .
       - run: npm run lint -- server
         working-directory: .
+      - run: npm run check:fake-types
+        working-directory: .
+      - run: npm run typecheck
       - run: npm run test:run
       # The tests load the app, but not the real entry. This runs the live start command: all
       # imports must load, and then the missing settings must stop it.
