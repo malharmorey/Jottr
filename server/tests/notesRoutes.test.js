@@ -146,7 +146,7 @@ describe('PUT /api/notes/updatenote/:id', () => {
 	it('refuses to touch someone else\'s note', async () => {
 		const note = await createNote(strangerId);
 		const res = await updateNote(note.id, ownerToken);
-		expect(res.status).toBe(401);
+		expect(res.status).toBe(404);
 		expect((await Note.findById(note.id)).title).toBe('Trip plan');
 	});
 
@@ -193,7 +193,7 @@ describe('DELETE /api/notes/deletenote/:id', () => {
 	it('refuses to delete someone else\'s note', async () => {
 		const note = await createNote(ownerId);
 		const res = await deleteNote(note.id, strangerToken);
-		expect(res.status).toBe(401);
+		expect(res.status).toBe(404);
 		expect(await Note.findById(note.id)).not.toBeNull();
 	});
 

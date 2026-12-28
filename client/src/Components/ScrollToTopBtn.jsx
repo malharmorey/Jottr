@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faArrowUp } from '@fortawesome/free-solid-svg-icons';
 
 function ScrollToTopBtn() {
 	const [visible, setVisible] = useState(false);
@@ -19,7 +21,7 @@ function ScrollToTopBtn() {
 			onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
 			aria-label='Scroll to top'
 		>
-			<i className='fa-solid fa-arrow-up'></i>
+			<FontAwesomeIcon icon={faArrowUp} widthAuto />
 		</button>
 	);
 }

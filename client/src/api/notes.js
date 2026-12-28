@@ -12,6 +12,11 @@ const request = async (url, options, fallback) => {
 	} catch {
 		throw new Error(fallback);
 	}
+	if (response.status === 413) {
+		throw new Error(
+			'This note is too long. Notes in Hindi and similar scripts can have about 6,000 characters.'
+		);
+	}
 	const data = await response.json();
 	if (!response.ok || !data.success) {
 		if (Array.isArray(data.errors)) {
@@ -30,11 +35,15 @@ export const getNotes = (token, cursor) =>
 		'Unable to load your notes'
 	);
 
-// GET one page of the user's notes whose titles match q → { success, notes, nextCursor }
+// POST a search → one page of the user's notes whose titles match q → { success, notes, nextCursor }
 export const searchNotes = (token, q, cursor) =>
 	request(
-		`${host}/api/notes/search?q=${encodeURIComponent(q)}&limit=20${cursor ? `&cursor=${cursor}` : ''}`,
-		{ method: 'GET', headers: headers(token) },
+		`${host}/api/notes/search`,
+		{
+			method: 'POST',
+			headers: headers(token),
+			body: JSON.stringify({ q, limit: 20, cursor }),
+		},
 		'Unable to search your notes'
 	);
 

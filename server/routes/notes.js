@@ -6,9 +6,14 @@ import { body } from 'express-validator';
 import { formatMaxLengthError, maxLength, validate } from '../lib/validation.js';
 import rateLimit from 'express-rate-limit';
 import { reserveSummary, refundSummary } from '../lib/quota.js';
+import checkNoteLimits from '../lib/noteLimits.js';
 import summarizeNote from '../lib/summarize.js';
 
 const router = express.Router();
+
+// A bad id, a missing note and a note of another user all give null, so the reply is the same
+const findOwnNote = (id, userId) =>
+	mongoose.isValidObjectId(id) ? Note.findOne({ _id: id, user: userId }) : null;
 
 const summarizeLimiter = rateLimit({
 	windowMs: 15 * 60 * 1000,
@@ -88,6 +93,10 @@ router.post(
 	async (req, res) => {
 		const { title, description, tag } = req.body;
 		try {
+			const limit = await checkNoteLimits(req.user.id);
+			if (limit) {
+				return res.status(limit.status).json({ success: false, message: limit.message });
+			}
 			// Creating a new note
 			const note = new Note({
 				title,
@@ -157,21 +166,17 @@ router.put(
 				newNote.tag = tag;
 			}
 
-			// Finding the note to be updated
-			let note = await Note.findById(req.params.id);
+			// Allowing the update only for the user's own note
+			const note = await findOwnNote(req.params.id, req.user.id);
 			if (!note) {
 				return res.status(404).json({ success: false, message: 'Note not found' });
 			}
-			// Allowing the update only if the user is authorized
-			if (note.user.toString() !== req.user.id) {
-				return res.status(401).json({ success: false, message: 'Unauthorized user' });
-			}
 
 			// Updating note
-			note = await Note.findByIdAndUpdate(
+			await Note.findByIdAndUpdate(
 				req.params.id,
 				{ $set: newNote },
-				{ returnDocument: 'after', runValidators: true }
+				{ runValidators: true }
 			);
 			res.json({
 				success: true,
@@ -192,19 +197,13 @@ router.put(
 // Deleting an existing note of a user : DELETE "api/notes/deletenote".Login required
 router.delete('/deletenote/:id', fetchuser, async (req, res) => {
 	try {
-		// Finding the note to be deleted
-		let note = await Note.findById(req.params.id);
+		// Allowing deletion only for the user's own note
+		const note = await findOwnNote(req.params.id, req.user.id);
 		if (!note) {
 			return res.status(404).json({ success: false, message: 'Note not found' });
 		}
 
-		// Allowing deletion only if the user is authorized
-		if (note.user.toString() !== req.user.id) {
-			return res.status(401).json({ success: false, message: 'Unauthorized user' });
-		}
-
-		// Updating note
-		note = await Note.findByIdAndDelete(req.params.id);
+		await note.deleteOne();
 		res.json({ success: true, message: 'Your note has been deleted successfully' });
 	} catch (error) {
 		res.status(500).json({ success: false, message: 'Internal server error' });
@@ -215,9 +214,8 @@ router.delete('/deletenote/:id', fetchuser, async (req, res) => {
 // Summarizing a user's note via the AI helper : POST "api/notes/summarize/:id".Login required
 router.post('/summarize/:id', summarizeLimiter, fetchuser, async (req, res) => {
 	try {
-		const note = await Note.findById(req.params.id);
-		// 404 for both "not found" and "not yours" — no existence leak
-		if (!note || note.user.toString() !== req.user.id) {
+		const note = await findOwnNote(req.params.id, req.user.id);
+		if (!note) {
 			return res.status(404).json({ success: false, message: 'Note not found' });
 		}
 
@@ -232,7 +230,7 @@ router.post('/summarize/:id', summarizeLimiter, fetchuser, async (req, res) => {
 			const summary = await summarizeNote(note);
 			res.json({ success: true, summary });
 		} catch (error) {
-			await refundSummary(req.user.id);
+			if (!error.answered) await refundSummary(req.user.id);
 			console.error('Summary generation failed:', error.message);
 			res.status(error.statusCode || 502).json({
 				success: false,
@@ -245,18 +243,19 @@ router.post('/summarize/:id', summarizeLimiter, fetchuser, async (req, res) => {
 });
 
 //---------------------------------ROUTE 6---------------------------------
-// Searching a user's notes by title, paged like getallnotes : GET "api/notes/search?q=".Login required
-router.get('/search', searchLimiter, fetchuser, async (req, res) => {
-	// qs can deliver q as an array/object — only a plain string may reach trim
-	const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+// Searching a user's notes by title, paged like getallnotes : POST "api/notes/search".Login required
+// POST, because a URL stays in the request logs and the search text is private
+router.post('/search', searchLimiter, fetchuser, async (req, res) => {
+	const { cursor } = req.body;
+	// JSON can deliver q as an array/object — only a plain string may reach trim
+	const q = typeof req.body.q === 'string' ? req.body.q.trim() : '';
 	if (!q || q.length > 100) {
 		return res.status(400).json({ success: false, message: 'Search text must be 1 to 100 characters' });
 	}
 	try {
-		const parsed = parseInt(req.query.limit, 10);
+		const parsed = parseInt(req.body.limit, 10);
 		const limit = parsed > 0 ? Math.min(parsed, 50) : 20;
-		const { cursor } = req.query;
-		if (cursor && !mongoose.isValidObjectId(cursor)) {
+		if (cursor && (typeof cursor !== 'string' || !mongoose.isValidObjectId(cursor))) {
 			return res.status(400).json({ success: false, message: 'Invalid cursor' });
 		}
 

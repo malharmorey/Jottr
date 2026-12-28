@@ -95,4 +95,29 @@ describe('AiSummaryModal', () => {
 		await user.click(screen.getByRole('button', { name: /copy/i }));
 		await waitFor(() => expect(writeText).toHaveBeenCalledWith('Copy me'));
 	});
+
+	const notice = 'AI can make mistakes. Uses a third-party AI provider.';
+
+	it('shows the AI notice while the summary loads and after it', async () => {
+		login('Alice');
+		let answer;
+		vi.spyOn(global, 'fetch').mockReturnValue(new Promise((resolve) => (answer = resolve)));
+		renderWithProviders(<AiSummaryModal />);
+		openSummary('n1');
+		expect(await screen.findByText(notice)).toBeInTheDocument();
+
+		answer({ ok: true, json: async () => ({ success: true, summary: 'A short summary' }) });
+		await screen.findByText('A short summary');
+		expect(screen.getByText(notice)).toBeInTheDocument();
+	});
+
+	it('shows the AI notice with an error', async () => {
+		login('Alice');
+		mockFetch({ success: false, message: 'Temporary failure' }, false);
+		renderWithProviders(<AiSummaryModal />);
+		openSummary('n1');
+
+		await screen.findByText(/temporary failure/i);
+		expect(screen.getByText(notice)).toBeInTheDocument();
+	});
 });

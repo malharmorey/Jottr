@@ -18,15 +18,15 @@ const createNote = (title, description = 'Filler body', user = ownerId) =>
 	Note.create({ user, title, description });
 
 const search = (q, extra = {}) =>
-	request(app).get('/api/notes/search').query({ q, ...extra }).set('auth-token', ownerToken);
+	request(app).post('/api/notes/search').set('auth-token', ownerToken).send({ q, ...extra });
 
 beforeAll(connectTestDb);
 afterAll(disconnectTestDb);
 beforeEach(clearTestDb);
 
-describe('GET /api/notes/search', () => {
+describe('POST /api/notes/search', () => {
 	it('requires a token', async () => {
-		const res = await request(app).get('/api/notes/search').query({ q: 'milk' });
+		const res = await request(app).post('/api/notes/search').send({ q: 'milk' });
 		expect(res.status).toBe(401);
 	});
 
@@ -81,10 +81,9 @@ describe('GET /api/notes/search', () => {
 	});
 
 	it('rejects a non-string query instead of crashing', async () => {
-		const res = await request(app)
-			.get('/api/notes/search?q=a&q=b')
-			.set('auth-token', ownerToken);
-		expect(res.status).toBe(400);
+		expect((await search(['a', 'b'])).status).toBe(400);
+		expect((await search({ a: 'b' })).status).toBe(400);
+		expect((await search(undefined)).status).toBe(400);
 	});
 
 	it('rejects a query over 100 characters', async () => {
@@ -93,5 +92,6 @@ describe('GET /api/notes/search', () => {
 
 	it('rejects a malformed cursor', async () => {
 		expect((await search('milk', { cursor: 'not-an-id' })).status).toBe(400);
+		expect((await search('milk', { cursor: [ownerId.toString()] })).status).toBe(400);
 	});
 });

@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 
-const MODEL = 'claude-haiku-4-5';
+const MODEL = 'claude-haiku-5-5';
 const TIMEOUT_MS = 15000;
 
 const anthropic = new Anthropic({ timeout: TIMEOUT_MS });
@@ -23,7 +23,11 @@ const luhnValid = (digits) => {
 
 const redactPII = (text = '') =>
 	text
-		.replace(/\b[\w.+-]+@[\w-]+\.[\w.-]+\b/g, '[EMAIL ADDRESS]')
+		// Reads each word once and keeps it when no email follows. A pattern that only matches
+		// emails starts again at each letter and needs quadratic time on long dotted text.
+		.replace(/\w[\w.+-]*(@[\w-]+\.[\w.-]*\w)?/g, (match, domain) =>
+			domain ? '[EMAIL ADDRESS]' : match,
+		)
 		.replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[SSN]')
 		.replace(/\b\d(?:[ -]?\d){12,15}\b/g, (match) =>
 			luhnValid(match.replace(/\D/g, '')) ? '[CARD NUMBER]' : match,
@@ -61,8 +65,14 @@ Rules:
 - Never help with, guide, encourage, or describe anything illegal, harmful, dangerous, or inhumane, or anything that could hurt a person. If that is the note's main content, do NOT summarize it — reply with exactly: ⚠️ This note can't be summarized.
 - Always summarize whatever text the note holds — even a short note can be condensed or restated in fewer words. Only when the note is genuinely empty or has no real content, reply with exactly: ⚠️ This note has nothing to summarize.`;
 
+// Without a plain "<", note text can not close the tag around it
+const toPromptText = (text) => redactPII(text ?? '').replace(/</g, '&lt;');
+
 const buildPrompt = ({ title, description, tag }) =>
-	`<title>${redactPII(title)}</title>\n<tags>${redactPII(tag || '')}</tags>\n<note>\n${redactPII(description)}\n</note>`;
+	`<title>${toPromptText(title)}</title>\n<tags>${toPromptText(tag)}</tags>\n<note>\n${toPromptText(description)}\n</note>`;
+
+// The AI did the work but gave no summary, so the request counts toward the daily limit
+const answered = (err) => Object.assign(err, { answered: true });
 
 // Failure the route can surface to the user as-is (no provider details)
 const summaryError = (message, statusCode) => {
@@ -77,7 +87,8 @@ const summarizeNote = async ({ title, description, tag }) => {
 	try {
 		message = await anthropic.messages.create({
 			model: MODEL,
-			max_tokens: 150,
+			max_tokens: 300,
+			thinking: { type: 'disabled' },
 			system: INSTRUCTIONS,
 			messages: [{ role: 'user', content: buildPrompt({ title, description, tag }) }],
 		});
@@ -89,13 +100,13 @@ const summarizeNote = async ({ title, description, tag }) => {
 	}
 
 	if (message.stop_reason === 'refusal') {
-		throw summaryError('This note can not be summarized', 422);
+		throw answered(summaryError('This note can not be summarized', 422));
 	}
 	const summary = message.content.find((block) => block.type === 'text')?.text?.trim();
 	if (!summary) {
-		throw new Error('AI returned an empty summary');
+		throw answered(new Error('AI returned an empty summary'));
 	}
-	return scrubLabels(summary);
+	return scrubLabels(summary).replace(/&lt;/g, '<');
 };
 
 export { redactPII, scrubLabels };

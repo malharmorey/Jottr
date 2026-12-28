@@ -5,6 +5,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import useAlertStore from '../stores/alertStore';
 import useAuth from '../hooks/useAuth';
 import { clearSummaries } from '../lib/summaryCache';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCaretDown } from '@fortawesome/free-solid-svg-icons';
 
 const navLink =
 	'block py-2 font-secondary text-[1.05rem] font-medium text-white no-underline nav:px-3';
@@ -109,10 +111,7 @@ const Navbar = () => {
 												className='flex cursor-pointer items-center border-none bg-transparent px-0 py-2 font-secondary text-[1.05rem] font-medium text-white outline-none nav:px-3'
 											>
 												{userName ? userName : 'User'}
-												<i
-													className='fa-solid fa-caret-down ml-2'
-													aria-hidden='true'
-												></i>
+												<FontAwesomeIcon icon={faCaretDown} widthAuto className='ml-2' />
 											</button>
 										</DropdownMenu.Trigger>
 										<DropdownMenu.Portal>

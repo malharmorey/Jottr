@@ -1,4 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
 
 function Modal({ open, onOpenChange, title, children, footer, size = 'lg' }) {
 	const maxWidth = size === 'sm' ? 'max-w-[300px]' : 'max-w-[800px]';
@@ -18,7 +20,7 @@ function Modal({ open, onOpenChange, title, children, footer, size = 'lg' }) {
 							className='cursor-pointer border-none bg-transparent text-[1.25rem] leading-none text-white opacity-75 hover:opacity-100'
 							aria-label='Close'
 						>
-							<i className='fa-solid fa-xmark' aria-hidden='true'></i>
+							<FontAwesomeIcon icon={faXmark} widthAuto />
 						</Dialog.Close>
 					</div>
 					<div className='overflow-y-auto p-4'>{children}</div>
