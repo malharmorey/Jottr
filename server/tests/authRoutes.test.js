@@ -72,13 +72,13 @@ describe('POST /api/auth/login', () => {
 		await createUserDirectly('wrongpw@jottr.app');
 		const res = await login('wrongpw@jottr.app', 'Wrong@secret1');
 		expect(res.status).toBe(400);
-		expect(res.body.message).toBe('Incorrect password');
+		expect(res.body.message).toBe('Incorrect email or password');
 	});
 
 	it('rejects an unknown email', async () => {
 		const res = await login('nobody@jottr.app', 'Sup3r@secret');
 		expect(res.status).toBe(400);
-		expect(res.body.message).toMatch(/couldn't find an account/);
+		expect(res.body.message).toBe('Incorrect email or password');
 	});
 
 	it('rejects a login without a password', async () => {

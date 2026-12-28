@@ -10,6 +10,9 @@ const router = express.Router();
 
 const JWT_SECRET = `${process.env.JWT_SECRET_KEY}`;
 
+// Compared when no account matches, so both kinds of failed login do the same work
+const DUMMY_HASH = '$2b$10$SPe/itfPB9OIu6ewHhghjOPqFP/76d45RCVDYjmyPpTDh2kkXh7s2';
+
 const buildAuthLimiter = ({ windowMs, limit, message, skipSuccessfulRequests, skipFailedRequests }) =>
 	rateLimit({
 		windowMs,
@@ -123,19 +126,13 @@ router.post(
 	async (req, res) => {
 		const { email, password } = req.body;
 		try {
-			let user = await User.findOne({ email });
-			if (!user) {
-				return res.status(400).json({
-					success: false,
-					message: `We couldn't find an account matching the login info you entered`,
-				});
-			}
+			const user = await User.findOne({ email });
 			//Verifying the user password input
-			const comparePassword = await bcrypt.compare(password, user.password);
-			if (!comparePassword) {
+			const passwordMatches = await bcrypt.compare(password, user?.password ?? DUMMY_HASH);
+			if (!user || !passwordMatches) {
 				return res.status(400).json({
 					success: false,
-					message: `Incorrect password`,
+					message: 'Incorrect email or password',
 				});
 			}
 			//Sending signed Auth-Token as a response
