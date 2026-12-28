@@ -17,7 +17,8 @@ const request = async (url, options, fallback) => {
 			'This note is too long. Notes in Hindi and similar scripts can have about 6,000 characters.'
 		);
 	}
-	const data = await response.json();
+	// a proxy or a crashed server can answer with HTML
+	const data = await response.json().catch(() => ({}));
 	if (!response.ok || !data.success) {
 		if (Array.isArray(data.errors)) {
 			throw new Error(data.errors.map((e) => e.msg).join('; '));

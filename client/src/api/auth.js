@@ -9,7 +9,8 @@ const request = async (url, options, fallback) => {
 	} catch {
 		throw new Error(fallback);
 	}
-	const data = await response.json();
+	// a proxy or a crashed server can answer with HTML
+	const data = await response.json().catch(() => ({}));
 	if (!response.ok || !data.success) {
 		if (Array.isArray(data.errors)) {
 			throw new Error(data.errors.map((e) => e.msg).join('; '));
