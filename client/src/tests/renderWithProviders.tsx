@@ -1,8 +1,9 @@
+import type { ReactNode } from 'react';
 import { render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 
-export const renderWithProviders = (ui, { route = '/' } = {}) => {
+export const renderWithProviders = (ui: ReactNode, { route = '/' }: { route?: string } = {}) => {
 	const queryClient = new QueryClient({
 		defaultOptions: {
 			queries: { retry: false },
@@ -26,4 +27,4 @@ export const makeToken = (name = 'Test User') => {
 	return `header.${payload}.signature`;
 };
 
-export const login = (name) => sessionStorage.setItem('token', makeToken(name));
+export const login = (name: string) => sessionStorage.setItem('token', makeToken(name));
