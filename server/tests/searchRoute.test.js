@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import app from '../app.ts';
 import Note from '../models/Note.ts';
-import { connectTestDb, clearTestDb, disconnectTestDb } from './db.js';
+import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
 
 // searchLimiter allows 30 hits/min per file-level bucket — this suite stays well under
 const ownerId = new mongoose.Types.ObjectId();

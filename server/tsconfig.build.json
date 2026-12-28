@@ -2,6 +2,7 @@
 	"extends": "./tsconfig.app.json",
 	"compilerOptions": {
 		"noEmit": false,
+		"declaration": true,
 		"outDir": "dist",
 		"rootDir": ".",
 		"rewriteRelativeImportExtensions": true,

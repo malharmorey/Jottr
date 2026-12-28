@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import app from '../app.ts';
 import Note from '../models/Note.ts';
-import { connectTestDb, clearTestDb, disconnectTestDb } from './db.js';
+import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
 
 const HOUR = 60 * 60 * 1000;
 const userId = new mongoose.Types.ObjectId();

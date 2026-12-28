@@ -41,7 +41,7 @@
 	},
 	"scripts": {
 		"build": "tsc -p tsconfig.build.json",
-		"typecheck": "tsc -b",
+		"typecheck": "npm run build && tsc -b",
 		"test": "vitest",
 		"test:run": "vitest run",
 		"coverage": "vitest run --coverage"

@@ -19,7 +19,7 @@ const { default: Anthropic } = await import('@anthropic-ai/sdk');
 const { default: app } = await import('../app.ts');
 const { default: Note } = await import('../models/Note.ts');
 const { default: SummaryUsage } = await import('../models/SummaryUsage.ts');
-const { connectTestDb, clearTestDb, disconnectTestDb } = await import('./db.js');
+const { connectTestDb, clearTestDb, disconnectTestDb } = await import('./db.ts');
 
 const userId = new mongoose.Types.ObjectId();
 const token = jwt.sign(

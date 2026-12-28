@@ -1,6 +1,6 @@
 // The real app for the browser tests, with an in-memory database and a fake AI service.
 // It never reads .env, so it can not reach Atlas or the real AI.
-import './setup.js';
+import './setup.ts';
 import http from 'node:http';
 
 const API_PORT = 8081;
@@ -12,7 +12,7 @@ process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${AI_PORT}`;
 // The compiled app, the same files as in production. It makes the AI client when it loads,
 // so the address must be set before this import.
 const { default: app } = await import('../dist/app.js');
-const { connectTestDb, disconnectTestDb } = await import('./db.js');
+const { connectTestDb, disconnectTestDb } = await import('./db.ts');
 
 http
 	.createServer((_req, res) => {
@@ -35,7 +35,6 @@ http
 await connectTestDb();
 app.listen(API_PORT);
 
-process.on('SIGTERM', async () => {
-	await disconnectTestDb();
-	process.exit(0);
+process.on('SIGTERM', () => {
+	void disconnectTestDb().then(() => process.exit(0));
 });

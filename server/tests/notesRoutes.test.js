@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import app from '../app.ts';
 import Note from '../models/Note.ts';
-import { connectTestDb, clearTestDb, disconnectTestDb } from './db.js';
+import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
 
 // fetchuser only decodes the JWT (no DB lookup), so users are just signed ids —
 // no signups needed, which also keeps the auth limiters out of this file.

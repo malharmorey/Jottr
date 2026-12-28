@@ -1,7 +1,7 @@
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 
-let mongod;
+let mongod: MongoMemoryServer | undefined;
 
 // Boot an in-RAM MongoDB and point Mongoose at it — Atlas is never touched
 export const connectTestDb = async () => {
@@ -19,5 +19,5 @@ export const clearTestDb = async () => {
 
 export const disconnectTestDb = async () => {
 	await mongoose.disconnect();
-	await mongod.stop();
+	await mongod?.stop();
 };

@@ -7,7 +7,7 @@ vi.mock('../lib/summarize.ts', () => ({ default: vi.fn() }));
 import summarizeNote from '../lib/summarize.ts';
 import app from '../app.ts';
 import Note from '../models/Note.ts';
-import { connectTestDb, clearTestDb, disconnectTestDb } from './db.js';
+import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
 
 const token = jwt.sign(
 	{ user: { id: new mongoose.Types.ObjectId().toString(), name: 'Owner' } },

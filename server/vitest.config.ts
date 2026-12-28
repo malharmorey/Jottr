@@ -4,8 +4,8 @@ export default defineConfig({
 	test: {
 		environment: 'node',
 		globals: true,
-		globalSetup: './tests/downloadMongo.js',
-		setupFiles: './tests/setup.js',
+		globalSetup: './tests/downloadMongo.ts',
+		setupFiles: './tests/setup.ts',
 		hookTimeout: 60000,
 		coverage: {
 			provider: 'v8',

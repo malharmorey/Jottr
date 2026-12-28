@@ -2,7 +2,7 @@ import request from 'supertest';
 import bcrypt from 'bcryptjs';
 import app from '../app.ts';
 import User from '../models/User.ts';
-import { connectTestDb, disconnectTestDb } from './db.js';
+import { connectTestDb, disconnectTestDb } from './db.ts';
 
 beforeAll(connectTestDb);
 afterAll(disconnectTestDb);
