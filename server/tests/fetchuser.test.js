@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import fetchuser from '../middleware/fetchuser.js';
+import fetchuser from '../middleware/fetchuser.ts';
 
 // jwt.verify's callback is async, so the middleware outcome is wrapped in a promise
 const runFetchuser = (token) =>

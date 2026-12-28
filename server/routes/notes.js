@@ -1,7 +1,7 @@
 import express from 'express';
 import mongoose from 'mongoose';
 import Note from '../models/Note.ts';
-import fetchuser from '../middleware/fetchuser.js';
+import fetchuser from '../middleware/fetchuser.ts';
 import { body } from 'express-validator';
 import { formatMaxLengthError, maxLength, validate } from '../lib/validation.ts';
 import { rateLimit } from 'express-rate-limit';
