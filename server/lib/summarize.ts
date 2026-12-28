@@ -82,7 +82,7 @@ const summaryError = (message: string, statusCode: number) =>
 	Object.assign(new Error(message), { userMessage: message, statusCode });
 
 const summarizeNote = async ({ title, description, tag }: NoteText): Promise<string> => {
-	let message;
+	let message: Anthropic.Message;
 	try {
 		message = await anthropic.messages.create({
 			model: MODEL,

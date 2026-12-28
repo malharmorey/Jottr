@@ -10,7 +10,7 @@ export default defineConfig({
 		coverage: {
 			provider: 'v8',
 			reporter: ['text', 'html'],
-			include: ['app.{js,ts}', 'lib/**', 'middleware/**', 'models/**', 'routes/**'],
+			include: ['app.ts', 'lib/**', 'middleware/**', 'models/**', 'routes/**'],
 		},
 	},
 });
