@@ -12,7 +12,7 @@ const fetchuser = (req, res, next) => {
 	try {
 		// Authenticating auth-token and fetching userId from it
 		jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] }, (err, userData) => {
-			if (err) {
+			if (err || typeof userData?.user?.id !== 'string') {
 				return res.status(401).send({
 					success: false,
 					errors: 'User is not authenticated to perform this task',

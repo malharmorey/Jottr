@@ -52,4 +52,17 @@ describe('fetchuser', () => {
 		const result = await runFetchuser(token);
 		expect(result.statusCode).toBe(401);
 	});
+
+	it.each([
+		[{}],
+		[{ user: null }],
+		[{ user: 'text' }],
+		[{ user: { name: 'No id' } }],
+		[{ user: { id: 5 } }],
+	])('rejects a signed token without a real user: %j', async (payload) => {
+		const token = jwt.sign(payload, process.env.JWT_SECRET_KEY, { algorithm: 'HS256' });
+		const result = await runFetchuser(token);
+		expect(result.nextCalled).toBe(false);
+		expect(result.statusCode).toBe(401);
+	});
 });
