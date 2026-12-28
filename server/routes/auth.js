@@ -153,7 +153,7 @@ router.post(
 			};
 			const authToken = jwt.sign(data, JWT_SECRET, { algorithm: 'HS256' });
 			res.json({ success: true, authToken });
-		} catch (error) {
+		} catch {
 			res.status(500).json({ success: false, message: 'Internal server error' });
 		}
 	}

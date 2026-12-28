@@ -58,7 +58,7 @@ router.get('/getallnotes', fetchuser, async (req, res) => {
 		const notes = batch.slice(0, limit);
 		const nextCursor = batch.length > limit ? notes[notes.length - 1]._id : null;
 		res.json({ success: true, notes, nextCursor });
-	} catch (error) {
+	} catch {
 		res.status(500).json({ success: false, message: 'Internal server error' });
 	}
 });
@@ -203,7 +203,7 @@ router.delete('/deletenote/:id', fetchuser, async (req, res) => {
 
 		await note.deleteOne();
 		res.json({ success: true, message: 'Your note has been deleted successfully' });
-	} catch (error) {
+	} catch {
 		res.status(500).json({ success: false, message: 'Internal server error' });
 	}
 });
@@ -235,7 +235,7 @@ router.post('/summarize/:id', summarizeLimiter, fetchuser, async (req, res) => {
 				message: error.userMessage || 'Could not generate a summary, please try again',
 			});
 		}
-	} catch (error) {
+	} catch {
 		res.status(500).json({ success: false, message: 'Internal server error' });
 	}
 });
@@ -268,7 +268,7 @@ router.post('/search', searchLimiter, fetchuser, async (req, res) => {
 		const notes = batch.slice(0, limit);
 		const nextCursor = batch.length > limit ? notes[notes.length - 1]._id : null;
 		res.json({ success: true, notes, nextCursor });
-	} catch (error) {
+	} catch {
 		res.status(500).json({ success: false, message: 'Internal server error' });
 	}
 });

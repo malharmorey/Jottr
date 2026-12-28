@@ -8,6 +8,7 @@
 	"main": "index.js",
 	"scripts": {
 		"prepare": "husky",
+		"lint": "oxlint --deny-warnings",
 		"format": "git ls-files -z | xargs -0 prettier --write --ignore-unknown",
 		"test": "echo \"Error: no test specified\" && exit 1",
 		"dev": "concurrently \"cd server && node --watch index.js\" \"cd client && npm run dev\""
@@ -17,6 +18,8 @@
 	"devDependencies": {
 		"husky": "9.1.7",
 		"lint-staged": "17.7.1",
+		"oxlint": "1.98.0",
+		"oxlint-tsgolint": "7.1.2000",
 		"prettier": "3.10.3"
 	}
 }
