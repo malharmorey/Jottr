@@ -10,6 +10,10 @@ import summarizeNote from '../lib/summarize.js';
 
 const router = express.Router();
 
+// A bad id, a missing note and a note of another user all give null, so the reply is the same
+const findOwnNote = (id, userId) =>
+	mongoose.isValidObjectId(id) ? Note.findOne({ _id: id, user: userId }) : null;
+
 const summarizeLimiter = rateLimit({
 	windowMs: 15 * 60 * 1000,
 	limit: 20,
@@ -157,21 +161,17 @@ router.put(
 				newNote.tag = tag;
 			}
 
-			// Finding the note to be updated
-			let note = await Note.findById(req.params.id);
+			// Allowing the update only for the user's own note
+			const note = await findOwnNote(req.params.id, req.user.id);
 			if (!note) {
 				return res.status(404).json({ success: false, message: 'Note not found' });
 			}
-			// Allowing the update only if the user is authorized
-			if (note.user.toString() !== req.user.id) {
-				return res.status(401).json({ success: false, message: 'Unauthorized user' });
-			}
 
 			// Updating note
-			note = await Note.findByIdAndUpdate(
+			await Note.findByIdAndUpdate(
 				req.params.id,
 				{ $set: newNote },
-				{ returnDocument: 'after', runValidators: true }
+				{ runValidators: true }
 			);
 			res.json({
 				success: true,
@@ -192,19 +192,13 @@ router.put(
 // Deleting an existing note of a user : DELETE "api/notes/deletenote".Login required
 router.delete('/deletenote/:id', fetchuser, async (req, res) => {
 	try {
-		// Finding the note to be deleted
-		let note = await Note.findById(req.params.id);
+		// Allowing deletion only for the user's own note
+		const note = await findOwnNote(req.params.id, req.user.id);
 		if (!note) {
 			return res.status(404).json({ success: false, message: 'Note not found' });
 		}
 
-		// Allowing deletion only if the user is authorized
-		if (note.user.toString() !== req.user.id) {
-			return res.status(401).json({ success: false, message: 'Unauthorized user' });
-		}
-
-		// Updating note
-		note = await Note.findByIdAndDelete(req.params.id);
+		await note.deleteOne();
 		res.json({ success: true, message: 'Your note has been deleted successfully' });
 	} catch (error) {
 		res.status(500).json({ success: false, message: 'Internal server error' });
@@ -215,9 +209,8 @@ router.delete('/deletenote/:id', fetchuser, async (req, res) => {
 // Summarizing a user's note via the AI helper : POST "api/notes/summarize/:id".Login required
 router.post('/summarize/:id', summarizeLimiter, fetchuser, async (req, res) => {
 	try {
-		const note = await Note.findById(req.params.id);
-		// 404 for both "not found" and "not yours" — no existence leak
-		if (!note || note.user.toString() !== req.user.id) {
+		const note = await findOwnNote(req.params.id, req.user.id);
+		if (!note) {
 			return res.status(404).json({ success: false, message: 'Note not found' });
 		}
 
