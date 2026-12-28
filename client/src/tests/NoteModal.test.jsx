@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import NoteModal from '../Components/NoteModal';
 import useNoteModalStore from '../stores/noteModalStore';
 import { renderWithProviders, login } from './renderWithProviders';
-import { mockFetch } from './mockFetch';
+import { mockFetch, toReply } from './mockFetch';
 
 describe('NoteModal', () => {
 	it('opens the add modal from the floating button', async () => {
@@ -20,7 +20,13 @@ describe('NoteModal', () => {
 		login('Alice');
 		const fetchSpy = mockFetch({
 			success: true,
-			note: { _id: 'x', title: 'Buy milk', description: 'two litres', tag: '' },
+			note: toReply({
+				_id: 'x',
+				title: 'Buy milk',
+				description: 'two litres',
+				tag: '',
+				date: Date.now(),
+			}),
 		});
 		renderWithProviders(<NoteModal />);
 

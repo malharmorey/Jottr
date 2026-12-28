@@ -5,15 +5,16 @@ import NotesList from '../Components/NotesList';
 import { useDeleteNote } from '../hooks/useDeleteNote';
 import { useEditNote } from '../hooks/useEditNote';
 import { renderWithProviders, login } from './renderWithProviders';
-import { mockFetch } from './mockFetch';
+import { mockFetch, toReply } from './mockFetch';
 
-const note = (id, title) => ({
-	_id: id,
-	title,
-	description: `Body of ${title}`,
-	tag: 'home',
-	date: Date.now(),
-});
+const note = (id, title) =>
+	toReply({
+		_id: id,
+		title,
+		description: `Body of ${title}`,
+		tag: 'home',
+		date: Date.now(),
+	});
 
 // remembers observer callbacks so a test can push the sentinel into view
 let ioCallbacks;

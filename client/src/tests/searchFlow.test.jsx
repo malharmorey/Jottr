@@ -5,14 +5,16 @@ import Home from '../Components/Home';
 import useDebouncedValue from '../hooks/useDebouncedValue';
 import { flushPendingDelete } from '../hooks/useDeleteNote';
 import { renderWithProviders, login } from './renderWithProviders';
+import { toReply } from './mockFetch';
 
-const note = (id, title) => ({
-	_id: id,
-	title,
-	description: `Body of ${title}`,
-	tag: 'home',
-	date: Date.now(),
-});
+const note = (id, title) =>
+	toReply({
+		_id: id,
+		title,
+		description: `Body of ${title}`,
+		tag: 'home',
+		date: Date.now(),
+	});
 
 // getallnotes serves the full list; /search answers per q
 const mockNotesAndSearch = () =>

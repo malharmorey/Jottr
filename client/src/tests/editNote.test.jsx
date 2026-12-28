@@ -6,6 +6,7 @@ import NotesList from '../Components/NotesList';
 import AlertToaster from '../Components/AlertToaster';
 import useNoteModalStore from '../stores/noteModalStore';
 import { renderWithProviders, login } from './renderWithProviders';
+import { toReply } from './mockFetch';
 
 const note = {
 	_id: 'n1',
@@ -54,7 +55,7 @@ describe('edit note', () => {
 					})
 				: Promise.resolve({
 						ok: true,
-						json: async () => ({ success: true, notes: [note] }),
+						json: async () => ({ success: true, notes: [toReply(note)], nextCursor: null }),
 					})
 		);
 

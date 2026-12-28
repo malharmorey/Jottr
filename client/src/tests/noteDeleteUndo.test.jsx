@@ -4,7 +4,7 @@ import NotesList from '../Components/NotesList';
 import ConfirmDeleteModal from '../Components/ConfirmDeleteModal';
 import AlertToaster from '../Components/AlertToaster';
 import { renderWithProviders, login } from './renderWithProviders';
-import { mockFetch } from './mockFetch';
+import { mockFetch, toReply } from './mockFetch';
 
 const note = {
 	_id: 'n1',
@@ -27,7 +27,7 @@ describe('delete + undo flow', () => {
 	it('confirms a delete, hides the note, then restores it on undo without deleting', async () => {
 		const user = userEvent.setup();
 		login('Alice');
-		const fetchSpy = mockFetch({ success: true, notes: [note] });
+		const fetchSpy = mockFetch({ success: true, notes: [toReply(note)], nextCursor: null });
 		renderNotesScreen();
 
 		// note is on screen

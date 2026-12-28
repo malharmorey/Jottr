@@ -1,5 +1,13 @@
 import { vi } from 'vitest';
 
+// A note as the server sends it: the date is text
+export const toReply = (note) => ({
+	user: 'u1',
+	__v: 0,
+	...note,
+	date: new Date(note.date).toISOString(),
+});
+
 export const mockFetchOnce = (body, ok = true) =>
 	vi.spyOn(global, 'fetch').mockResolvedValueOnce({
 		ok,

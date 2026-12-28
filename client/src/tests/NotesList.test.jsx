@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import NotesList from '../Components/NotesList';
 import { renderWithProviders, login } from './renderWithProviders';
-import { mockFetch } from './mockFetch';
+import { mockFetch, toReply } from './mockFetch';
 
 const sampleNote = {
 	_id: 'n1',
@@ -19,7 +19,7 @@ describe('NotesList', () => {
 
 	it('renders the fetched notes for a logged-in user', async () => {
 		login('Alice');
-		mockFetch({ success: true, notes: [sampleNote], nextCursor: null });
+		mockFetch({ success: true, notes: [toReply(sampleNote)], nextCursor: null });
 		renderWithProviders(<NotesList />);
 		expect(await screen.findByText('Remember the milk')).toBeInTheDocument();
 	});

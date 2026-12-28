@@ -5,6 +5,7 @@ import NotesList from '../Components/NotesList';
 import ConfirmDeleteModal from '../Components/ConfirmDeleteModal';
 import AlertToaster from '../Components/AlertToaster';
 import { renderWithProviders, login } from './renderWithProviders';
+import { toReply } from './mockFetch';
 
 const note = {
 	_id: 'n1',
@@ -44,7 +45,11 @@ describe('delete commit', () => {
 			}
 			return Promise.resolve({
 				ok: true,
-				json: async () => ({ success: true, notes: deleted ? [] : [note] }),
+				json: async () => ({
+					success: true,
+					notes: deleted ? [] : [toReply(note)],
+					nextCursor: null,
+				}),
 			});
 		});
 		global.fetch = fetchSpy;
@@ -72,7 +77,7 @@ describe('delete commit', () => {
 					})
 				: Promise.resolve({
 						ok: true,
-						json: async () => ({ success: true, notes: [note] }),
+						json: async () => ({ success: true, notes: [toReply(note)], nextCursor: null }),
 					})
 		);
 		renderScreen();

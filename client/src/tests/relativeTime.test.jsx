@@ -1,7 +1,7 @@
 import { act, screen } from '@testing-library/react';
 import NotesList from '../Components/NotesList';
 import { renderWithProviders, login } from './renderWithProviders';
-import { mockFetch } from './mockFetch';
+import { mockFetch, toReply } from './mockFetch';
 
 const START = new Date('2026-01-01T12:00:00Z').getTime();
 const MINUTE = 60_000;
@@ -11,7 +11,9 @@ const showNote = async () => {
 	login('Alice');
 	mockFetch({
 		success: true,
-		notes: [{ _id: 'n1', title: 'Milk', description: 'And eggs', tag: 'home', date: START }],
+		notes: [
+			toReply({ _id: 'n1', title: 'Milk', description: 'And eggs', tag: 'home', date: START }),
+		],
 		nextCursor: null,
 	});
 	renderWithProviders(<NotesList />);
