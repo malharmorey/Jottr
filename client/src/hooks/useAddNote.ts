@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { addNote } from '../api/notes';
+import { addNote, type NoteFields } from '../api/notes';
+import { notesQuery } from './notesQuery';
 import { flushPendingDelete } from './useDeleteNote';
 import useAuth from './useAuth';
 import useAlertStore from '../stores/alertStore';
@@ -11,12 +12,12 @@ export const useAddNote = () => {
 	const showAlert = useAlertStore.getState().showAlert;
 
 	return useMutation({
-		mutationFn: (newNote) => addNote(token, newNote),
+		mutationFn: (newNote: NoteFields) => addNote(token, newNote),
 		onMutate: () => {
 			flushPendingDelete();
 		},
 		onSuccess: (note) => {
-			queryClient.setQueryData(['notes'], (old) =>
+			queryClient.setQueryData(notesQuery(token).queryKey, (old) =>
 				old
 					? {
 							...old,

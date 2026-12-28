@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 const MINUTE = 60_000;
 
-const subscribe = (onChange) => {
+const subscribe = (onChange: () => void) => {
 	const timer = setInterval(onChange, MINUTE);
 	window.addEventListener('focus', onChange);
 	document.addEventListener('visibilitychange', onChange);

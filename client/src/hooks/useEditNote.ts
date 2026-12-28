@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { updateNote } from '../api/notes';
+import { updateNote, type NoteFields } from '../api/notes';
+import { notesQuery } from './notesQuery';
 import { flushPendingDelete } from './useDeleteNote';
 import { removeSummary } from '../lib/summaryCache';
 import useAuth from './useAuth';
@@ -10,15 +11,16 @@ export const useEditNote = () => {
 	const { token } = useAuth();
 	const queryClient = useQueryClient();
 	const showAlert = useAlertStore.getState().showAlert;
+	const { queryKey } = notesQuery(token);
 
 	return useMutation({
-		mutationFn: ({ id, title, description, tag }) =>
+		mutationFn: ({ id, title, description, tag }: NoteFields & { id: string }) =>
 			updateNote(token, id, { title, description, tag }),
 		onMutate: async ({ id, title, description, tag }) => {
 			flushPendingDelete();
 			await queryClient.cancelQueries({ queryKey: ['notes'] });
-			const previous = queryClient.getQueryData(['notes']);
-			queryClient.setQueryData(['notes'], (old) =>
+			const previous = queryClient.getQueryData(queryKey);
+			queryClient.setQueryData(queryKey, (old) =>
 				old
 					? {
 							...old,
@@ -34,7 +36,7 @@ export const useEditNote = () => {
 			return { previous };
 		},
 		onError: (error, _vars, context) => {
-			queryClient.setQueryData(['notes'], context?.previous);
+			queryClient.setQueryData(queryKey, context?.previous);
 			showAlert(error.message, 'danger');
 		},
 		onSuccess: (_data, { id }) => {

@@ -1,18 +1,16 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
-import { getNotes } from '../api/notes';
+import { useInfiniteQuery, type InfiniteData } from '@tanstack/react-query';
+import type { Note, NotesPage } from '../api/notes';
+import { notesQuery } from './notesQuery';
 import useAuth from './useAuth';
 import usePendingDeleteStore from '../stores/pendingDeleteStore';
 
-const useNotesQuery = (select) => {
+const useNotesQuery = (select: (data: InfiniteData<NotesPage, string | null>) => Note[]) => {
 	const { token, isLoggedIn } = useAuth();
 	return useInfiniteQuery({
-		queryKey: ['notes'],
-		queryFn: ({ pageParam }) => getNotes(token, pageParam),
-		initialPageParam: null,
-		getNextPageParam: (lastPage) => lastPage.nextCursor,
+		...notesQuery(token),
 		enabled: isLoggedIn,
 		select,
-		throwOnError: (error, query) => !query.state.data,
+		throwOnError: (_error, query) => !query.state.data,
 		meta: { skipGlobalError: true },
 	});
 };
