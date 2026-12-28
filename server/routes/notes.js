@@ -171,7 +171,7 @@ router.put(
 			note = await Note.findByIdAndUpdate(
 				req.params.id,
 				{ $set: newNote },
-				{ new: true, runValidators: true }
+				{ returnDocument: 'after', runValidators: true }
 			);
 			res.json({
 				success: true,
