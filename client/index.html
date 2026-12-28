@@ -11,6 +11,8 @@
 		/>
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<link rel="manifest" href="/manifest.json" />
+		<!-- The backdrop is in the CSS, so without this the browser finds it late -->
+		<link rel="preload" as="image" href="/src/images/1.jpg" />
 		<title>Jottr | AI-powered notes</title>
 	</head>
 	<body>
