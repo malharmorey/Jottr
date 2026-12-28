@@ -38,7 +38,7 @@ function NoteModal() {
 				original &&
 				original.title === draft.title &&
 				original.description === draft.description &&
-				original.tag === draft.tag;
+				(original.tag ?? '') === draft.tag;
 			if (!unchanged) {
 				editNote({
 					id: editId,

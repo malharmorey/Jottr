@@ -13,7 +13,7 @@ const useNoteModalStore = create((set) => ({
 			open: true,
 			mode: 'edit',
 			editId: note._id,
-			draft: { title: note.title, description: note.description, tag: note.tag },
+			draft: { title: note.title, description: note.description, tag: note.tag ?? '' },
 		}),
 	setField: (name, value) => set((state) => ({ draft: { ...state.draft, [name]: value } })),
 	close: () => set({ open: false, mode: null, editId: null, draft: emptyDraft }),

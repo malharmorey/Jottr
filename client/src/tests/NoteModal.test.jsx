@@ -55,4 +55,21 @@ describe('NoteModal', () => {
 
 		expect(fetchSpy).not.toHaveBeenCalled();
 	});
+
+	it('opens an old note without a tag and sends nothing when it did not change', async () => {
+		const user = userEvent.setup();
+		login('Alice');
+		const fetchSpy = mockFetch({ success: true });
+		const note = { _id: 'n1', title: 'Old title', description: 'Old description', tag: null };
+		const { queryClient } = renderWithProviders(<NoteModal />);
+		queryClient.setQueryData(['notes'], {
+			pages: [{ notes: [note], nextCursor: null }],
+			pageParams: [null],
+		});
+		act(() => useNoteModalStore.getState().openEdit(note));
+
+		expect(await screen.findByLabelText('Tags:')).toHaveValue('');
+		await user.click(screen.getByRole('button', { name: 'Save' }));
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
 });
