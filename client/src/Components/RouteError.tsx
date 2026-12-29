@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { Link, useRouteError, isRouteErrorResponse } from 'react-router';
+import { reportError } from '../lib/statistics';
 import astronaut from '../images/astronaut.webp';
 
 const RouteError = () => {
@@ -6,6 +8,10 @@ const RouteError = () => {
 
 	// the '*' route renders this without an error
 	const is404 = !error || (isRouteErrorResponse(error) && error.status === 404);
+
+	useEffect(() => {
+		if (!is404) reportError(error);
+	}, [is404, error]);
 
 	let heading: string;
 	let message: string;

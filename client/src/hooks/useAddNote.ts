@@ -3,6 +3,7 @@ import { addNote, type NoteFields } from '../api/notes';
 import { notesQuery } from './notesQuery';
 import { flushPendingDelete } from './useDeleteNote';
 import useAuth from './useAuth';
+import { track } from '../lib/statistics';
 import useAlertStore from '../stores/alertStore';
 
 export const useAddNote = () => {
@@ -27,6 +28,7 @@ export const useAddNote = () => {
 					: old
 			);
 			showAlert('Note added', 'success');
+			track('note created');
 		},
 		onError: (error) => {
 			showAlert(error.message, 'danger');

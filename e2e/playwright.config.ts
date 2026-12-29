@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { API_URL, SITE_URL } from './ports.ts';
+import { API_URL, SITE_URL, STATISTICS_URL } from './ports.ts';
 
 const isCI = Boolean(process.env['CI']);
 
@@ -35,7 +35,11 @@ export default defineConfig({
 			cwd: '../client',
 			command:
 				'npm run build && npx vite preview --config ../e2e/preview.config.ts --port 4173 --strictPort',
-			env: { VITE_HOST: API_URL },
+			env: {
+				VITE_HOST: API_URL,
+				VITE_POSTHOG_HOST: STATISTICS_URL,
+				VITE_POSTHOG_TOKEN: 'phc_test',
+			},
 			url: SITE_URL,
 			timeout: 90_000,
 			reuseExistingServer: false,

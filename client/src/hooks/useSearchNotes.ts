@@ -1,5 +1,6 @@
 import { useInfiniteQuery, keepPreviousData } from '@tanstack/react-query';
 import { searchNotes } from '../api/notes';
+import { track } from '../lib/statistics';
 import useAuth from './useAuth';
 import usePendingDeleteStore from '../stores/pendingDeleteStore';
 
@@ -9,7 +10,10 @@ export const useSearchNotes = (q: string) => {
 
 	return useInfiniteQuery({
 		queryKey: ['notes', 'search', q],
-		queryFn: ({ pageParam }: { pageParam: string | null }) => searchNotes(token, q, pageParam),
+		queryFn: ({ pageParam }: { pageParam: string | null }) => {
+			if (!pageParam) track('search used');
+			return searchNotes(token, q, pageParam);
+		},
 		initialPageParam: null,
 		getNextPageParam: (lastPage) => lastPage.nextCursor,
 		enabled: isLoggedIn && q.length > 0,

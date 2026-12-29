@@ -6,10 +6,15 @@
 [build.environment]
   NODE_VERSION = "26.15.1"
 
+# Public values. Only the live site has them, not the previews.
+[context.production.environment]
+  VITE_POSTHOG_HOST = "https://eu.i.posthog.com"
+  VITE_POSTHOG_TOKEN = "phc_urb6ZVh6m59k4cjJfQoAnDuDQRTPzuKoXaNwuRgPdw5k"
+
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://jottr-app-server-696259143612.asia-south1.run.app; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://jottr-app-server-696259143612.asia-south1.run.app https://eu.i.posthog.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"

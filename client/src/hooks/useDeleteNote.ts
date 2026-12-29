@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { deleteNote } from '../api/notes';
 import { notesQuery } from './notesQuery';
 import useAuth from './useAuth';
+import { track } from '../lib/statistics';
 import useAlertStore from '../stores/alertStore';
 import usePendingDeleteStore from '../stores/pendingDeleteStore';
 
@@ -27,6 +28,7 @@ export const useDeleteNote = () => {
 	const commit = async (task: DeleteTask) => {
 		try {
 			await deleteNote(task.token, task.id);
+			track('note deleted');
 			queryClient.setQueryData(notesQuery(task.token).queryKey, (old) =>
 				old
 					? {
@@ -49,6 +51,7 @@ export const useDeleteNote = () => {
 	};
 
 	const undo = (task: DeleteTask) => {
+		track('undo used');
 		clearTimeout(task.timer);
 		if (pending === task) pending = null;
 		usePendingDeleteStore.getState().remove(task.id);

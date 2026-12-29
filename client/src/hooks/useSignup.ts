@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { createUser } from '../api/auth';
 import useAuth from './useAuth';
+import { track } from '../lib/statistics';
 import useAlertStore from '../stores/alertStore';
 
 const useSignup = () => {
@@ -15,6 +16,7 @@ const useSignup = () => {
 		networkMode: 'always',
 		onSuccess: ({ authToken }) => {
 			login(authToken);
+			track('signup');
 			showAlert('Account created successfully!', 'success');
 			void navigate('/');
 		},
