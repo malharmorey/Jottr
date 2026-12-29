@@ -116,7 +116,7 @@ router.post(
 				const msg = formatMaxLengthError(error);
 				if (msg) return res.status(400).json({ success: false, message: msg });
 			}
-			// Two signups at the same moment can both pass the check above
+			// The unique index in the database refuses a second account with the same email
 			if (isDuplicateKeyError(error)) {
 				return res.status(400).json({ success: false, message: EMAIL_IN_USE });
 			}

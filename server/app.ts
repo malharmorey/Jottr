@@ -31,7 +31,7 @@ app.get('/', (_req, res) => {
 	res.status(200).send('Welcome to server!');
 });
 
-// Express's own handler would log the error with the request text in it, also a password
+// Keeps request text out of the logs
 app.use((err: unknown, _req: Request, res: Response<Failure>, next: NextFunction) => {
 	if (res.headersSent) return next(err);
 	if (isRecord(err) && err['type'] === 'entity.too.large') {

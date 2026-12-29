@@ -18,7 +18,7 @@ export const validate = (
 ) => {
 	const errors = validationResult(req);
 	if (!errors.isEmpty()) {
-		// "value" is what the user typed, also a password, so it does not go back
+		// Never send "value" back: it is what the user typed
 		const all = errors
 			.array()
 			.filter((error) => error.type === 'field')

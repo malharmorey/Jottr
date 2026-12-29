@@ -58,7 +58,7 @@ export const test = base.extend<Fixtures>({
 		{ auto: true },
 	],
 
-	// The server limits signups for one address, so each account gets its own made-up address
+	// Its own address for each account, so the signup limit does not stop the tests
 	user: async ({ request }, use) => {
 		const user = newUser();
 		const address = [10, randomInt(256), randomInt(256), randomInt(1, 255)].join('.');
