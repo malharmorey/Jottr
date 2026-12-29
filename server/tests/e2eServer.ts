@@ -1,18 +1,12 @@
-// The real app for the browser tests, with an in-memory database and a fake AI service.
-// It never reads .env, so it can not reach Atlas or the real AI.
-import './setup.ts';
+// Runs the production file with an in-memory database and a fake AI service
+import { spawn } from 'node:child_process';
 import http from 'node:http';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { MongoMemoryServer } from 'mongodb-memory-server';
 
 const API_PORT = 8081;
 const AI_PORT = 8082;
-
-process.env.CLIENT_ORIGIN = 'http://localhost:4173';
-process.env.ANTHROPIC_BASE_URL = `http://127.0.0.1:${AI_PORT}`;
-
-// The compiled app, the same files as in production. It makes the AI client when it loads,
-// so the address must be set before this import.
-const { default: app } = await import('../dist/app.js');
-const { connectTestDb, disconnectTestDb } = await import('./db.ts');
 
 http
 	.createServer((_req, res) => {
@@ -32,9 +26,35 @@ http
 	})
 	.listen(AI_PORT, '127.0.0.1');
 
-await connectTestDb();
-app.listen(API_PORT);
+const mongod = await MongoMemoryServer.create({
+	auth: { enable: true, customRootName: 'e2e', customRootPwd: 'e2e' },
+});
+
+const server = spawn(
+	process.execPath,
+	[fileURLToPath(new URL('../dist/index.js', import.meta.url))],
+	{
+		// Not the folder with .env, so it can not reach Atlas or the real AI
+		cwd: tmpdir(),
+		env: {
+			PORT: String(API_PORT),
+			MONGO_URI: `mongodb://e2e:e2e@127.0.0.1:${mongod.instanceInfo?.port}/?authSource=admin`,
+			MONGO_USERNAME: 'unused',
+			MONGO_PASSWORD: 'unused',
+			MONGO_CLUSTER: 'unused',
+			MONGO_DBNAME: 'unused',
+			JWT_SECRET_KEY: 'test-jwt-secret',
+			CLIENT_ORIGIN: 'http://localhost:4173',
+			ANTHROPIC_API_KEY: 'test-dummy-key',
+			ANTHROPIC_BASE_URL: `http://127.0.0.1:${AI_PORT}`,
+		},
+		stdio: 'inherit',
+	}
+);
+server.on('exit', (code) => process.exit(code ?? 1));
 
 process.on('SIGTERM', () => {
-	void disconnectTestDb().then(() => process.exit(0));
+	server.removeAllListeners('exit');
+	server.kill();
+	void mongod.stop().then(() => process.exit(0));
 });

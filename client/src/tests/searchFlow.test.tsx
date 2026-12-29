@@ -19,7 +19,6 @@ const note = (id: string, title: string) =>
 		date: Date.now(),
 	});
 
-// The search word in the body of a request
 const searchWordOf = (options: RequestInit | undefined) => {
 	if (typeof options?.body !== 'string') throw new Error('The request has no text body');
 	const body: unknown = JSON.parse(options.body);
@@ -27,7 +26,6 @@ const searchWordOf = (options: RequestInit | undefined) => {
 	return body['q'];
 };
 
-// getallnotes serves the full list; /search answers per q
 const mockNotesAndSearch = () =>
 	vi.spyOn(globalThis, 'fetch').mockImplementation((url, options) => {
 		let body: NotesPageReply;
@@ -115,8 +113,7 @@ describe('note search flow', () => {
 		expect(await screen.findByText(/no notes match/i)).toBeInTheDocument();
 	});
 
-	// the pendingDelete filter only hides the note while the undo window is open —
-	// once the id clears, the search cache must not serve it again
+	// the undo filter hides the note only for a moment, so the search cache must drop it too
 	it('a note deleted from the results stays gone after the delete commits', async () => {
 		const user = userEvent.setup();
 		login('Alice');
@@ -142,7 +139,6 @@ describe('note search flow', () => {
 		await user.click(screen.getByRole('button', { name: /delete note/i }));
 		await user.click(await screen.findByRole('button', { name: /^delete$/i }));
 
-		// ends the undo window early, exactly as another note action would
 		await act(async () => flushPendingDelete());
 
 		await waitFor(() => expect(screen.queryByText('Milk plans')).not.toBeInTheDocument());

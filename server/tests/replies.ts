@@ -18,7 +18,6 @@ const recordsIn = (value: unknown): Record<string, unknown>[] => {
 	return value;
 };
 
-// The parts of an AI reply that the app reads
 export type AiReply = {
 	stop_reason: Message['stop_reason'];
 	content: Pick<TextBlock, 'type' | 'text'>[];
@@ -26,8 +25,7 @@ export type AiReply = {
 
 export type SignupFields = { name: string; email: string; password: string };
 
-// The parts of a reply that the tests look at. A missing part is undefined, and a missing or
-// broken list throws, so a test that needs it fails.
+// A missing part gives undefined, and a missing or broken list throws
 export const successOf = (reply: AnyReply): unknown => fieldOf(reply, 'success');
 export const messageOf = (reply: AnyReply): unknown => fieldOf(reply, 'message');
 export const authTokenOf = (reply: AnyReply): unknown => fieldOf(reply, 'authToken');
@@ -40,7 +38,6 @@ export const noteOf = (reply: AnyReply): Record<string, unknown> => {
 	return isRecord(note) ? note : {};
 };
 
-// A login token as the server makes it
 export const signToken = (id: Types.ObjectId | string, name: string): string =>
 	jwt.sign({ user: { id: id.toString(), name } }, requireEnv('JWT_SECRET_KEY'), {
 		algorithm: 'HS256',

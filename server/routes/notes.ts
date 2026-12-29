@@ -24,19 +24,17 @@ import summarizeNote from '../lib/summarize.ts';
 
 const router = express.Router();
 
-// A bad id, a missing note and a note of another user all give null, so the reply is the same
+// Also null for the note of another user, so the reply does not show that it exists
 const findOwnNote = async (id: unknown, userId: string): Promise<NoteDocument | null> =>
 	typeof id === 'string' && mongoose.isValidObjectId(id)
 		? Note.findOne({ _id: id, user: userId })
 		: null;
 
-// 1 to 50 notes for a page. A missing or wrong value gives 20.
 const readLimit = (value: unknown): number => {
 	const parsed = parseInt(String(value), 10);
 	return parsed > 0 ? Math.min(parsed, 50) : 20;
 };
 
-// The id of the last note of the page before, or null for the first page
 type Cursor = { valid: true; before: string | null } | { valid: false };
 
 const readCursor = (value: unknown): Cursor => {
@@ -46,7 +44,7 @@ const readCursor = (value: unknown): Cursor => {
 		: { valid: false };
 };
 
-// One page, newest first. One extra note shows if another page exists.
+// Reads one extra note to see if another page exists
 const findPage = async (
 	matches: QueryFilter<NoteDocument>,
 	before: string | null,
@@ -82,8 +80,6 @@ const searchLimiter = rateLimit({
 
 const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-//---------------------------------ROUTE 1---------------------------------
-// fetching a page of a user's notes, newest first : get "api/notes/getallnotes".Login required
 router.get(
 	'/getallnotes',
 	fetchuser,
@@ -100,13 +96,10 @@ router.get(
 	})
 );
 
-//---------------------------------ROUTE 2---------------------------------
-// Adding note of a user : POST "api/notes/addnote".Login required
 router.post(
 	'/addnote',
 	fetchuser,
 	[
-		// Validating the input from user
 		body('title', 'Title should contain at least 3 characters')
 			.isString()
 			.bail()
@@ -138,7 +131,6 @@ router.post(
 			if (limit) {
 				return res.status(limit.status).json({ success: false, message: limit.message });
 			}
-			// Creating a new note
 			const note = new Note({
 				title,
 				description,
@@ -162,13 +154,10 @@ router.post(
 	})
 );
 
-//---------------------------------ROUTE 3---------------------------------
-// Updating an existing note of a user : PUT "api/notes/updatenote".Login required
 router.put(
 	'/updatenote/:id',
 	fetchuser,
 	[
-		// Validating the input from user
 		body('title', 'Title should contain at least 3 characters')
 			.isString()
 			.bail()
@@ -196,7 +185,6 @@ router.put(
 			const title = readText(req.body, 'title');
 			const description = readText(req.body, 'description');
 			const tag = readOptionalText(req.body, 'tag');
-			// Creating a new note object
 			const newNote: { title?: string; date?: Date; description?: string; tag?: string } = {};
 			if (title) {
 				newNote.title = title;
@@ -209,13 +197,11 @@ router.put(
 				newNote.tag = tag;
 			}
 
-			// Allowing the update only for the user's own note
 			const note = await findOwnNote(req.params['id'], user.id);
 			if (!note) {
 				return res.status(404).json({ success: false, message: 'Note not found' });
 			}
 
-			// Updating note
 			await Note.findByIdAndUpdate(note._id, { $set: newNote }, { runValidators: true });
 			res.json({
 				success: true,
@@ -232,14 +218,11 @@ router.put(
 	})
 );
 
-//---------------------------------ROUTE 4---------------------------------
-// Deleting an existing note of a user : DELETE "api/notes/deletenote".Login required
 router.delete(
 	'/deletenote/:id',
 	fetchuser,
 	withUser<DeleteNoteReply | Failure>(async (req, res, user) => {
 		try {
-			// Allowing deletion only for the user's own note
 			const note = await findOwnNote(req.params['id'], user.id);
 			if (!note) {
 				return res.status(404).json({ success: false, message: 'Note not found' });
@@ -253,8 +236,6 @@ router.delete(
 	})
 );
 
-//---------------------------------ROUTE 5---------------------------------
-// Summarizing a user's note via the AI helper : POST "api/notes/summarize/:id".Login required
 router.post(
 	'/summarize/:id',
 	summarizeLimiter,
@@ -291,16 +272,14 @@ router.post(
 	})
 );
 
-//---------------------------------ROUTE 6---------------------------------
-// Searching a user's notes by title, paged like getallnotes : POST "api/notes/search".Login required
-// POST, because a URL stays in the request logs and the search text is private
+// POST, so the search text is not in the URL logs
 router.post(
 	'/search',
 	searchLimiter,
 	fetchuser,
 	withUser<NotesPageReply | Failure>(async (req, res, user) => {
 		const { cursor: rawCursor, limit, q: rawQ } = isRecord(req.body) ? req.body : {};
-		// JSON can deliver q as an array/object — only a plain string may reach trim
+		// q can also be a list or an object
 		const q = typeof rawQ === 'string' ? rawQ.trim() : '';
 		if (!q || q.length > 100) {
 			return res

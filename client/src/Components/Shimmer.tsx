@@ -1,4 +1,3 @@
-// one placeholder card that mirrors a real NoteCard's shape and field sizes
 function ShimmerCard() {
 	return (
 		<div className='w-full md:w-1/2'>

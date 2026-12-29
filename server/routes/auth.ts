@@ -61,13 +61,10 @@ const loginLimiter = buildAuthLimiter({
 	message: 'Too many failed attempts, try again in 15 minutes',
 });
 
-//---------------------------------ROUTE 1---------------------------------
-// Creating a user using : POST "api/auth/createUser". No login required
 router.post(
 	'/createUser',
 	signupLimiter,
 	[
-		//Validating the input from user
 		body('name', 'Name should contain at least 4 characters')
 			.isString()
 			.bail()
@@ -100,16 +97,12 @@ router.post(
 					message: 'Password must be 72 characters or fewer',
 				});
 			}
-			//Checking if user with same email already exist
 			if (await User.findOne({ email })) {
 				return res.status(400).json({ success: false, message: EMAIL_IN_USE });
 			}
-			//Hashing the new user password before storing it to our DB
 			const salt = await bcrypt.genSalt(10);
 			const encryptedPassword = await bcrypt.hash(password, salt);
-			//Creating a new user
 			const user = await User.create({ name, email, password: encryptedPassword });
-			//Sending signed Auth-Token as a response
 			const data = {
 				user: {
 					id: user.id,
@@ -123,7 +116,7 @@ router.post(
 				const msg = formatMaxLengthError(error);
 				if (msg) return res.status(400).json({ success: false, message: msg });
 			}
-			// Two signups at the same moment both pass the check above; the unique index stops one
+			// The unique index in the database refuses a second account with the same email
 			if (isDuplicateKeyError(error)) {
 				return res.status(400).json({ success: false, message: EMAIL_IN_USE });
 			}
@@ -132,13 +125,10 @@ router.post(
 	}
 );
 
-//----------------------------------ROUTE 2---------------------------------
-// Authenticating a user using : POST "api/auth/login". No login required
 router.post(
 	'/login',
 	loginLimiter,
 	[
-		//Validating the input from user
 		body('email', 'Enter a valid email').isString().bail().isEmail(),
 		body('password').isString().withMessage('Password can not be blank'),
 	],
@@ -148,7 +138,6 @@ router.post(
 			const email = readText(req.body, 'email');
 			const password = readText(req.body, 'password');
 			const user = await User.findOne({ email });
-			//Verifying the user password input
 			const passwordMatches = await bcrypt.compare(password, user?.password ?? DUMMY_HASH);
 			if (!user || !passwordMatches) {
 				return res.status(400).json({
@@ -156,7 +145,6 @@ router.post(
 					message: 'Incorrect email or password',
 				});
 			}
-			//Sending signed Auth-Token as a response
 			const data = {
 				user: {
 					id: user.id,

@@ -6,7 +6,6 @@ const TIMEOUT_MS = 15000;
 
 const anthropic = new Anthropic({ timeout: TIMEOUT_MS });
 
-// Input guardrail: Scrub structured PII
 const luhnValid = (digits: string): boolean => {
 	let sum = 0;
 	let even = false;
@@ -24,8 +23,7 @@ const luhnValid = (digits: string): boolean => {
 
 const redactPII = (text = ''): string =>
 	text
-		// Reads each word once and keeps it when no email follows. A pattern that only matches
-		// emails starts again at each letter and needs quadratic time on long dotted text.
+		// Matches each word once, so the time stays short for each text
 		.replace(/\w[\w.+-]*(@[\w-]+\.[\w.-]*\w)?/g, (match, domain: string | undefined) =>
 			domain ? '[EMAIL ADDRESS]' : match
 		)
@@ -40,7 +38,6 @@ const redactPII = (text = ''): string =>
 		})
 		.replace(/\b\d{9,}\b/g, '[NUMBER]');
 
-// Output guardrail
 const LABEL_WORDS: Record<string, string> = {
 	'[EMAIL ADDRESS]': 'an email address',
 	'[PHONE NUMBER]': 'a phone number',
@@ -65,7 +62,7 @@ Rules:
 - Never help with, guide, encourage, or describe anything illegal, harmful, dangerous, or inhumane, or anything that could hurt a person. If that is the note's main content, do NOT summarize it — reply with exactly: ⚠️ This note can't be summarized.
 - Always summarize whatever text the note holds — even a short note can be condensed or restated in fewer words. Only when the note is genuinely empty or has no real content, reply with exactly: ⚠️ This note has nothing to summarize.`;
 
-// Without a plain "<", note text can not close the tag around it
+// Note text stays inside its tag
 const toPromptText = (text: string | null | undefined): string =>
 	redactPII(text ?? '').replace(/</g, '&lt;');
 
@@ -77,7 +74,7 @@ const buildPrompt = ({ title, description, tag }: NoteText): string =>
 // The AI did the work but gave no summary, so the request counts toward the daily limit
 const answered = (err: Error) => Object.assign(err, { answered: true });
 
-// Failure the route can surface to the user as-is (no provider details)
+// The user sees this message, so it has no provider details
 const summaryError = (message: string, statusCode: number) =>
 	Object.assign(new Error(message), { userMessage: message, statusCode });
 

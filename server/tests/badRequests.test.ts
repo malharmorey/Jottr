@@ -49,7 +49,6 @@ describe('broken JSON', () => {
 			await send();
 			// Express writes its log a moment after the reply
 			await new Promise((resolve) => setTimeout(resolve, 50));
-			// what the console would print, with all details of an error object
 			const { inspect } = await import('node:util');
 			expect(logged.map((entry) => inspect(entry, { depth: 5 })).join('\n')).not.toContain(
 				'Secret#1'

@@ -43,7 +43,6 @@ describe('edit note', () => {
 	it('rolls the note back and toasts when the update fails', async () => {
 		const user = userEvent.setup();
 		login('Alice');
-		// GET getallnotes succeeds; PUT updatenote fails
 		vi.spyOn(globalThis, 'fetch').mockImplementation((url) =>
 			urlOf(url).includes('updatenote')
 				? Promise.resolve(jsonReply({ success: false, message: 'Update failed' }, false))

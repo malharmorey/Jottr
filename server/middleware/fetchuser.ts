@@ -7,7 +7,6 @@ export type AuthUser = { id: string; name?: string };
 
 declare module 'express-serve-static-core' {
 	interface Request {
-		// only the routes behind fetchuser have it
 		user?: AuthUser;
 	}
 }
@@ -22,11 +21,9 @@ const readUser = (payload: unknown): AuthUser | null => {
 		: { id: user['id'] };
 };
 
-// The parts of a request and a reply that fetchuser needs
 type AuthRequest = { header(name: string): string | undefined; user?: AuthUser };
 type AuthResponse = { status(code: number): { send(body: AuthFailure): unknown } };
 
-// Fetching userId from auth-token send by user
 const fetchuser = (req: AuthRequest, res: AuthResponse, next: () => void) => {
 	const token = req.header('auth-token');
 	if (!token) {
@@ -34,7 +31,6 @@ const fetchuser = (req: AuthRequest, res: AuthResponse, next: () => void) => {
 	}
 
 	try {
-		// Authenticating auth-token and fetching userId from it
 		jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] }, (err, payload: unknown) => {
 			const user = err ? null : readUser(payload);
 			if (!user) {

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-// reports whether the attached element is visible in the viewport
 const useInView = () => {
 	const ref = useRef<HTMLDivElement>(null);
 	const [inView, setInView] = useState(false);

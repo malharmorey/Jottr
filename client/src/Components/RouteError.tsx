@@ -4,7 +4,7 @@ import astronaut from '../images/astronaut.webp';
 const RouteError = () => {
 	const error = useRouteError();
 
-	// No error object means this rendered as the catch-all '*' route → treat as 404.
+	// the '*' route renders this without an error
 	const is404 = !error || (isRouteErrorResponse(error) && error.status === 404);
 
 	let heading: string;

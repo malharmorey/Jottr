@@ -3,7 +3,6 @@ import mongoose from 'mongoose';
 
 let mongod: MongoMemoryServer | undefined;
 
-// Boot an in-RAM MongoDB and point Mongoose at it — Atlas is never touched
 export const connectTestDb = async () => {
 	mongod = await MongoMemoryServer.create();
 	await mongoose.connect(mongod.getUri());

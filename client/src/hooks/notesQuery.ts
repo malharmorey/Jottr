@@ -1,7 +1,7 @@
 import { infiniteQueryOptions } from '@tanstack/react-query';
 import { getNotes } from '../api/notes';
 
-// The key carries the type of the saved pages, so the hooks that change them use it too
+// Use this queryKey to change saved pages: it carries their type
 export const notesQuery = (token: string | null) =>
 	infiniteQueryOptions({
 		queryKey: ['notes'],

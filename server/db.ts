@@ -7,8 +7,13 @@ const connectToMongo = () => {
 	const cluster = requireEnv('MONGO_CLUSTER');
 	const database = requireEnv('MONGO_DBNAME');
 
+	// Only the browser tests set MONGO_URI
+	const address =
+		process.env['MONGO_URI'] ??
+		`mongodb+srv://${user}:${password}@${cluster}.4ggiqdc.mongodb.net/${database}`;
+
 	mongoose
-		.connect(`mongodb+srv://${user}:${password}@${cluster}.4ggiqdc.mongodb.net/${database}`)
+		.connect(address)
 		.then(() => {
 			console.log('Successfully connected to mongoDB');
 		})

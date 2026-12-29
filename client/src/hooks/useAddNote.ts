@@ -5,7 +5,6 @@ import { flushPendingDelete } from './useDeleteNote';
 import useAuth from './useAuth';
 import useAlertStore from '../stores/alertStore';
 
-// add a note, inserting the server's note (with its real _id) on success
 export const useAddNote = () => {
 	const { token } = useAuth();
 	const queryClient = useQueryClient();

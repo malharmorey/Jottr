@@ -1,13 +1,10 @@
 import { isRecord, isUnknownArray } from '../lib/guards';
 
 type Messages = {
-	// for each problem that has no text from the server
 	fallback: string;
 	tooLong?: string;
 };
 
-// Sends a request and gives back the checked reply. Every problem becomes an Error with a
-// text for the user.
 export const request = async <Reply>(
 	url: string,
 	options: RequestInit,

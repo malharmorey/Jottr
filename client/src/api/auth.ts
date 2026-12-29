@@ -8,7 +8,6 @@ const headers = { 'Content-Type': 'application/json' };
 export type LoginFields = { email: string; password: string };
 export type SignupFields = LoginFields & { name: string };
 
-// POST log in → { authToken }
 export const login = ({ email, password }: LoginFields) =>
 	request(
 		`${host}/api/auth/login`,
@@ -21,7 +20,6 @@ export const login = ({ email, password }: LoginFields) =>
 		{ fallback: 'Unable to log in' }
 	);
 
-// POST create a new account → { authToken }
 export const createUser = ({ name, email, password }: SignupFields) =>
 	request(
 		`${host}/api/auth/createUser`,

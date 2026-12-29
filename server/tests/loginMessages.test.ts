@@ -29,7 +29,7 @@ describe('failed login', () => {
 		const wrongPasswordBody: unknown = wrongPassword.body;
 		expect(unknownEmailBody).toEqual(wrongPasswordBody);
 		expect(compare).toHaveBeenCalledTimes(2);
-		// a cheaper hash for the unknown email would answer faster
+		// both logins must do the same work
 		expect(compare.mock.calls.map(([, hash]) => bcrypt.getRounds(hash))).toEqual([10, 10]);
 	});
 });

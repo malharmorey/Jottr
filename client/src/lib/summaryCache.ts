@@ -2,7 +2,6 @@ import { isRecord } from './guards';
 
 const STORAGE_KEY = 'summaries';
 
-// note id → summary
 type Summaries = Record<string, string>;
 
 const readAll = (): Summaries => {

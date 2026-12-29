@@ -43,7 +43,6 @@ const About = ({ title }: AboutProps) => {
 	const [phase, setPhase] = useState<'idle' | 'loading' | 'done'>('idle');
 	const [index, setIndex] = useState(0);
 
-	// pick a different summary than the one showing
 	const pickNext = () =>
 		setIndex((prev) => {
 			let next = Math.floor(Math.random() * SUMMARIES.length);
@@ -63,7 +62,6 @@ const About = ({ title }: AboutProps) => {
 		}, 650);
 	};
 
-	// run it once on load so a passive visitor sees the payoff
 	useEffect(() => {
 		const reduce = prefersReducedMotion();
 		const reveal = () => {

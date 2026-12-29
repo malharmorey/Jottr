@@ -15,7 +15,6 @@ const useNotesQuery = (select: (data: InfiniteData<NotesPage, string | null>) =>
 	});
 };
 
-// notes of the current user, newest first from the server, minus any awaiting undo
 export const useNotes = () => {
 	const pendingIds = usePendingDeleteStore((state) => state.ids);
 	return useNotesQuery((data) =>

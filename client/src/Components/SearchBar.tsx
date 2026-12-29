@@ -8,12 +8,10 @@ type SearchBarProps = {
 	onClose: () => void;
 };
 
-// frosted title search; always expanded from md up, icon-that-expands below it
 const SearchBar = ({ value, onChange, open, onOpen, onClose }: SearchBarProps) => {
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	const handleIconClick = () => {
-		// expand only below md — from md up the input is always out
 		if (!window.matchMedia('(min-width: 768px)').matches) onOpen();
 		inputRef.current?.focus();
 	};
@@ -23,8 +21,7 @@ const SearchBar = ({ value, onChange, open, onOpen, onClose }: SearchBarProps) =
 		inputRef.current?.focus();
 	};
 
-	// a press anywhere in the pill must not steal focus from the input —
-	// losing it while empty collapses the bar mid-tap
+	// without focus, an empty bar collapses in the middle of the tap
 	const handlePillPress = (e: MouseEvent<HTMLDivElement>) => {
 		if (e.target !== inputRef.current) e.preventDefault();
 	};

@@ -1,6 +1,5 @@
 #!/bin/sh
-# Finds the tricks that the compiler and the linter accept: comments that hide a problem,
-# types that nobody checks, and lists that switch problems off.
+# Finds the tricks that the compiler and the linter accept
 cd "$(dirname "$0")/.." || exit 1
 
 files() {

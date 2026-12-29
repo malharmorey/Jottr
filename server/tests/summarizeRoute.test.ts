@@ -1,7 +1,6 @@
 import request from 'supertest';
 import mongoose from 'mongoose';
 
-// The AI helper is mocked for the WHOLE file — no test ever reaches Anthropic.
 vi.mock('../lib/summarize.ts', () => ({ default: vi.fn<typeof summarizeNote>() }));
 
 import summarizeNote from '../lib/summarize.ts';
@@ -10,8 +9,7 @@ import Note from '../models/Note.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
 import { messageOf, signToken, summaryOf } from './replies.ts';
 
-// Budget: the route's own flood limiter allows 20 requests / 15 min per IP and
-// its bucket does NOT reset between tests — this file makes 17. Mind additions.
+// The limiter allows 20 requests for this whole file, and the tests make 17
 
 const ownerId = new mongoose.Types.ObjectId();
 const strangerId = new mongoose.Types.ObjectId();

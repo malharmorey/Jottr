@@ -7,8 +7,7 @@ const tooLongMessage = (fields: string[]): string => {
 	return `${fields.slice(0, -1).join(', ')} and ${fields.at(-1)} are too long`;
 };
 
-// isLength counts an emoji as 1, but the schema maxlength counts it as 2.
-// Count the same way as the schema, so that nothing passes here and fails there.
+// Counts an emoji as 2, like the schema. isLength counts it as 1.
 export const maxLength = (max: number) => (value: unknown) =>
 	typeof value === 'string' && value.length <= max;
 
@@ -19,7 +18,7 @@ export const validate = (
 ) => {
 	const errors = validationResult(req);
 	if (!errors.isEmpty()) {
-		// "value" is what the user typed, also a password, so it does not go back
+		// Never send "value" back: it is what the user typed
 		const all = errors
 			.array()
 			.filter((error) => error.type === 'field')

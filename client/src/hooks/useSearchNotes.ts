@@ -3,7 +3,6 @@ import { searchNotes } from '../api/notes';
 import useAuth from './useAuth';
 import usePendingDeleteStore from '../stores/pendingDeleteStore';
 
-// title matches for q, newest first, paged like the main list; idle while q is empty
 export const useSearchNotes = (q: string) => {
 	const { token, isLoggedIn } = useAuth();
 	const pendingIds = usePendingDeleteStore((state) => state.ids);

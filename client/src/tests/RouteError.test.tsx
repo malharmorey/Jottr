@@ -3,8 +3,7 @@ import { vi } from 'vitest';
 import { MemoryRouter } from 'react-router';
 import RouteError from '../Components/RouteError';
 
-// drive useRouteError per test; treat anything with a numeric status as a
-// route error response (the real guard is a branded type we can't fabricate).
+// the real guard needs a branded type that a test can not make
 const state = vi.hoisted((): { error: unknown } => ({ error: null }));
 vi.mock('react-router', async (importOriginal) => {
 	const { isRecord } = await import('../lib/guards');

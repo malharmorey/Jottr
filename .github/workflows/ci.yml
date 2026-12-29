@@ -52,7 +52,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: server/package-lock.json
-      # The tests download a MongoDB binary. Without the cache, a slow download can time out.
+      # Without the cache, a slow MongoDB download can time out
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/mongodb-binaries
@@ -60,20 +60,19 @@ jobs:
       - run: npm ci
       - run: npm ci
         working-directory: .
-      # Also builds the server. The lint step reads the types from that build.
-      - run: npm run typecheck
       - run: npm run lint -- server
         working-directory: .
       - run: npm run check:fake-types
         working-directory: .
+      - run: npm run typecheck
       - run: npm run test:run
       - run: npm run build
-      # The tests load the app, but not the real entry. This runs the live start command: all
-      # imports must load, and then the missing settings must stop it.
+      # Without packages and settings, the live start command must load and then stop by itself
       - name: Start command works
         env:
           ANTHROPIC_API_KEY: dummy
         run: |
+          rm -rf node_modules
           command=$(sed 's/^web: //' Procfile)
           output=$($command 2>&1) && exit 1
           echo "$output"
@@ -104,7 +103,7 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
         working-directory: e2e
       - run: npm test --prefix e2e
-      # Only made-up data is in these files. The repo is public, so everyone can read them.
+      # Public files, so only made-up data
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

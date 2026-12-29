@@ -10,7 +10,6 @@ declare module '@tanstack/react-query' {
 }
 
 const queryClient = new QueryClient({
-	// Global cache for any failed read
 	queryCache: new QueryCache({
 		onError: (error, query) => {
 			if (query.meta?.skipGlobalError) return;

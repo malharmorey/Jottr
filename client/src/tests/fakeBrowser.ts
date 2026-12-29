@@ -1,5 +1,3 @@
-// The parts of a browser that jsdom does not have
-
 export class FakeMediaQueryList extends EventTarget implements MediaQueryList {
 	readonly media: string;
 	readonly matches: boolean;
@@ -40,7 +38,6 @@ export class FakeIntersectionObserver implements IntersectionObserver {
 		return [];
 	}
 
-	// Tells the app that the watched element is on the screen now
 	show() {
 		const target = document.body;
 		const rect = target.getBoundingClientRect();
