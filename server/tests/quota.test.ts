@@ -16,14 +16,12 @@ afterEach(() => vi.useRealTimers());
 
 describe('summary quota', () => {
 	it('grants exactly 5 of 6 requests at the same time', async () => {
-		// five users, because one alone does not always hit the moment
-		await Promise.all(
-			Array.from({ length: 5 }, async () => {
-				const user = newUser();
-				const grants = await Promise.all(Array.from({ length: 6 }, () => reserveSummary(user)));
-				expect(grants.filter(Boolean)).toHaveLength(5);
-			})
-		);
+		// ten rounds, because the first ones run before enough connections are open
+		for (let round = 0; round < 10; round++) {
+			const user = newUser();
+			const grants = await Promise.all(Array.from({ length: 6 }, () => reserveSummary(user)));
+			expect(grants.filter(Boolean)).toHaveLength(5);
+		}
 	});
 
 	it('tracks users independently', async () => {

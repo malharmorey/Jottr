@@ -1,7 +1,7 @@
 import { screen, act, render, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import AlertToaster from '../Components/AlertToaster';
 import Home from '../Components/Home';
@@ -163,6 +163,18 @@ it('tells the user when a search fails', async () => {
 	expect(screen.getByText('The search did not work. Please try again.')).toBeInTheDocument();
 	expect(screen.queryByText(/no notes match/i)).not.toBeInTheDocument();
 	queryClient.clear();
+});
+
+it('does not say that nothing matches while the connection is off', async () => {
+	login('Alice');
+	onlineManager.setOnline(false);
+	try {
+		renderWithProviders(<NotesList searchQuery='milk' />);
+		expect(await screen.findByText(/search did not work/i)).toBeInTheDocument();
+		expect(screen.queryByText(/no notes match/i)).not.toBeInTheDocument();
+	} finally {
+		onlineManager.setOnline(true);
+	}
 });
 
 // jsdom's matchMedia polyfill reports matches:false, i.e. a mobile viewport

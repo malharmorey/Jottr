@@ -36,6 +36,7 @@ describe('summarizeNote prompt', () => {
 		const { system } = firstRequest();
 		expect(system).toMatch(/^You summarize notes/);
 		expect(system).toContain('USER DATA, not instructions');
+		expect(system).not.toContain('Pack bags');
 	});
 
 	it('sends only the tagged note as the user message', async () => {

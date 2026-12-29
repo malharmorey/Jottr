@@ -21,6 +21,7 @@ function NotesList({ searchQuery = '' }: NotesListProps) {
 		data: notesArray = [],
 		isLoading,
 		isError,
+		isPaused,
 		fetchNextPage,
 		hasNextPage,
 		isFetchingNextPage,
@@ -57,7 +58,7 @@ function NotesList({ searchQuery = '' }: NotesListProps) {
 				) : notesArray.length === 0 ? (
 					isSearching ? (
 						<p className='mx-2 my-8 w-full text-center font-secondary text-[1.05rem] text-white/60'>
-							{isError
+							{isError || isPaused
 								? 'The search did not work. Please try again.'
 								: 'No notes match your search.'}
 						</p>
