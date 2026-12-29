@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import AppLayout from '../Components/AppLayout';
 import Home from '../Components/Home';
 import Login from '../Components/Login';
+import { mockFetch } from './mockFetch';
 import { makeToken } from './renderWithProviders';
 
 // The app uses a data router. MemoryRouter, which the other tests use, updates the page
@@ -12,7 +13,7 @@ import { makeToken } from './renderWithProviders';
 it('the top bar shows the user after login and not after logout', async () => {
 	const user = userEvent.setup();
 	const reply = { success: true, authToken: makeToken('Alice'), notes: [], nextCursor: null };
-	vi.spyOn(global, 'fetch').mockResolvedValue({ ok: true, json: async () => reply });
+	mockFetch(reply);
 	const router = createMemoryRouter(
 		[
 			{

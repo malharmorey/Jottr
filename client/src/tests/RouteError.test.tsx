@@ -5,17 +5,19 @@ import RouteError from '../Components/RouteError';
 
 // drive useRouteError per test; treat anything with a numeric status as a
 // route error response (the real guard is a branded type we can't fabricate).
-const state = vi.hoisted(() => ({ error: null }));
+const state = vi.hoisted((): { error: unknown } => ({ error: null }));
 vi.mock('react-router', async (importOriginal) => {
+	const { isRecord } = await import('../lib/guards');
 	const actual = await importOriginal();
+	if (!isRecord(actual)) throw new Error('react-router is not a module');
 	return {
 		...actual,
 		useRouteError: () => state.error,
-		isRouteErrorResponse: (e) => !!e && typeof e.status === 'number',
+		isRouteErrorResponse: (e: unknown) => isRecord(e) && typeof e.status === 'number',
 	};
 });
 
-const renderError = (error) => {
+const renderError = (error: unknown) => {
 	state.error = error;
 	return render(
 		<MemoryRouter>

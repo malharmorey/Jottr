@@ -4,9 +4,10 @@ import { vi } from 'vitest';
 import AiSummaryModal from '../Components/AiSummaryModal';
 import AlertToaster from '../Components/AlertToaster';
 import useAiSummaryStore from '../stores/aiSummaryStore';
+import { isRecord } from '../lib/guards';
 import { writeSummary } from '../lib/summaryCache';
 import { renderWithProviders, login } from './renderWithProviders';
-import { mockFetch } from './mockFetch';
+import { jsonReply, mockFetch } from './mockFetch';
 
 const openSummary = (noteId = 'n1') => act(() => useAiSummaryStore.getState().open(noteId));
 
@@ -18,7 +19,8 @@ describe('AiSummaryModal', () => {
 		openSummary('n1');
 
 		expect(await screen.findByText('Milk, eggs and a reminder.')).toBeInTheDocument();
-		const cached = JSON.parse(sessionStorage.getItem('summaries'));
+		const cached: unknown = JSON.parse(sessionStorage.getItem('summaries') ?? 'null');
+		if (!isRecord(cached)) throw new Error('There are no saved summaries');
 		expect(cached.n1).toBe('Milk, eggs and a reminder.');
 	});
 
@@ -44,16 +46,9 @@ describe('AiSummaryModal', () => {
 
 	it('retries after a failure and then shows the summary', async () => {
 		login('Alice');
-		global.fetch = vi
-			.fn()
-			.mockResolvedValueOnce({
-				ok: false,
-				json: async () => ({ success: false, message: 'Temporary failure' }),
-			})
-			.mockResolvedValueOnce({
-				ok: true,
-				json: async () => ({ success: true, summary: 'A fresh summary' }),
-			});
+		vi.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(jsonReply({ success: false, message: 'Temporary failure' }, false))
+			.mockResolvedValueOnce(jsonReply({ success: true, summary: 'A fresh summary' }));
 		const user = userEvent.setup();
 		renderWithProviders(<AiSummaryModal />);
 		openSummary('n1');
@@ -68,7 +63,7 @@ describe('AiSummaryModal', () => {
 		mockFetch({ success: true, summary: 'Copy me' });
 		const user = userEvent.setup();
 		// override AFTER setup() — user-event installs its own clipboard stub
-		const writeText = vi.fn().mockResolvedValue();
+		const writeText = vi.fn<Clipboard['writeText']>().mockResolvedValue();
 		Object.defineProperty(navigator, 'clipboard', {
 			value: { writeText },
 			configurable: true,
@@ -90,13 +85,13 @@ describe('AiSummaryModal', () => {
 
 	it('shows the AI notice while the summary loads and after it', async () => {
 		login('Alice');
-		let answer;
-		vi.spyOn(global, 'fetch').mockReturnValue(new Promise((resolve) => (answer = resolve)));
+		const { promise, resolve: answer } = Promise.withResolvers<Response>();
+		vi.spyOn(globalThis, 'fetch').mockReturnValue(promise);
 		renderWithProviders(<AiSummaryModal />);
 		openSummary('n1');
 		expect(await screen.findByText(notice)).toBeInTheDocument();
 
-		answer({ ok: true, json: async () => ({ success: true, summary: 'A short summary' }) });
+		answer(jsonReply({ success: true, summary: 'A short summary' }));
 		await screen.findByText('A short summary');
 		expect(screen.getByText(notice)).toBeInTheDocument();
 	});

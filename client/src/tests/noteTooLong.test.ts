@@ -1,11 +1,13 @@
 import { addNote, updateNote } from '../api/notes';
 
 const tooLarge = () =>
-	vi.spyOn(global, 'fetch').mockResolvedValue({
-		ok: false,
-		status: 413,
-		json: async () => ({ success: false, message: 'Request too large' }),
-	});
+	vi.spyOn(globalThis, 'fetch').mockImplementation(() =>
+		Promise.resolve(
+			new Response(JSON.stringify({ success: false, message: 'Request too large' }), {
+				status: 413,
+			})
+		)
+	);
 
 describe('a note that is too long for the server', () => {
 	it.each([

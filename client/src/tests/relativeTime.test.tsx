@@ -36,7 +36,9 @@ describe('the time label on a note', () => {
 		await showNote();
 		// a sleeping tab runs no timers, so only the clock moves
 		vi.setSystemTime(START + 5 * MINUTE);
-		act(wake);
+		act(() => {
+			wake();
+		});
 		expect(screen.getByText('Updated 5 minutes ago')).toBeInTheDocument();
 	});
 });

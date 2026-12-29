@@ -4,7 +4,7 @@ import NotesList from '../Components/NotesList';
 import ConfirmDeleteModal from '../Components/ConfirmDeleteModal';
 import AlertToaster from '../Components/AlertToaster';
 import { renderWithProviders, login } from './renderWithProviders';
-import { mockFetch, toReply } from './mockFetch';
+import { mockFetch, toReply, urlOf } from './mockFetch';
 
 const note = {
 	_id: 'n1',
@@ -49,7 +49,7 @@ describe('delete + undo flow', () => {
 		expect(await screen.findByText('Cancel the subscription')).toBeInTheDocument();
 
 		// the real DELETE was never sent
-		const calledDelete = fetchSpy.mock.calls.some((c) => String(c[0]).includes('deletenote'));
+		const calledDelete = fetchSpy.mock.calls.some((c) => urlOf(c[0]).includes('deletenote'));
 		expect(calledDelete).toBe(false);
 	});
 });

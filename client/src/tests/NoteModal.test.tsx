@@ -1,9 +1,10 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import NoteModal from '../Components/NoteModal';
+import { notesQuery } from '../hooks/notesQuery';
 import useNoteModalStore from '../stores/noteModalStore';
 import { renderWithProviders, login } from './renderWithProviders';
-import { mockFetch, toReply } from './mockFetch';
+import { mockFetch, toReply, urlOf } from './mockFetch';
 
 describe('NoteModal', () => {
 	it('opens the add modal from the floating button', async () => {
@@ -36,7 +37,7 @@ describe('NoteModal', () => {
 		await user.click(screen.getByRole('button', { name: /save/i }));
 
 		await waitFor(() => expect(fetchSpy).toHaveBeenCalled());
-		expect(fetchSpy.mock.calls[0][0]).toContain('/addnote');
+		expect(urlOf(fetchSpy.mock.calls[0]?.[0])).toContain('/addnote');
 	});
 
 	it('skips the update when an edited note is left unchanged', async () => {
@@ -47,11 +48,12 @@ describe('NoteModal', () => {
 			title: 'Title one',
 			description: 'Description one',
 			tag: 'work',
+			date: Date.now(),
 		};
 		const fetchSpy = mockFetch({ success: true });
 		const { queryClient } = renderWithProviders(<NoteModal />);
-		queryClient.setQueryData(['notes'], {
-			pages: [{ success: true, notes: [note], nextCursor: null }],
+		queryClient.setQueryData(notesQuery(sessionStorage.getItem('token')).queryKey, {
+			pages: [{ notes: [note], nextCursor: null }],
 			pageParams: [null],
 		});
 
@@ -66,9 +68,15 @@ describe('NoteModal', () => {
 		const user = userEvent.setup();
 		login('Alice');
 		const fetchSpy = mockFetch({ success: true });
-		const note = { _id: 'n1', title: 'Old title', description: 'Old description', tag: null };
+		const note = {
+			_id: 'n1',
+			title: 'Old title',
+			description: 'Old description',
+			tag: null,
+			date: Date.now(),
+		};
 		const { queryClient } = renderWithProviders(<NoteModal />);
-		queryClient.setQueryData(['notes'], {
+		queryClient.setQueryData(notesQuery(sessionStorage.getItem('token')).queryKey, {
 			pages: [{ notes: [note], nextCursor: null }],
 			pageParams: [null],
 		});

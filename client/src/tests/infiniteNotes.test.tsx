@@ -1,13 +1,15 @@
 import { screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
+import type { NotesPageReply } from '../api/wire';
 import NotesList from '../Components/NotesList';
 import { useDeleteNote } from '../hooks/useDeleteNote';
 import { useEditNote } from '../hooks/useEditNote';
+import { FakeIntersectionObserver } from './fakeBrowser';
 import { renderWithProviders, login } from './renderWithProviders';
-import { mockFetch, toReply } from './mockFetch';
+import { jsonReply, mockFetch, toReply, urlOf } from './mockFetch';
 
-const note = (id, title) =>
+const note = (id: string, title: string) =>
 	toReply({
 		_id: id,
 		title,
@@ -16,27 +18,15 @@ const note = (id, title) =>
 		date: Date.now(),
 	});
 
-// remembers observer callbacks so a test can push the sentinel into view
-let ioCallbacks;
-beforeEach(() => {
-	ioCallbacks = [];
-	global.IntersectionObserver = class {
-		constructor(callback) {
-			ioCallbacks.push(callback);
-		}
-		observe() {}
-		unobserve() {}
-		disconnect() {}
-	};
-});
-
 const scrollSentinelIntoView = () =>
-	act(() => ioCallbacks.forEach((callback) => callback([{ isIntersecting: true }])));
+	act(() => FakeIntersectionObserver.all.forEach((observer) => observer.show()));
 
-const pagedFetch = (pagesByCursor) =>
-	vi.spyOn(global, 'fetch').mockImplementation((url) => {
-		const cursor = new URL(String(url), 'http://test').searchParams.get('cursor') || 'first';
-		return Promise.resolve({ ok: true, json: async () => pagesByCursor[cursor] });
+const pagedFetch = (pagesByCursor: Record<string, NotesPageReply>) =>
+	vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {
+		const cursor = new URL(urlOf(url), 'http://test').searchParams.get('cursor') || 'first';
+		const page = pagesByCursor[cursor];
+		if (!page) throw new Error(`There is no page for ${cursor}`);
+		return Promise.resolve(jsonReply(page));
 	});
 
 describe('infinite notes list', () => {
@@ -54,7 +44,7 @@ describe('infinite notes list', () => {
 		scrollSentinelIntoView();
 
 		expect(await screen.findByText('Page two note')).toBeInTheDocument();
-		expect(String(fetchSpy.mock.calls[1][0])).toContain('cursor=n1');
+		expect(urlOf(fetchSpy.mock.calls[1]?.[0])).toContain('cursor=n1');
 	});
 
 	it('shows the end note only once every page is loaded', async () => {
@@ -101,7 +91,7 @@ describe('infinite notes list', () => {
 		await user.click(screen.getByText('edit'));
 
 		await waitFor(() => {
-			const urls = fetchSpy.mock.calls.map((call) => String(call[0]));
+			const urls = fetchSpy.mock.calls.map((call) => urlOf(call[0]));
 			expect(urls.some((url) => url.includes('/deletenote/n1'))).toBe(true);
 			expect(urls.some((url) => url.includes('/updatenote/n2'))).toBe(true);
 		});

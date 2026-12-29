@@ -1,11 +1,11 @@
 import { screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { vi } from 'vitest';
 import NotesList from '../Components/NotesList';
 import ConfirmDeleteModal from '../Components/ConfirmDeleteModal';
 import AlertToaster from '../Components/AlertToaster';
 import { renderWithProviders, login } from './renderWithProviders';
-import { toReply } from './mockFetch';
+import { jsonReply, toReply, urlOf } from './mockFetch';
 
 const note = {
 	_id: 'n1',
@@ -24,7 +24,7 @@ const renderScreen = () =>
 		</>
 	);
 
-const confirmDelete = async (user) => {
+const confirmDelete = async (user: UserEvent) => {
 	await screen.findByText('Pay the rent');
 	await user.click(screen.getByRole('button', { name: /delete note/i }));
 	await screen.findByText('Warning!');
@@ -38,30 +38,24 @@ describe('delete commit', () => {
 		login('Alice');
 		// once the DELETE lands the note is really gone, so a refetch must not serve it again
 		let deleted = false;
-		const fetchSpy = vi.fn((url) => {
-			if (String(url).includes('deletenote')) {
+		const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {
+			if (urlOf(url).includes('deletenote')) {
 				deleted = true;
-				return Promise.resolve({ ok: true, json: async () => ({ success: true }) });
+				return Promise.resolve(jsonReply({ success: true }));
 			}
-			return Promise.resolve({
-				ok: true,
-				json: async () => ({
-					success: true,
-					notes: deleted ? [] : [toReply(note)],
-					nextCursor: null,
-				}),
-			});
+			return Promise.resolve(
+				jsonReply({ success: true, notes: deleted ? [] : [toReply(note)], nextCursor: null })
+			);
 		});
-		global.fetch = fetchSpy;
 		renderScreen();
 
 		await confirmDelete(user);
 		await user.click(screen.getByRole('button', { name: /close/i }));
 
 		await waitFor(() => {
-			const del = fetchSpy.mock.calls.find((c) => String(c[0]).includes('deletenote'));
+			const del = fetchSpy.mock.calls.find((c) => urlOf(c[0]).includes('deletenote'));
 			expect(del).toBeTruthy();
-			expect(del[1].method).toBe('DELETE');
+			expect(del?.[1]?.method).toBe('DELETE');
 		});
 		expect(screen.queryByText('Pay the rent')).not.toBeInTheDocument();
 	});
@@ -69,16 +63,10 @@ describe('delete commit', () => {
 	it('restores the note and toasts when the delete fails', async () => {
 		const user = userEvent.setup();
 		login('Alice');
-		global.fetch = vi.fn((url) =>
-			String(url).includes('deletenote')
-				? Promise.resolve({
-						ok: false,
-						json: async () => ({ success: false, message: 'Delete failed' }),
-					})
-				: Promise.resolve({
-						ok: true,
-						json: async () => ({ success: true, notes: [toReply(note)], nextCursor: null }),
-					})
+		vi.spyOn(globalThis, 'fetch').mockImplementation((url) =>
+			urlOf(url).includes('deletenote')
+				? Promise.resolve(jsonReply({ success: false, message: 'Delete failed' }, false))
+				: Promise.resolve(jsonReply({ success: true, notes: [toReply(note)], nextCursor: null }))
 		);
 		renderScreen();
 

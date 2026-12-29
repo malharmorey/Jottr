@@ -4,10 +4,12 @@ import { vi } from 'vitest';
 import Home from '../Components/Home';
 import useDebouncedValue from '../hooks/useDebouncedValue';
 import { flushPendingDelete } from '../hooks/useDeleteNote';
+import { isRecord } from '../lib/guards';
+import { FakeMediaQueryList } from './fakeBrowser';
 import { renderWithProviders, login } from './renderWithProviders';
-import { toReply } from './mockFetch';
+import { jsonReply, toReply, urlOf } from './mockFetch';
 
-const note = (id, title) =>
+const note = (id: string, title: string) =>
 	toReply({
 		_id: id,
 		title,
@@ -16,21 +18,27 @@ const note = (id, title) =>
 		date: Date.now(),
 	});
 
+// The search word in the body of a request
+const searchWordOf = (options: RequestInit | undefined) => {
+	if (typeof options?.body !== 'string') throw new Error('The request has no text body');
+	const body: unknown = JSON.parse(options.body);
+	if (!isRecord(body)) throw new Error('The request body is not an object');
+	return body['q'];
+};
+
 // getallnotes serves the full list; /search answers per q
 const mockNotesAndSearch = () =>
-	vi.spyOn(global, 'fetch').mockImplementation((url, options) => {
-		const s = String(url);
+	vi.spyOn(globalThis, 'fetch').mockImplementation((url, options) => {
 		let body;
-		if (s.includes('/search')) {
-			const { q } = JSON.parse(options.body);
+		if (urlOf(url).includes('/search')) {
 			body =
-				q === 'milk'
+				searchWordOf(options) === 'milk'
 					? { success: true, notes: [note('s1', 'Milk plans')], nextCursor: null }
 					: { success: true, notes: [], nextCursor: null };
 		} else {
 			body = { success: true, notes: [note('n1', 'Trip plan')], nextCursor: null };
 		}
-		return Promise.resolve({ ok: true, json: async () => body });
+		return Promise.resolve(jsonReply(body));
 	});
 
 describe('useDebouncedValue', () => {
@@ -43,10 +51,14 @@ describe('useDebouncedValue', () => {
 		rerender({ value: 'ab' });
 		expect(result.current).toBe('a');
 
-		act(() => vi.advanceTimersByTime(299));
+		act(() => {
+			vi.advanceTimersByTime(299);
+		});
 		expect(result.current).toBe('a');
 
-		act(() => vi.advanceTimersByTime(1));
+		act(() => {
+			vi.advanceTimersByTime(1);
+		});
 		expect(result.current).toBe('ab');
 		vi.useRealTimers();
 	});
@@ -65,12 +77,13 @@ describe('note search flow', () => {
 		expect(await screen.findByText('Milk plans')).toBeInTheDocument();
 		expect(screen.queryByText('Trip plan')).not.toBeInTheDocument();
 
-		const searchCalls = fetchSpy.mock.calls.filter((call) => String(call[0]).includes('/search'));
+		const searchCalls = fetchSpy.mock.calls.filter((call) => urlOf(call[0]).includes('/search'));
 		expect(searchCalls).toHaveLength(1);
-		expect(searchCalls[0][1].method).toBe('POST');
-		expect(JSON.parse(searchCalls[0][1].body).q).toBe('milk');
+		const [url, options] = searchCalls[0] ?? [];
+		expect(options?.method).toBe('POST');
+		expect(searchWordOf(options)).toBe('milk');
 		// request logs keep the URL, so the search word must not be in it
-		expect(String(searchCalls[0][0])).not.toContain('milk');
+		expect(urlOf(url)).not.toContain('milk');
 	});
 
 	it('clearing with the x restores the full list', async () => {
@@ -108,15 +121,15 @@ describe('note search flow', () => {
 		login('Alice');
 
 		let deleted = false;
-		vi.spyOn(global, 'fetch').mockImplementation((url, options) => {
+		vi.spyOn(globalThis, 'fetch').mockImplementation((url, options) => {
 			if (options?.method === 'DELETE') {
 				deleted = true;
-				return Promise.resolve({ ok: true, json: async () => ({ success: true }) });
+				return Promise.resolve(jsonReply({ success: true }));
 			}
-			const body = String(url).includes('/search')
+			const body = urlOf(url).includes('/search')
 				? { success: true, notes: deleted ? [] : [note('s1', 'Milk plans')], nextCursor: null }
 				: { success: true, notes: [note('n1', 'Trip plan')], nextCursor: null };
-			return Promise.resolve({ ok: true, json: async () => body });
+			return Promise.resolve(jsonReply(body));
 		});
 
 		renderWithProviders(<Home title='Home' />);
@@ -179,7 +192,9 @@ describe('search bar open/close mechanics', () => {
 		const { user, icon, input } = await setup();
 
 		await user.click(icon);
-		await user.click(input.parentElement);
+		const pill = input.parentElement;
+		if (!pill) throw new Error('The search input has no pill around it');
+		await user.click(pill);
 
 		expect(input).toHaveFocus();
 		expect(input.className).toContain('w-36');
@@ -219,11 +234,9 @@ describe('search bar open/close mechanics', () => {
 	});
 
 	it('on desktop the magnifier only focuses — the heading never collapses', async () => {
-		vi.spyOn(window, 'matchMedia').mockReturnValue({
-			matches: true,
-			addEventListener: () => {},
-			removeEventListener: () => {},
-		});
+		vi.spyOn(window, 'matchMedia').mockReturnValue(
+			new FakeMediaQueryList('(min-width: 768px)', true)
+		);
 		const { user, icon, input, heading } = await setup();
 
 		await user.click(icon);

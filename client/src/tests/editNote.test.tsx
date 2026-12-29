@@ -4,9 +4,10 @@ import { vi } from 'vitest';
 import NoteModal from '../Components/NoteModal';
 import NotesList from '../Components/NotesList';
 import AlertToaster from '../Components/AlertToaster';
+import { notesQuery } from '../hooks/notesQuery';
 import useNoteModalStore from '../stores/noteModalStore';
 import { renderWithProviders, login } from './renderWithProviders';
-import { toReply } from './mockFetch';
+import { jsonReply, mockFetch, toReply, urlOf } from './mockFetch';
 
 const note = {
 	_id: 'n1',
@@ -20,15 +21,11 @@ describe('edit note', () => {
 	it('sends an update request when a field actually changes', async () => {
 		const user = userEvent.setup();
 		login('Alice');
-		const fetchSpy = vi.fn().mockResolvedValue({
-			ok: true,
-			json: async () => ({ success: true, message: 'updated' }),
-		});
-		global.fetch = fetchSpy;
+		const fetchSpy = mockFetch({ success: true, message: 'updated' });
 
 		const { queryClient } = renderWithProviders(<NoteModal />);
-		queryClient.setQueryData(['notes'], {
-			pages: [{ success: true, notes: [note], nextCursor: null }],
+		queryClient.setQueryData(notesQuery(sessionStorage.getItem('token')).queryKey, {
+			pages: [{ notes: [note], nextCursor: null }],
 			pageParams: [null],
 		});
 		act(() => useNoteModalStore.getState().openEdit(note));
@@ -40,23 +37,17 @@ describe('edit note', () => {
 		await user.click(screen.getByRole('button', { name: /save/i }));
 
 		await waitFor(() => expect(fetchSpy).toHaveBeenCalled());
-		expect(String(fetchSpy.mock.calls[0][0])).toContain('/updatenote/n1');
+		expect(urlOf(fetchSpy.mock.calls[0]?.[0])).toContain('/updatenote/n1');
 	});
 
 	it('rolls the note back and toasts when the update fails', async () => {
 		const user = userEvent.setup();
 		login('Alice');
 		// GET getallnotes succeeds; PUT updatenote fails
-		global.fetch = vi.fn((url) =>
-			String(url).includes('updatenote')
-				? Promise.resolve({
-						ok: false,
-						json: async () => ({ success: false, message: 'Update failed' }),
-					})
-				: Promise.resolve({
-						ok: true,
-						json: async () => ({ success: true, notes: [toReply(note)], nextCursor: null }),
-					})
+		vi.spyOn(globalThis, 'fetch').mockImplementation((url) =>
+			urlOf(url).includes('updatenote')
+				? Promise.resolve(jsonReply({ success: false, message: 'Update failed' }, false))
+				: Promise.resolve(jsonReply({ success: true, notes: [toReply(note)], nextCursor: null }))
 		);
 
 		renderWithProviders(
