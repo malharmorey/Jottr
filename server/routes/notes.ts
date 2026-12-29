@@ -32,7 +32,8 @@ const findOwnNote = async (id: unknown, userId: string): Promise<NoteDocument | 
 		: null;
 
 const readLimit = (value: unknown): number => {
-	const parsed = parseInt(String(value), 10);
+	const isText = typeof value === 'string' || typeof value === 'number';
+	const parsed = isText ? parseInt(String(value), 10) : NaN;
 	return parsed > 0 ? Math.min(parsed, 50) : 20;
 };
 
@@ -287,7 +288,8 @@ router.post(
 		const { cursor: rawCursor, limit, q: rawQ } = isRecord(req.body) ? req.body : {};
 		// q can also be a list or an object
 		const q = typeof rawQ === 'string' ? rawQ.trim() : '';
-		if (!q || q.length > 100) {
+		// MongoDB can not search for a null character
+		if (!q || q.length > 100 || q.includes('\0')) {
 			return res
 				.status(400)
 				.json({ success: false, message: 'Search text must be 1 to 100 characters' });

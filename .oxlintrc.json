@@ -70,7 +70,8 @@
 			"files": ["server/tests/**", "client/src/tests/**"],
 			"env": {
 				"vitest": true
-			}
+			},
+			"plugins": ["vitest"]
 		},
 		{
 			"files": ["client/src/**"],

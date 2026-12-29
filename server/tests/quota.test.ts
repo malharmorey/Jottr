@@ -1,36 +1,47 @@
 import mongoose from 'mongoose';
-import SummaryUsage from '../models/SummaryUsage.ts';
-import { reserveSummary, refundSummary, DAILY_LIMIT } from '../lib/quota.ts';
+import { reserveSummary, refundSummary } from '../lib/quota.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
 
-const userId = new mongoose.Types.ObjectId();
+const newUser = () => new mongoose.Types.ObjectId();
+const reserve = async (user: mongoose.Types.ObjectId, times: number) => {
+	const grants: boolean[] = [];
+	for (let i = 0; i < times; i++) grants.push(await reserveSummary(user));
+	return grants;
+};
 
 beforeAll(connectTestDb);
 afterAll(disconnectTestDb);
 beforeEach(clearTestDb);
+afterEach(() => vi.useRealTimers());
 
 describe('summary quota', () => {
-	it('grants up to the daily limit and then refuses', async () => {
-		for (let i = 0; i < DAILY_LIMIT; i++) {
-			expect(await reserveSummary(userId)).toBe(true);
+	it('grants exactly 5 of 6 requests at the same time', async () => {
+		// ten rounds, because the first ones run before enough connections are open
+		for (let round = 0; round < 10; round++) {
+			const user = newUser();
+			const grants = await Promise.all(Array.from({ length: 6 }, () => reserveSummary(user)));
+			expect(grants.filter(Boolean)).toHaveLength(5);
 		}
-		expect(await reserveSummary(userId)).toBe(false);
-	});
-
-	it('frees one slot again after a refund', async () => {
-		for (let i = 0; i < DAILY_LIMIT; i++) await reserveSummary(userId);
-		await refundSummary(userId);
-		expect(await reserveSummary(userId)).toBe(true);
-		expect(await reserveSummary(userId)).toBe(false);
 	});
 
 	it('tracks users independently', async () => {
-		for (let i = 0; i < DAILY_LIMIT; i++) await reserveSummary(userId);
-		expect(await reserveSummary(new mongoose.Types.ObjectId())).toBe(true);
+		await reserve(newUser(), 5);
+		expect(await reserveSummary(newUser())).toBe(true);
 	});
 
-	it('a refund with no usage never creates a negative ticket', async () => {
-		await refundSummary(userId);
-		expect(await SummaryUsage.findOne({ user: userId })).toBeNull();
+	it('never gives extra summaries for a second refund', async () => {
+		const user = newUser();
+		await reserveSummary(user);
+		await refundSummary(user);
+		await refundSummary(user);
+		expect(await reserve(user, 6)).toEqual([true, true, true, true, true, false]);
+	});
+
+	it('starts again on the next UTC day', async () => {
+		const user = newUser();
+		vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-28T23:59:00Z') });
+		expect((await reserve(user, 6)).at(-1)).toBe(false);
+		vi.setSystemTime(new Date('2026-12-29T00:01:00Z'));
+		expect(await reserveSummary(user)).toBe(true);
 	});
 });

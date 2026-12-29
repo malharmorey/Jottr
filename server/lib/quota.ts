@@ -6,7 +6,7 @@ const DAILY_LIMIT = 5;
 
 const utcDay = () => new Date().toISOString().slice(0, 10);
 
-const reserveSummary = async (userId: UserId): Promise<boolean> => {
+const reserveSummary = async (userId: UserId, isRetry = false): Promise<boolean> => {
 	try {
 		const doc = await SummaryUsage.findOneAndUpdate(
 			{ user: userId, day: utcDay(), count: { $lt: DAILY_LIMIT } },
@@ -15,8 +15,9 @@ const reserveSummary = async (userId: UserId): Promise<boolean> => {
 		);
 		return doc !== null;
 	} catch (err) {
-		if (isDuplicateKeyError(err)) return false;
-		throw err;
+		if (!isDuplicateKeyError(err)) throw err;
+		// The first requests of a day can all try to make its record, so the losers look again
+		return isRetry ? false : reserveSummary(userId, true);
 	}
 };
 
@@ -26,4 +27,4 @@ const refundSummary = (userId: UserId) =>
 		{ $inc: { count: -1 } }
 	);
 
-export { reserveSummary, refundSummary, DAILY_LIMIT };
+export { reserveSummary, refundSummary };

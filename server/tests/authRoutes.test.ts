@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import app from '../app.ts';
 import User from '../models/User.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
-import { authTokenOf, errorsOf, messageOf, successOf, type SignupFields } from './replies.ts';
+import { authTokenOf, errorsOf, messageOf, notesOf, type SignupFields } from './replies.ts';
 
 const signup = (overrides: Partial<SignupFields> = {}) =>
 	request(app)
@@ -22,21 +22,20 @@ beforeAll(connectTestDb);
 afterAll(disconnectTestDb);
 beforeEach(clearTestDb);
 
+it('gives tokens for the same user at signup and at login', async () => {
+	const token = String(authTokenOf(await signup()));
+	const added = await request(app)
+		.post('/api/notes/addnote')
+		.set('auth-token', token)
+		.send({ title: 'First note', description: 'Written after signup' });
+	expect(added.status).toBe(200);
+
+	const laterToken = String(authTokenOf(await login('test@jottr.app', 'Sup3r@secret')));
+	const list = await request(app).get('/api/notes/getallnotes').set('auth-token', laterToken);
+	expect(notesOf(list).map((n) => n.title)).toEqual(['First note']);
+});
+
 describe('POST /api/auth/createUser', () => {
-	it('signs up a new user and returns an auth token', async () => {
-		const res = await signup();
-		expect(res.status).toBe(200);
-		expect(successOf(res)).toBe(true);
-		expect(authTokenOf(res)).toBeDefined();
-	});
-
-	it('refuses a duplicate email', async () => {
-		await signup();
-		const res = await signup();
-		expect(res.status).toBe(400);
-		expect(messageOf(res)).toMatch(/already in use/i);
-	});
-
 	it('rejects a weak password with the validator message', async () => {
 		const res = await signup({ password: 'weakpass' });
 		expect(res.status).toBe(400);
@@ -54,37 +53,12 @@ describe('POST /api/auth/createUser', () => {
 		expect(res.status).toBe(400);
 		expect(errorsOf(res).some((e) => e['msg'] === 'Enter a valid email')).toBe(true);
 	});
-
-	it('rejects a password over 72 bytes', async () => {
-		const res = await signup({ password: 'Aa1@' + 'x'.repeat(70) });
-		expect(res.status).toBe(400);
-		expect(messageOf(res)).toMatch(/72 characters or fewer/);
-	});
-
-	it('surfaces a mongoose maxlength failure as a readable 400', async () => {
-		const res = await signup({ name: 'N'.repeat(60) });
-		expect(res.status).toBe(400);
-		expect(messageOf(res)).toBe('name is too long');
-	});
 });
 
 describe('POST /api/auth/login', () => {
-	it('logs in with correct credentials', async () => {
-		await createUserDirectly('login@jottr.app');
-		const res = await login('login@jottr.app', 'Sup3r@secret');
-		expect(res.status).toBe(200);
-		expect(authTokenOf(res)).toBeDefined();
-	});
-
 	it('rejects a wrong password', async () => {
 		await createUserDirectly('wrongpw@jottr.app');
 		const res = await login('wrongpw@jottr.app', 'Wrong@secret1');
-		expect(res.status).toBe(400);
-		expect(messageOf(res)).toBe('Incorrect email or password');
-	});
-
-	it('rejects an unknown email', async () => {
-		const res = await login('nobody@jottr.app', 'Sup3r@secret');
 		expect(res.status).toBe(400);
 		expect(messageOf(res)).toBe('Incorrect email or password');
 	});

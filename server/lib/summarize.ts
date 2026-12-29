@@ -21,22 +21,46 @@ const luhnValid = (digits: string): boolean => {
 	return sum % 10 === 0;
 };
 
-const redactPII = (text = ''): string =>
+// Some languages have no spaces, so there the text around an email looks like a part of it
+const NO_SPACES = ['Han', 'Hiragana', 'Katakana', 'Thai', 'Lao', 'Khmer', 'Myanmar']
+	.map((script) => `\\p{scx=${script}}`)
+	.join('');
+const LETTER = `[[\\p{L}\\p{M}\\p{N}_]--[${NO_SPACES}]]`;
+const EMAIL_OR_WORD = new RegExp(
+	`${LETTER}[${LETTER}.+\\-]*(@[${LETTER}\\-]+\\.[${LETTER}.\\-]*${LETTER})?`,
+	'gv'
+);
+
+const YEAR = '(?:19|20)\\d{2}';
+const DAY_OR_MONTH = '(?:0?[1-9]|[12]\\d|3[01])';
+const DATE = new RegExp(
+	`(?<![\\w@.+-])(${YEAR}-(?:0?[1-9]|1[0-2])-${DAY_OR_MONTH}|${DAY_OR_MONTH}-${DAY_OR_MONTH}-${YEAR})(?!(?!T\\d)[\\w@-])`
+);
+
+const redactPart = (text: string): string =>
 	text
-		// Matches each word once, so the time stays short for each text
-		.replace(/\w[\w.+-]*(@[\w-]+\.[\w.-]*\w)?/g, (match, domain: string | undefined) =>
+		// Matches each word one time, so the time stays short for each text
+		.replace(EMAIL_OR_WORD, (match, domain: string | undefined) =>
 			domain ? '[EMAIL ADDRESS]' : match
 		)
 		.replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[SSN]')
-		.replace(/\b\d(?:[ -]?\d){12,15}\b/g, (match) =>
+		.replace(/\b(?:\d(?:[\p{Zs}-]?\d){12,15}|\d{4}(?:\.\d{4}){3})\b/gu, (match) =>
 			luhnValid(match.replace(/\D/g, '')) ? '[CARD NUMBER]' : match
 		)
+		.replace(/(?<!\d\.)\b\d{3}\.\d{3}\.\d{4}\b(?!\.\d)/g, '[PHONE NUMBER]')
 		.replace(/\(?\+?\d[\d\s()-]{6,}\d/g, (match) => {
 			const digits = match.replace(/\D/g, '');
 			const looksLikePhone = digits.length >= 7 && digits.length <= 15 && /[\s()+-]/.test(match);
 			return looksLikePhone ? '[PHONE NUMBER]' : match;
 		})
 		.replace(/\b\d{9,}\b/g, '[NUMBER]');
+
+// A date looks like a phone number, so each second part, a date, stays as it is
+const redactPII = (text = ''): string =>
+	text
+		.split(DATE)
+		.map((part, index) => (index % 2 ? part : redactPart(part)))
+		.join('');
 
 const LABEL_WORDS: Record<string, string> = {
 	'[EMAIL ADDRESS]': 'an email address',

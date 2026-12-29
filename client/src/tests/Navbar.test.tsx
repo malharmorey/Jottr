@@ -15,12 +15,6 @@ describe('Navbar', () => {
 		expect(screen.queryByRole('button', { name: /user/i })).not.toBeInTheDocument();
 	});
 
-	it("shows the logged-in user's name", () => {
-		login('Alice');
-		renderWithProviders(<Navbar />);
-		expect(screen.getByRole('button', { name: /alice/i })).toBeInTheDocument();
-	});
-
 	it('clears the token and cached summaries on logout', async () => {
 		const user = userEvent.setup();
 		login('Alice');

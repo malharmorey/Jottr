@@ -1,43 +1,72 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import AlertToaster from '../Components/AlertToaster';
 import NoteModal from '../Components/NoteModal';
+import NotesList from '../Components/NotesList';
 import { notesQuery } from '../hooks/notesQuery';
 import useNoteModalStore from '../stores/noteModalStore';
 import { renderWithProviders, login } from './renderWithProviders';
-import { mockFetch, toReply, urlOf } from './mockFetch';
+import { jsonReply, mockFetch, toReply, urlOf } from './mockFetch';
 
 describe('NoteModal', () => {
-	it('opens the add modal from the floating button', async () => {
-		const user = userEvent.setup();
-		renderWithProviders(<NoteModal />);
-		expect(screen.queryByText('New Note')).not.toBeInTheDocument();
-
-		await user.click(screen.getByRole('button', { name: /add a note/i }));
-		expect(await screen.findByText('New Note')).toBeInTheDocument();
-	});
-
-	it('sends a create request when a valid note is saved', async () => {
+	it('sends the text of a new note and says so when the server refuses it', async () => {
 		const user = userEvent.setup();
 		login('Alice');
-		const fetchSpy = mockFetch({
-			success: true,
-			note: toReply({
-				_id: 'x',
-				title: 'Buy milk',
-				description: 'two litres',
-				tag: '',
-				date: Date.now(),
-			}),
-		});
-		renderWithProviders(<NoteModal />);
+		const fetchSpy = mockFetch({ success: false, message: 'Note limit reached' }, false);
+		renderWithProviders(
+			<>
+				<NoteModal />
+				<AlertToaster />
+			</>
+		);
 
+		await user.click(screen.getByRole('button', { name: /add a note/i }));
+		expect(screen.getByText('New Note')).toBeInTheDocument();
+		await user.type(screen.getByLabelText('Title:'), 'Buy milk');
+		await user.type(screen.getByLabelText('Note:'), 'two litres');
+		await user.type(screen.getByLabelText('Tags:'), 'shop');
+		await user.click(screen.getByRole('button', { name: /save/i }));
+
+		expect(await screen.findByText('Note limit reached')).toBeInTheDocument();
+		const [url, options] = fetchSpy.mock.calls[0] ?? [];
+		expect(urlOf(url)).toContain('/addnote');
+		expect(options?.body).toBe(
+			JSON.stringify({ title: 'Buy milk', description: 'two litres', tag: 'shop' })
+		);
+	});
+
+	it('shows a saved note above the old ones', async () => {
+		const user = userEvent.setup();
+		login('Alice');
+		const fields = { description: 'two litres', tag: '', date: Date.now() };
+		const oldNote = toReply({ _id: 'n1', title: 'Old note', ...fields });
+		const newNote = toReply({ _id: 'n2', title: 'Buy milk', ...fields });
+		let listed = false;
+		vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {
+			if (urlOf(url).includes('/addnote')) {
+				return Promise.resolve(jsonReply({ success: true, note: newNote, message: 'ok' }));
+			}
+			// a reload never answers, so it can not hide a missing card
+			if (listed) return new Promise(() => {});
+			listed = true;
+			return Promise.resolve(jsonReply({ success: true, notes: [oldNote], nextCursor: null }));
+		});
+		renderWithProviders(
+			<>
+				<NotesList />
+				<NoteModal />
+				<AlertToaster />
+			</>
+		);
+		await screen.findByText('Old note');
 		await user.click(screen.getByRole('button', { name: /add a note/i }));
 		await user.type(screen.getByLabelText('Title:'), 'Buy milk');
 		await user.type(screen.getByLabelText('Note:'), 'two litres');
 		await user.click(screen.getByRole('button', { name: /save/i }));
 
-		await waitFor(() => expect(fetchSpy).toHaveBeenCalled());
-		expect(urlOf(fetchSpy.mock.calls[0]?.[0])).toContain('/addnote');
+		expect(await screen.findByText('Note added')).toBeInTheDocument();
+		const titles = screen.getAllByRole('heading', { level: 4 }).map((h) => h.textContent);
+		expect(titles).toEqual(['Buy milk', 'Old note']);
 	});
 
 	it('skips the update when an edited note is left unchanged', async () => {

@@ -1,44 +1,83 @@
-import { render, screen } from '@testing-library/react';
-import { vi } from 'vitest';
-import { MemoryRouter } from 'react-router';
+import { act, render, screen, waitFor } from '@testing-library/react';
+import { QueryClientProvider, QueryClient } from '@tanstack/react-query';
+import { createMemoryRouter, data, RouterProvider } from 'react-router';
+import Home from '../Components/Home';
 import RouteError from '../Components/RouteError';
+import { login } from './renderWithProviders';
+import { jsonReply, mockFetch, toReply } from './mockFetch';
 
-// the real guard needs a branded type that a test can not make
-const state = vi.hoisted((): { error: unknown } => ({ error: null }));
-vi.mock('react-router', async (importOriginal) => {
-	const { isRecord } = await import('../lib/guards');
-	const actual = await importOriginal();
-	if (!isRecord(actual)) throw new Error('react-router is not a module');
-	return {
-		...actual,
-		useRouteError: () => state.error,
-		isRouteErrorResponse: (e: unknown) => isRecord(e) && typeof e.status === 'number',
-	};
-});
-
-const renderError = (error: unknown) => {
-	state.error = error;
-	return render(
-		<MemoryRouter>
-			<RouteError />
-		</MemoryRouter>
+const open = (path: string) => {
+	const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+	const router = createMemoryRouter(
+		[
+			{
+				errorElement: <RouteError />,
+				children: [
+					{ index: true, element: <Home title='Home' /> },
+					{
+						path: 'reply',
+						loader: () => Promise.reject(data(null, { status: 500, statusText: 'Server Error' })),
+						element: null,
+					},
+					{
+						path: 'crash',
+						loader: () => {
+							throw new Error('boom');
+						},
+						element: null,
+					},
+					{ path: '*', element: <RouteError /> },
+				],
+			},
+		],
+		{ initialEntries: [path] }
 	);
+	render(
+		<QueryClientProvider client={queryClient}>
+			<RouterProvider router={router} />
+		</QueryClientProvider>
+	);
+	return queryClient;
 };
 
-describe('RouteError', () => {
-	it('shows the 404 message when there is no error (catch-all route)', () => {
-		renderError(null);
-		expect(screen.getByText(/lost in space/i)).toBeInTheDocument();
+beforeEach(() => {
+	vi.spyOn(console, 'error').mockImplementation(() => {});
+	vi.spyOn(console, 'warn').mockImplementation(() => {});
+});
+
+describe('the error page', () => {
+	it.each([
+		['a page that does not exist', '/nowhere', /lost in space/i],
+		['a reply with an error status', '/reply', /500 — Server Error/i],
+		['a crash', '/crash', /houston, we have a problem/i],
+	])('shows its message for %s', async (_case, path, text) => {
+		open(path);
+		expect(await screen.findByText(text)).toBeInTheDocument();
 		expect(screen.getByRole('link', { name: /take me home/i })).toBeInTheDocument();
 	});
 
-	it('shows the status and text for a route error response', () => {
-		renderError({ status: 500, statusText: 'Server Error' });
-		expect(screen.getByText(/500 — Server Error/i)).toBeInTheDocument();
+	it('shows when the first load of the notes fails', async () => {
+		login('Alice');
+		mockFetch({ success: false, message: 'Down' }, false);
+		open('/');
+		expect(await screen.findByText(/houston, we have a problem/i)).toBeInTheDocument();
+		expect(screen.queryByText(/nothing in here/i)).not.toBeInTheDocument();
 	});
 
-	it('shows a generic message for a thrown error', () => {
-		renderError(new Error('boom'));
-		expect(screen.getByText(/houston, we have a problem/i)).toBeInTheDocument();
+	it('stays away when only a reload fails', async () => {
+		login('Alice');
+		const note = { _id: 'n1', title: 'Trip', description: 'Pack', tag: 'x', date: Date.now() };
+		const fetchSpy = mockFetch({ success: true, notes: [toReply(note)], nextCursor: null });
+		const queryClient = open('/');
+		await screen.findByText('Trip');
+
+		fetchSpy.mockImplementation(() =>
+			Promise.resolve(jsonReply({ success: false, message: 'Down' }, false))
+		);
+		await act(() => queryClient.refetchQueries({ queryKey: ['notes'] }));
+		await waitFor(() =>
+			expect(queryClient.getQueryState(['notes'])?.fetchFailureCount).toBeGreaterThan(0)
+		);
+		expect(screen.getByText('Trip')).toBeInTheDocument();
 	});
 });

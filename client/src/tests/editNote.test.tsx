@@ -1,13 +1,12 @@
-import { act, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { vi } from 'vitest';
 import NoteModal from '../Components/NoteModal';
 import NotesList from '../Components/NotesList';
+import AiSummaryModal from '../Components/AiSummaryModal';
 import AlertToaster from '../Components/AlertToaster';
-import { notesQuery } from '../hooks/notesQuery';
-import useNoteModalStore from '../stores/noteModalStore';
 import { renderWithProviders, login } from './renderWithProviders';
-import { jsonReply, mockFetch, toReply, urlOf } from './mockFetch';
+import { jsonReply, toReply, urlOf } from './mockFetch';
 
 const note = {
 	_id: 'n1',
@@ -16,58 +15,79 @@ const note = {
 	tag: 'work',
 	date: Date.now(),
 };
+const list = { success: true, notes: [toReply(note)], nextCursor: null };
+
+const renderScreen = () =>
+	renderWithProviders(
+		<>
+			<NotesList />
+			<NoteModal />
+			<AiSummaryModal />
+			<AlertToaster />
+		</>
+	);
+
+const changeTitle = async (user: UserEvent, title: string) => {
+	await user.click(await screen.findByRole('button', { name: /edit note/i }));
+	const field = await screen.findByLabelText('Title:');
+	await user.clear(field);
+	await user.type(field, title);
+	await user.click(screen.getByRole('button', { name: /save/i }));
+};
 
 describe('edit note', () => {
-	it('sends an update request when a field actually changes', async () => {
+	it('shows the new text at once, and the old text again when the update fails', async () => {
 		const user = userEvent.setup();
 		login('Alice');
-		const fetchSpy = mockFetch({ success: true, message: 'updated' });
-
-		const { queryClient } = renderWithProviders(<NoteModal />);
-		queryClient.setQueryData(notesQuery(sessionStorage.getItem('token')).queryKey, {
-			pages: [{ notes: [note], nextCursor: null }],
-			pageParams: [null],
+		const update = Promise.withResolvers<Response>();
+		let listed = false;
+		const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {
+			if (urlOf(url).includes('updatenote')) return update.promise;
+			// a reload never answers, so it can not hide a missing rollback
+			if (listed) return new Promise(() => {});
+			listed = true;
+			return Promise.resolve(jsonReply(list));
 		});
-		act(() => useNoteModalStore.getState().openEdit(note));
-		await screen.findByText('Edit Note');
+		renderScreen();
+		await changeTitle(user, 'A doomed edit');
 
-		const title = screen.getByLabelText('Title:');
-		await user.clear(title);
-		await user.type(title, 'Title one edited');
-		await user.click(screen.getByRole('button', { name: /save/i }));
+		expect(await screen.findByRole('heading', { name: 'A doomed edit' })).toBeInTheDocument();
+		const sent = fetchSpy.mock.calls.find(([url]) => urlOf(url).includes('/updatenote/n1'));
+		expect(sent?.[1]?.body).toBe(
+			JSON.stringify({ title: 'A doomed edit', description: 'Description one', tag: 'work' })
+		);
 
-		await waitFor(() => expect(fetchSpy).toHaveBeenCalled());
-		expect(urlOf(fetchSpy.mock.calls[0]?.[0])).toContain('/updatenote/n1');
+		update.resolve(jsonReply({ success: false, message: 'Update failed' }, false));
+		expect(await screen.findByText('Update failed')).toBeInTheDocument();
+		expect(screen.getByRole('heading', { name: 'Title one' })).toBeInTheDocument();
+		expect(screen.queryByText('A doomed edit')).not.toBeInTheDocument();
 	});
 
-	it('rolls the note back and toasts when the update fails', async () => {
+	it('gives an edited note a new summary', async () => {
 		const user = userEvent.setup();
 		login('Alice');
-		vi.spyOn(globalThis, 'fetch').mockImplementation((url) =>
-			urlOf(url).includes('updatenote')
-				? Promise.resolve(jsonReply({ success: false, message: 'Update failed' }, false))
-				: Promise.resolve(jsonReply({ success: true, notes: [toReply(note)], nextCursor: null }))
-		);
-
-		renderWithProviders(
-			<>
-				<NotesList />
-				<NoteModal />
-				<AlertToaster />
-			</>
-		);
-
-		await screen.findByText('Title one');
-		await user.click(screen.getByRole('button', { name: /edit note/i }));
-		const title = await screen.findByLabelText('Title:');
-		await user.clear(title);
-		await user.type(title, 'A doomed edit');
-		await user.click(screen.getByRole('button', { name: /save/i }));
-
-		expect(await screen.findByText('Update failed')).toBeInTheDocument();
-		await waitFor(() => {
-			expect(screen.getByText('Title one')).toBeInTheDocument();
-			expect(screen.queryByText('A doomed edit')).not.toBeInTheDocument();
+		let edited = false;
+		vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {
+			if (urlOf(url).includes('updatenote')) {
+				edited = true;
+				return Promise.resolve(jsonReply({ success: true }));
+			}
+			if (urlOf(url).includes('summarize')) {
+				const summary = edited ? 'New summary' : 'Old summary';
+				return Promise.resolve(jsonReply({ success: true, summary }));
+			}
+			return Promise.resolve(jsonReply(list));
 		});
+		renderScreen();
+
+		await user.click(await screen.findByRole('button', { name: /summarize note/i }));
+		await screen.findByText('Old summary');
+		await user.keyboard('{Escape}');
+		await waitFor(() => expect(screen.queryByText('Old summary')).not.toBeInTheDocument());
+
+		await changeTitle(user, 'Another title');
+		await screen.findByText('Note updated');
+		await user.click(await screen.findByRole('button', { name: /summarize note/i }));
+		expect(await screen.findByText('New summary')).toBeInTheDocument();
 	});
 });

@@ -30,7 +30,7 @@ const pagedFetch = (pagesByCursor: Record<string, NotesPageReply>) =>
 	});
 
 describe('infinite notes list', () => {
-	it('loads the next page when the sentinel comes into view', async () => {
+	it('loads the next page on scroll, and shows the end text only after the last page', async () => {
 		login('Alice');
 		const fetchSpy = pagedFetch({
 			first: { success: true, notes: [note('n1', 'Page one note')], nextCursor: 'n1' },
@@ -40,28 +40,13 @@ describe('infinite notes list', () => {
 
 		expect(await screen.findByText('Page one note')).toBeInTheDocument();
 		expect(screen.queryByText('Page two note')).not.toBeInTheDocument();
-
-		scrollSentinelIntoView();
-
-		expect(await screen.findByText('Page two note')).toBeInTheDocument();
-		expect(urlOf(fetchSpy.mock.calls[1]?.[0])).toContain('cursor=n1');
-	});
-
-	it('shows the end note only once every page is loaded', async () => {
-		login('Alice');
-		pagedFetch({
-			first: { success: true, notes: [note('n1', 'Page one note')], nextCursor: 'n1' },
-			n1: { success: true, notes: [note('n2', 'Page two note')], nextCursor: null },
-		});
-		renderWithProviders(<NotesList />);
-
-		await screen.findByText('Page one note');
 		expect(screen.queryByText(/no more notes down here/i)).not.toBeInTheDocument();
 
 		scrollSentinelIntoView();
 
-		await screen.findByText('Page two note');
+		expect(await screen.findByText('Page two note')).toBeInTheDocument();
 		expect(screen.getByText(/no more notes down here/i)).toBeInTheDocument();
+		expect(urlOf(fetchSpy.mock.calls[1]?.[0])).toContain('cursor=n1');
 	});
 
 	it('commits a pending delete as soon as an edit starts', async () => {

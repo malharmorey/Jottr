@@ -36,15 +36,16 @@ describe('delete commit', () => {
 	it('sends the real DELETE when the undo toast is closed', async () => {
 		const user = userEvent.setup();
 		login('Alice');
-		// once the DELETE lands the note is really gone, so a refetch must not serve it again
+		// the reload never answers, so it can not hide a note that comes back
 		let deleted = false;
 		const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation((url) => {
 			if (urlOf(url).includes('deletenote')) {
 				deleted = true;
 				return Promise.resolve(jsonReply({ success: true }));
 			}
+			if (deleted) return new Promise(() => {});
 			return Promise.resolve(
-				jsonReply({ success: true, notes: deleted ? [] : [toReply(note)], nextCursor: null })
+				jsonReply({ success: true, notes: [toReply(note)], nextCursor: null })
 			);
 		});
 		renderScreen();
@@ -52,11 +53,9 @@ describe('delete commit', () => {
 		await confirmDelete(user);
 		await user.click(screen.getByRole('button', { name: /close/i }));
 
-		await waitFor(() => {
-			const del = fetchSpy.mock.calls.find((c) => urlOf(c[0]).includes('deletenote'));
-			expect(del).toBeTruthy();
-			expect(del?.[1]?.method).toBe('DELETE');
-		});
+		await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(3));
+		const del = fetchSpy.mock.calls.find((c) => urlOf(c[0]).includes('/deletenote/n1'));
+		expect(del?.[1]?.method).toBe('DELETE');
 		expect(screen.queryByText('Pay the rent')).not.toBeInTheDocument();
 	});
 
