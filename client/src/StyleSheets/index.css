@@ -11,7 +11,6 @@
 	--ease-pro: cubic-bezier(0.22, 1, 0.36, 1);
 	/* navbar collapse point — 992px, intentionally not Tailwind's lg (1024) */
 	--breakpoint-nav: 62rem;
-	/* frost palette: the single source for every glass surface */
 	--color-frost: rgba(43, 52, 76, 0.56);
 	--color-frost-border: rgba(255, 255, 255, 0.125);
 }
@@ -25,7 +24,6 @@
 		box-sizing: border-box;
 	}
 
-	/* form controls inherit the body font */
 	input,
 	textarea,
 	select,
@@ -47,7 +45,6 @@
 		color: white;
 	}
 
-	/* Whole-page backdrop photo, inverted to the light frost palette. */
 	body::before {
 		content: '';
 		position: fixed;
@@ -63,7 +60,6 @@
 	}
 }
 
-/* THE signature frost/glass surface — ~10 surfaces depend on it. */
 @utility frost {
 	backdrop-filter: blur(7px) saturate(191%);
 	background-color: var(--color-frost);
@@ -73,7 +69,6 @@
 	color: white;
 }
 
-/* Input-field frost variant (login/signup fields). */
 @utility frost-input {
 	backdrop-filter: blur(7px) saturate(191%);
 	background-color: rgba(255, 255, 255, 0.07);
@@ -100,7 +95,6 @@
 	}
 }
 
-/* Loading placeholder bar (Shimmer). */
 @utility shimmer-bar {
 	border-radius: 0.4rem;
 	background: linear-gradient(
@@ -113,7 +107,6 @@
 	animation: shimmerGlide 1.4s ease-in-out infinite;
 }
 
-/* Radix dialog and its footer buttons */
 @keyframes modalDrop {
 	from {
 		opacity: 0;
@@ -184,7 +177,7 @@
 	}
 }
 
-/* Icon tooltip — rises in, fades out (distinct keyframes so the exit replays). */
+/* Separate in and out keyframes, so the exit plays again */
 @keyframes tooltipIn {
 	from {
 		opacity: 0;
@@ -217,7 +210,6 @@
 	}
 }
 
-/* Navbar hamburger and the logout dropdown */
 @keyframes navDropIn {
 	from {
 		opacity: 0;
@@ -315,7 +307,6 @@
 	}
 }
 
-/* About page: the summary rises in, a light sweeps over it, and the wand pulses */
 @keyframes aboutReveal {
 	from {
 		opacity: 0;
@@ -350,7 +341,6 @@
 	.aboutSummary {
 		animation: aboutReveal 0.6s var(--ease-pro) both;
 	}
-	/* the overflow-hidden of the block clips this light */
 	.aboutSheen {
 		position: absolute;
 		inset: 0;

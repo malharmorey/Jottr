@@ -7,7 +7,6 @@ const { create } = vi.hoisted(() => ({
 	create: vi.fn<(params: MessageCreateParamsNonStreaming) => Promise<AiReply>>(),
 }));
 
-// Only the SDK client is mocked, so the real helper and the real route run together
 vi.mock('@anthropic-ai/sdk', () => {
 	class Anthropic {
 		static APIConnectionError = class extends Error {

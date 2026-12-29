@@ -12,7 +12,7 @@ function AiSummaryModal() {
 	const { data: summary, isFetching, isError, error, refetch } = useSummarizeNote(noteId);
 	const queryClient = useQueryClient();
 
-	// On any dismiss: evict an errored summary so reopening regenerates it.
+	// a failed summary must load again on the next open
 	const handleOpenChange = (isOpen: boolean) => {
 		if (!isOpen) {
 			if (isError) {

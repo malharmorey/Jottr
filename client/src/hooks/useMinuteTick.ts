@@ -15,7 +15,6 @@ const subscribe = (onChange: () => void) => {
 
 const currentMinute = () => Math.floor(Date.now() / MINUTE);
 
-// Renders the component again when the minute changes, so "2 minutes ago" stays correct
 const useMinuteTick = () => useSyncExternalStore(subscribe, currentMinute);
 
 export default useMinuteTick;

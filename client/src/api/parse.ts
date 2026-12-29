@@ -1,7 +1,6 @@
 import { isRecord, isUnknownArray } from '../lib/guards';
 import type { AddNoteReply, LoginReply, NoteDto, NotesPageReply, SummaryReply } from './wire';
 
-// The date is in milliseconds, not text as in the reply
 export type Note = Pick<NoteDto, '_id' | 'title' | 'description' | 'tag'> & { date: number };
 
 export type NotesPage = Pick<NotesPageReply, 'nextCursor'> & { notes: Note[] };

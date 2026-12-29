@@ -30,25 +30,20 @@ describe('delete + undo flow', () => {
 		const fetchSpy = mockFetch({ success: true, notes: [toReply(note)], nextCursor: null });
 		renderNotesScreen();
 
-		// note is on screen
 		await screen.findByText('Cancel the subscription');
 
-		// open the confirm modal from the card, then confirm
 		await user.click(screen.getByRole('button', { name: /delete note/i }));
 		await screen.findByText('Warning!');
 		await user.click(screen.getByRole('button', { name: /^delete$/i }));
 
-		// note is hidden and an undo toast appears
 		await waitFor(() =>
 			expect(screen.queryByText('Cancel the subscription')).not.toBeInTheDocument()
 		);
 		expect(screen.getByText('Note deleted')).toBeInTheDocument();
 
-		// undo brings it back
 		await user.click(screen.getByRole('button', { name: /undo/i }));
 		expect(await screen.findByText('Cancel the subscription')).toBeInTheDocument();
 
-		// the real DELETE was never sent
 		const calledDelete = fetchSpy.mock.calls.some((c) => urlOf(c[0]).includes('deletenote'));
 		expect(calledDelete).toBe(false);
 	});

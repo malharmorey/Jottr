@@ -1,5 +1,3 @@
-// The parts of a browser that jsdom does not have
-
 export class FakeMediaQueryList extends EventTarget implements MediaQueryList {
 	readonly media: string;
 	readonly matches: boolean;

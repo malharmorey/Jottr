@@ -4,7 +4,6 @@ import { isDuplicateKeyError } from './errors.ts';
 
 const DAILY_LIMIT = 5;
 
-// UTC day string, e.g. '2026-06-14'
 const utcDay = () => new Date().toISOString().slice(0, 10);
 
 const reserveSummary = async (userId: UserId): Promise<boolean> => {

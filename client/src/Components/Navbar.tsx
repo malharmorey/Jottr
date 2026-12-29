@@ -30,7 +30,6 @@ const Navbar = () => {
 		return () => mq.removeEventListener('change', onChange);
 	}, []);
 
-	// Close the open mobile menu (and its logout dropdown) on any click outside
 	useEffect(() => {
 		if (!menuOpen) return;
 		const onPointerDown = (e: PointerEvent) => {
@@ -44,7 +43,6 @@ const Navbar = () => {
 
 	const closeMenu = () => setMenuOpen(false);
 
-	// Logging out current user and clearing user's notes array
 	const handleLogout = () => {
 		logout();
 		void navigate('/login');
@@ -80,7 +78,6 @@ const Navbar = () => {
 						<span className='hamburgerIcon' data-open={menuOpen}></span>
 					</button>
 
-					{/* grid 0fr→1fr animates to the exact content height */}
 					<div
 						className={`grid basis-full transition-[grid-template-rows,opacity] duration-300 ease-pro nav:block! nav:opacity-100! nav:basis-auto nav:grow ${
 							menuOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'

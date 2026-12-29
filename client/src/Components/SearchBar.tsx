@@ -8,12 +8,10 @@ type SearchBarProps = {
 	onClose: () => void;
 };
 
-// frosted title search; always expanded from md up, icon-that-expands below it
 const SearchBar = ({ value, onChange, open, onOpen, onClose }: SearchBarProps) => {
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	const handleIconClick = () => {
-		// expand only below md — from md up the input is always out
 		if (!window.matchMedia('(min-width: 768px)').matches) onOpen();
 		inputRef.current?.focus();
 	};

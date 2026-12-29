@@ -1,7 +1,6 @@
 import { spawn } from 'node:child_process';
 import net from 'node:net';
 
-// Starts the real entry. The database address is not reachable, and that is fine here.
 it('stops with an error when the port is in use', async () => {
 	const blocker = net.createServer().listen(0);
 	await new Promise((resolve) => blocker.once('listening', resolve));

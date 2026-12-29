@@ -1,7 +1,6 @@
 import request from 'supertest';
 import mongoose from 'mongoose';
 
-// The AI helper is mocked for the WHOLE file — no test ever reaches Anthropic.
 vi.mock('../lib/summarize.ts', () => ({ default: vi.fn<typeof summarizeNote>() }));
 
 import summarizeNote from '../lib/summarize.ts';

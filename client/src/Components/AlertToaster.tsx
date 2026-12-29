@@ -15,7 +15,6 @@ const AlertToaster = () => {
 
 	const [shown, setShown] = useState(alert);
 	const open = alert !== null;
-	// Keeps the last alert on the screen while it moves out
 	if (alert && alert !== shown) setShown(alert);
 
 	if (!shown) return null;

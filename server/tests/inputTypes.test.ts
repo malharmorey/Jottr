@@ -6,8 +6,6 @@ import User from '../models/User.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
 import { errorsOf, signToken } from './replies.ts';
 
-// JSON can carry arrays, objects and numbers. Each body field accepts only text.
-
 const userId = new mongoose.Types.ObjectId();
 const token = signToken(userId, 'Types User');
 const notText: [string, unknown][] = [

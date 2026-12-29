@@ -5,7 +5,6 @@ type Messages = {
 	tooLong?: string;
 };
 
-// Every problem becomes an Error with a text for the user
 export const request = async <Reply>(
 	url: string,
 	options: RequestInit,

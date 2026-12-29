@@ -6,7 +6,6 @@ const TIMEOUT_MS = 15000;
 
 const anthropic = new Anthropic({ timeout: TIMEOUT_MS });
 
-// Input guardrail: Scrub structured PII
 const luhnValid = (digits: string): boolean => {
 	let sum = 0;
 	let even = false;
@@ -39,7 +38,6 @@ const redactPII = (text = ''): string =>
 		})
 		.replace(/\b\d{9,}\b/g, '[NUMBER]');
 
-// Output guardrail
 const LABEL_WORDS: Record<string, string> = {
 	'[EMAIL ADDRESS]': 'an email address',
 	'[PHONE NUMBER]': 'a phone number',
@@ -76,7 +74,7 @@ const buildPrompt = ({ title, description, tag }: NoteText): string =>
 // The AI did the work but gave no summary, so the request counts toward the daily limit
 const answered = (err: Error) => Object.assign(err, { answered: true });
 
-// Failure the route can surface to the user as-is (no provider details)
+// The user sees this message, so it has no provider details
 const summaryError = (message: string, statusCode: number) =>
 	Object.assign(new Error(message), { userMessage: message, statusCode });
 

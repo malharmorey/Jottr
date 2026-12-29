@@ -6,7 +6,6 @@ import { removeSummary } from '../lib/summaryCache';
 import useAuth from './useAuth';
 import useAlertStore from '../stores/alertStore';
 
-// edit a note, optimistically updating it and rolling back on error
 export const useEditNote = () => {
 	const { token } = useAuth();
 	const queryClient = useQueryClient();
@@ -41,7 +40,6 @@ export const useEditNote = () => {
 		},
 		onSuccess: (_data, { id }) => {
 			showAlert('Note updated', 'success');
-			// drop the stale summary so the next open regenerates it
 			queryClient.removeQueries({ queryKey: ['summary', id] });
 			removeSummary(id);
 		},

@@ -18,7 +18,6 @@ const headers = (token: Token) => ({
 const tooLong =
 	'This note is too long. Notes in Hindi and similar scripts can have about 6,000 characters.';
 
-// GET one page of the logged-in user's notes → { notes, nextCursor }
 export const getNotes = (token: Token, cursor: string | null) =>
 	request(
 		`${host}/api/notes/getallnotes?limit=20${cursor ? `&cursor=${cursor}` : ''}`,
@@ -27,7 +26,6 @@ export const getNotes = (token: Token, cursor: string | null) =>
 		{ fallback: 'Unable to load your notes', tooLong }
 	);
 
-// POST a search → one page of the user's notes whose titles match q → { notes, nextCursor }
 export const searchNotes = (token: Token, q: string, cursor: string | null) =>
 	request(
 		`${host}/api/notes/search`,
@@ -40,7 +38,6 @@ export const searchNotes = (token: Token, q: string, cursor: string | null) =>
 		{ fallback: 'Unable to search your notes', tooLong }
 	);
 
-// POST a new note → returns the created note
 export const addNote = (token: Token, { title, description, tag }: NoteFields) =>
 	request(
 		`${host}/api/notes/addnote`,
@@ -53,7 +50,6 @@ export const addNote = (token: Token, { title, description, tag }: NoteFields) =
 		{ fallback: 'Unable to add your note', tooLong }
 	);
 
-// PUT update an existing note
 export const updateNote = (token: Token, id: string, { title, description, tag }: NoteFields) =>
 	request(
 		`${host}/api/notes/updatenote/${id}`,
@@ -66,7 +62,6 @@ export const updateNote = (token: Token, id: string, { title, description, tag }
 		{ fallback: 'Unable to update your note', tooLong }
 	);
 
-// DELETE a note
 export const deleteNote = (token: Token, id: string) =>
 	request(
 		`${host}/api/notes/deletenote/${id}`,
@@ -75,7 +70,6 @@ export const deleteNote = (token: Token, id: string) =>
 		{ fallback: 'Unable to delete your note', tooLong }
 	);
 
-// POST to generate an AI summary of a note
 export const summarizeNote = (token: Token, id: string) =>
 	request(
 		`${host}/api/notes/summarize/${id}`,

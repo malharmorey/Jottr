@@ -45,7 +45,6 @@ export const noteTitle = (page: Page, title: string) =>
 	page.getByRole('heading', { level: 4, name: title, exact: true });
 
 export const test = base.extend<Fixtures>({
-	// Blocks fonts and any call to the live app, and fails when the site headers block something
 	offlineFromInternet: [
 		async ({ page }, use) => {
 			const blocked: string[] = [];
@@ -72,7 +71,6 @@ export const test = base.extend<Fixtures>({
 	},
 
 	home: async ({ page, user }, use) => {
-		// Time runs normally until a test moves it forward
 		await page.clock.install();
 		await logIn(page, user);
 		await expect(page.getByRole('heading', { name: 'Your Notes' })).toBeVisible();

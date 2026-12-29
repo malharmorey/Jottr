@@ -12,7 +12,6 @@ type UserHandler<Reply> = (
 	user: AuthUser
 ) => Promise<unknown>;
 
-// For routes behind fetchuser: gives the handler a user that is always there
 export const withUser =
 	<Reply>(handler: UserHandler<Reply>) =>
 	async (req: UserRequest<Reply>, res: Response<Reply | AuthFailure>, next: NextFunction) => {

@@ -26,7 +26,6 @@ const searchWordOf = (options: RequestInit | undefined) => {
 	return body['q'];
 };
 
-// getallnotes serves the full list; /search answers per q
 const mockNotesAndSearch = () =>
 	vi.spyOn(globalThis, 'fetch').mockImplementation((url, options) => {
 		let body: NotesPageReply;
@@ -140,7 +139,6 @@ describe('note search flow', () => {
 		await user.click(screen.getByRole('button', { name: /delete note/i }));
 		await user.click(await screen.findByRole('button', { name: /^delete$/i }));
 
-		// ends the undo window early, exactly as another note action would
 		await act(async () => flushPendingDelete());
 
 		await waitFor(() => expect(screen.queryByText('Milk plans')).not.toBeInTheDocument());

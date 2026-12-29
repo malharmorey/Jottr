@@ -10,7 +10,6 @@ type Outcome =
 	| { req: FakeRequest; nextCalled: true; statusCode?: undefined; body?: undefined }
 	| { req: FakeRequest; nextCalled: false; statusCode: number; body: AuthFailure };
 
-// jwt.verify's callback is async, so the middleware outcome is wrapped in a promise
 const runFetchuser = (token: string | undefined) =>
 	new Promise<Outcome>((resolve) => {
 		const req: FakeRequest = { header: (name) => (name === 'auth-token' ? token : undefined) };

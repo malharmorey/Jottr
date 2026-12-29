@@ -2,7 +2,6 @@ import { vi } from 'vitest';
 import type { Note } from '../api/notes';
 import type { NoteDto } from '../api/wire';
 
-// A note as the server sends it: the date is text
 export const toReply = (note: Note): NoteDto => ({
 	user: 'u1',
 	__v: 0,
@@ -25,6 +24,5 @@ export const urlOf = (input: RequestInfo | URL | undefined): string => {
 	return input instanceof Request ? input.url : String(input);
 };
 
-// A thrown fetch (network down) — the wrapper turns this into its fallback message.
 export const mockFetchReject = () =>
 	vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Failed to fetch'));

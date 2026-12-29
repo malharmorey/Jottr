@@ -26,7 +26,6 @@ http
 	})
 	.listen(AI_PORT, '127.0.0.1');
 
-// With a password, as in production
 const mongod = await MongoMemoryServer.create({
 	auth: { enable: true, customRootName: 'e2e', customRootPwd: 'e2e' },
 });

@@ -30,7 +30,6 @@ afterEach(() => {
 	sessionStorage.clear();
 	FakeIntersectionObserver.all = [];
 	vi.restoreAllMocks();
-	// reset every Zustand store so open modals / pending deletes don't leak
 	useNoteModalStore.setState(useNoteModalStore.getInitialState(), true);
 	useAiSummaryStore.setState(useAiSummaryStore.getInitialState(), true);
 	useConfirmDeleteStore.setState(useConfirmDeleteStore.getInitialState(), true);

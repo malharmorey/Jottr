@@ -11,7 +11,6 @@ import type { Failure } from './lib/wire.ts';
 const app = express();
 app.set('trust proxy', 1);
 
-//Middleware function
 app.use(helmet());
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 app.use(express.json({ limit: '18kb', inflate: false }));
@@ -25,7 +24,6 @@ app.use(
 	})
 );
 
-// Available Routes
 app.use('/api/auth', authRouter);
 app.use('/api/notes', notesRouter);
 
