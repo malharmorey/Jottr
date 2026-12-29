@@ -43,7 +43,7 @@ function AiSummaryModal() {
 						type='button'
 						className='modalBtn modalBtn-secondary'
 						onClick={() => void refetch()}
-						disabled={isFetching}
+						disabled={isFetching || noteId === null}
 					>
 						Retry
 					</button>

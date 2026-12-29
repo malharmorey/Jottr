@@ -105,4 +105,25 @@ describe('AiSummaryModal', () => {
 		await screen.findByText(/temporary failure/i);
 		expect(screen.getByText(notice)).toBeInTheDocument();
 	});
+
+	it('has no active Retry button while the window closes', async () => {
+		login('Alice');
+		mockFetch({ success: false, message: 'Temporary failure' }, false);
+		// with an animation, the window stays on the screen for a moment after it closes
+		const style = document.createElement('style');
+		style.textContent =
+			'[data-state=open] { animation-name: in } [data-state=closed] { animation-name: out }';
+		document.head.append(style);
+		try {
+			renderWithProviders(<AiSummaryModal />);
+			openSummary('n1');
+			await screen.findByText(/temporary failure/i);
+
+			act(() => useAiSummaryStore.getState().close());
+
+			expect(screen.getByRole('button', { name: /retry/i, hidden: true })).toBeDisabled();
+		} finally {
+			style.remove();
+		}
+	});
 });
