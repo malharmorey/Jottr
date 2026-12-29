@@ -1,0 +1,73 @@
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import mongoose from 'mongoose';
+import request from 'supertest';
+import { signToken } from './replies.ts';
+
+const sent: string[] = [];
+const statistics = http.createServer((req, res) => {
+	let body = '';
+	req.on('data', (chunk) => (body += String(chunk)));
+	req.on('end', () => {
+		sent.push(body);
+		res.end('{}');
+	});
+});
+await new Promise<void>((resolve) => statistics.listen(0, resolve));
+const address: AddressInfo | string | null = statistics.address();
+if (!address || typeof address === 'string') throw new Error('No port');
+process.env['POSTHOG_HOST'] = `http://127.0.0.1:${address.port}`;
+
+const { default: app } = await import('../app.ts');
+const { default: Note } = await import('../models/Note.ts');
+
+const search = () =>
+	request(app)
+		.post('/api/notes/search')
+		.set('auth-token', signToken(new mongoose.Types.ObjectId(), 'Report User'))
+		.send({ q: 'secret-search' });
+
+const failWith = (error: Error) =>
+	vi.spyOn(Note, 'find').mockImplementation(() => {
+		throw error;
+	});
+
+let logged: unknown[];
+beforeEach(() => {
+	sent.length = 0;
+	logged = [];
+	vi.spyOn(console, 'error').mockImplementation((...args: unknown[]) => void logged.push(...args));
+});
+afterEach(() => vi.restoreAllMocks());
+afterAll(() => {
+	statistics.close();
+	delete process.env['POSTHOG_HOST'];
+});
+
+it('reports an unexpected error with its type, text, and place', async () => {
+	failWith(new TypeError('x is not a function'));
+	const res = await search();
+	expect(res.status).toBe(500);
+	expect(sent).toHaveLength(1);
+	expect(sent[0]).toContain('"event":"$exception"');
+	expect(sent[0]).toContain('"type":"TypeError"');
+	expect(sent[0]).toContain('x is not a function');
+	expect(sent[0]).toContain('reportError.test.ts');
+	expect(logged.join('\n')).toContain('TypeError: x is not a function');
+});
+
+it('leaves out the text of a database error, because it can hold user text', async () => {
+	failWith(new mongoose.Error.CastError('string', 'secret-title', 'title'));
+	const res = await search();
+	expect(res.status).toBe(500);
+	expect(sent[0]).toContain('"type":"CastError"');
+	expect(sent[0]).not.toContain('secret-');
+	expect(logged.join('\n')).not.toContain('secret-');
+});
+
+it('still answers when the report cannot be sent', async () => {
+	statistics.close();
+	statistics.closeAllConnections();
+	failWith(new Error('broken'));
+	expect((await search()).status).toBe(500);
+});

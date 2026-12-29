@@ -5,6 +5,7 @@ import fetchuser from '../middleware/fetchuser.ts';
 import { readOptionalText, readText } from '../lib/body.ts';
 import { messageOf, readSummaryFailure } from '../lib/errors.ts';
 import { isRecord } from '../lib/guards.ts';
+import { reportError } from '../lib/reportError.ts';
 import { toNoteDto } from '../lib/noteDto.ts';
 import { withUser } from '../lib/withUser.ts';
 import type {
@@ -90,7 +91,8 @@ router.get(
 				return res.status(400).json({ success: false, message: 'Invalid cursor' });
 			}
 			res.json(await findPage({ user: user.id }, cursor.before, readLimit(req.query['limit'])));
-		} catch {
+		} catch (error) {
+			await reportError(error);
 			res.status(500).json({ success: false, message: 'Internal server error' });
 		}
 	})
@@ -149,6 +151,7 @@ router.post(
 				const msg = formatMaxLengthError(error);
 				if (msg) return res.status(400).json({ success: false, message: msg });
 			}
+			await reportError(error);
 			res.status(500).json({ success: false, message: 'Internal server error' });
 		}
 	})
@@ -213,6 +216,7 @@ router.put(
 				const msg = formatMaxLengthError(error);
 				if (msg) return res.status(400).json({ success: false, message: msg });
 			}
+			await reportError(error);
 			res.status(500).json({ success: false, message: 'Internal server error' });
 		}
 	})
@@ -230,7 +234,8 @@ router.delete(
 
 			await note.deleteOne();
 			res.json({ success: true, message: 'Your note has been deleted successfully' });
-		} catch {
+		} catch (error) {
+			await reportError(error);
 			res.status(500).json({ success: false, message: 'Internal server error' });
 		}
 	})
@@ -266,7 +271,8 @@ router.post(
 					message: failure.userMessage || 'Could not generate a summary, please try again',
 				});
 			}
-		} catch {
+		} catch (error) {
+			await reportError(error);
 			res.status(500).json({ success: false, message: 'Internal server error' });
 		}
 	})
@@ -293,7 +299,8 @@ router.post(
 			}
 			const matches = { user: user.id, title: new RegExp(escapeRegex(q), 'i') };
 			res.json(await findPage(matches, cursor.before, readLimit(limit)));
-		} catch {
+		} catch (error) {
+			await reportError(error);
 			res.status(500).json({ success: false, message: 'Internal server error' });
 		}
 	})

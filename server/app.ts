@@ -6,6 +6,7 @@ import authRouter from './routes/auth.ts';
 import notesRouter from './routes/notes.ts';
 import { statusOf } from './lib/errors.ts';
 import { isRecord } from './lib/guards.ts';
+import { reportError } from './lib/reportError.ts';
 import type { Failure } from './lib/wire.ts';
 
 const app = express();
@@ -32,7 +33,7 @@ app.get('/', (_req, res) => {
 });
 
 // Keeps request text out of the logs
-app.use((err: unknown, _req: Request, res: Response<Failure>, next: NextFunction) => {
+app.use(async (err: unknown, _req: Request, res: Response<Failure>, next: NextFunction) => {
 	if (res.headersSent) return next(err);
 	if (isRecord(err) && err['type'] === 'entity.too.large') {
 		return res.status(413).json({ success: false, message: 'Request too large' });
@@ -41,7 +42,7 @@ app.use((err: unknown, _req: Request, res: Response<Failure>, next: NextFunction
 	if (status >= 400 && status < 500) {
 		return res.status(status).json({ success: false, message: 'Invalid request' });
 	}
-	console.error(err instanceof Error ? err.stack : err);
+	await reportError(err);
 	res.status(500).json({ success: false, message: 'Internal server error' });
 });
 
