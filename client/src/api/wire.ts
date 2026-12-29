@@ -1,5 +1,4 @@
-// The JSON replies of the API. client/src/api/wire.ts has the same content, and CI compares
-// the two files. Types only: no code and no imports.
+// Keep server/lib/wire.ts and client/src/api/wire.ts the same: CI compares them
 
 export type NoteDto = {
 	_id: string;

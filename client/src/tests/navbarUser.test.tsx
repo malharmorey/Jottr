@@ -8,8 +8,7 @@ import Login from '../Components/Login';
 import { mockFetch } from './mockFetch';
 import { makeToken } from './renderWithProviders';
 
-// The app uses a data router. MemoryRouter, which the other tests use, updates the page
-// in a different way, so only this test sees a top bar that does not follow the login.
+// Needs the data router of the app: MemoryRouter hides a bar that does not follow the login
 it('the top bar shows the user after login and not after logout', async () => {
 	const user = userEvent.setup();
 	const reply = { success: true, authToken: makeToken('Alice'), notes: [], nextCursor: null };

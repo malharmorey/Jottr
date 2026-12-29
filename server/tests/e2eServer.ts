@@ -1,5 +1,4 @@
-// Starts the same file as in production for the browser tests, with an in-memory database and
-// a fake AI service.
+// Runs the production file with an in-memory database and a fake AI service
 import { spawn } from 'node:child_process';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
@@ -27,7 +26,7 @@ http
 	})
 	.listen(AI_PORT, '127.0.0.1');
 
-// With a password, as in production, so the tests also use that part of the file
+// With a password, as in production
 const mongod = await MongoMemoryServer.create({
 	auth: { enable: true, customRootName: 'e2e', customRootPwd: 'e2e' },
 });
@@ -36,7 +35,7 @@ const server = spawn(
 	process.execPath,
 	[fileURLToPath(new URL('../dist/index.js', import.meta.url))],
 	{
-		// Only these values, and not the folder with .env. So it can not reach Atlas or the real AI.
+		// Not the folder with .env, so it can not reach Atlas or the real AI
 		cwd: tmpdir(),
 		env: {
 			PORT: String(API_PORT),

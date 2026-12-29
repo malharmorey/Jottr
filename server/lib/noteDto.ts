@@ -1,7 +1,6 @@
 import type { NoteDocument } from '../models/Note.ts';
 import type { NoteDto } from './wire.ts';
 
-// A database note holds id and date objects. The client gets text.
 export const toNoteDto = (note: NoteDocument): NoteDto => ({
 	_id: note._id.toString(),
 	user: note.user?.toString() ?? null,

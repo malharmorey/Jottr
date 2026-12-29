@@ -1,8 +1,7 @@
 import type { Message, TextBlock } from '@anthropic-ai/sdk/resources/messages';
 import { isRecord } from '../lib/guards.ts';
 
-// The other summary tests replace the whole AI package. These use the real one with a fake
-// network, so they notice when a new version of the package changes its errors or requests.
+// Uses the real AI package with a fake network, to notice changes in a new version
 const fetchMock = vi.hoisted(() => {
 	const mock = vi.fn<typeof fetch>();
 	// the package takes fetch when the client is made, so this must run before the import

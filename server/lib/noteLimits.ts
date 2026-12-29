@@ -8,8 +8,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 type LimitReply = { status: 403 | 429; message: string };
 
-// Gives the reply for a user at a limit, or null. An _id holds its creation time,
-// so both counts read only the { user, _id } index and no note.
+// An _id holds its creation time, so both counts read only the { user, _id } index
 const checkNoteLimits = async (userId: UserId): Promise<LimitReply | null> => {
 	const dayAgo = mongoose.Types.ObjectId.createFromTime(Math.floor((Date.now() - DAY_MS) / 1000));
 	const [total, today] = await Promise.all([

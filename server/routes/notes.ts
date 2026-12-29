@@ -292,8 +292,7 @@ router.post(
 );
 
 //---------------------------------ROUTE 6---------------------------------
-// Searching a user's notes by title, paged like getallnotes : POST "api/notes/search".Login required
-// POST, because a URL stays in the request logs and the search text is private
+// Searching notes by title : POST, so the search text is not in the URL logs. Login required
 router.post(
 	'/search',
 	searchLimiter,

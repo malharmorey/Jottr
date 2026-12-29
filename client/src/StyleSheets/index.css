@@ -11,9 +11,7 @@
 	--ease-pro: cubic-bezier(0.22, 1, 0.36, 1);
 	/* navbar collapse point — 992px, intentionally not Tailwind's lg (1024) */
 	--breakpoint-nav: 62rem;
-	/* frost palette — single source for every glass surface; exposed as the
-	   bg-frost / border-frost-border / etc. utilities so the look changes in
-	   one place */
+	/* frost palette: the single source for every glass surface */
 	--color-frost: rgba(43, 52, 76, 0.56);
 	--color-frost-border: rgba(255, 255, 255, 0.125);
 }
@@ -27,8 +25,7 @@
 		box-sizing: border-box;
 	}
 
-	/* form controls inherit the body font (avoids the native textarea monospace
-	   and the smaller default button font) */
+	/* form controls inherit the body font */
 	input,
 	textarea,
 	select,
@@ -36,8 +33,7 @@
 		font: inherit;
 	}
 
-	/* dark canvas behind the photo — overscroll and mobile-browser-bar
-	   repaints show this instead of flashing white */
+	/* shows behind the photo on overscroll, in place of a white flash */
 	html {
 		background-color: #151320;
 	}
@@ -56,8 +52,7 @@
 		content: '';
 		position: fixed;
 		inset: 0;
-		/* large-viewport height keeps the photo covering the strip a hiding
-		   bottom bar reveals */
+		/* large-viewport height covers the strip that a hiding bottom bar shows */
 		min-height: 100vh;
 		min-height: 100lvh;
 		z-index: 0;
@@ -86,9 +81,7 @@
 	color: white;
 	outline: none;
 
-	/* Chrome forces a light background on autofilled fields, which hides the
-	   white text + show-password icon. Defer that background paint indefinitely
-	   so the field keeps its own frost fill, and keep text/caret white. */
+	/* delays the light autofill background of Chrome, so the white text stays readable */
 	&:-webkit-autofill,
 	&:-webkit-autofill:hover,
 	&:-webkit-autofill:focus {
@@ -120,8 +113,7 @@
 	animation: shimmerGlide 1.4s ease-in-out infinite;
 }
 
-/* Radix dialog: drop-from-above on open, reverse on close, plus the footer
-   buttons (solid colour + gradient sheen). */
+/* Radix dialog and its footer buttons */
 @keyframes modalDrop {
 	from {
 		opacity: 0;
@@ -225,8 +217,7 @@
 	}
 }
 
-/* Navbar hamburger that morphs into an X (driven by data-open), and the
-   logout dropdown's slide-down. */
+/* Navbar hamburger and the logout dropdown */
 @keyframes navDropIn {
 	from {
 		opacity: 0;
@@ -290,9 +281,7 @@
 	}
 }
 
-/* Toast — drops in from above, rises back up to leave. Separate in/out
-   keyframes (not one reversed) so the exit reliably replays and fires
-   animationend; a single reused name can stick on its finished state. */
+/* Toast. Separate in and out keyframes: one reversed name can stay on its last state */
 @keyframes toastIn {
 	from {
 		opacity: 0;
@@ -326,9 +315,7 @@
 	}
 }
 
-/* About page — the note→summary signature: the summary rises in while a sheen
-   sweeps across it (remounted via a key to replay on wand hover/tap), and the
-   wand glyph pulses to invite the interaction. */
+/* About page: the summary rises in, a light sweeps over it, and the wand pulses */
 @keyframes aboutReveal {
 	from {
 		opacity: 0;
@@ -363,8 +350,7 @@
 	.aboutSummary {
 		animation: aboutReveal 0.6s var(--ease-pro) both;
 	}
-	/* sheen sweeps the AI-summary block edge to edge; the block's overflow-hidden
-	   clips it so it never bleeds onto the card behind it */
+	/* the overflow-hidden of the block clips this light */
 	.aboutSheen {
 		position: absolute;
 		inset: 0;

@@ -7,7 +7,7 @@ const connectToMongo = () => {
 	const cluster = requireEnv('MONGO_CLUSTER');
 	const database = requireEnv('MONGO_DBNAME');
 
-	// The browser tests give the address of a local database
+	// Only the browser tests set MONGO_URI
 	const address =
 		process.env['MONGO_URI'] ??
 		`mongodb+srv://${user}:${password}@${cluster}.4ggiqdc.mongodb.net/${database}`;

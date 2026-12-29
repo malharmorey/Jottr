@@ -1,5 +1,4 @@
-// Only index imports this, before all modules that read a setting. So a wrong setup gives the
-// full list at once, and not one name for each start.
+// Import this before all modules that read a setting, to get the full list at once
 const required = [
 	'MONGO_USERNAME',
 	'MONGO_PASSWORD',

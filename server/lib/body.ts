@@ -1,7 +1,6 @@
 import { isRecord } from './guards.ts';
 
-// express-validator has checked the body before a route reads it, but it gives no types. These
-// readers check again, so the types are true. A wrong body here is our mistake, so they throw.
+// express-validator checks the body but gives no types, so these readers check again
 
 export const readText = (body: unknown, field: string): string => {
 	const value = isRecord(body) ? body[field] : undefined;

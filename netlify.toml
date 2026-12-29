@@ -15,8 +15,7 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
 
-# Vite gives each changed file a new name, so browsers can keep these files.
-# Not "immutable": a missing file gets index.html, and a browser must not keep that for long.
+# Not "immutable": a missing file gets index.html, and browsers must not keep that for long
 [[headers]]
   for = "/assets/*"
   [headers.values]

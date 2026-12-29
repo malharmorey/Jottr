@@ -1,7 +1,6 @@
 import { defineConfig } from 'vite';
 
-// Puts the server and all its packages into one file, so that a cold start opens one file and
-// not hundreds.
+// Packs the server and its packages into one file for a faster cold start
 export default defineConfig({
 	ssr: { noExternal: true },
 	build: {

@@ -20,8 +20,7 @@ const Navbar = () => {
 	const { logout, isLoggedIn, userName } = useAuth();
 
 	const navigate = useNavigate();
-	// useAuth does not tell React about a login or logout. Both change the page, and this
-	// draws the top bar again for each page.
+	// Draws the bar again after a login or logout, because useAuth does not tell React
 	useLocation();
 
 	useEffect(() => {
@@ -81,8 +80,7 @@ const Navbar = () => {
 						<span className='hamburgerIcon' data-open={menuOpen}></span>
 					</button>
 
-					{/* grid 0fr→1fr animates to the exact content height, so the mobile
-					    menu opens and closes at the same smooth speed */}
+					{/* grid 0fr→1fr animates to the exact content height */}
 					<div
 						className={`grid basis-full transition-[grid-template-rows,opacity] duration-300 ease-pro nav:block! nav:opacity-100! nav:basis-auto nav:grow ${
 							menuOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'

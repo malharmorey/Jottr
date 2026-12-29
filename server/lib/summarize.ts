@@ -24,8 +24,7 @@ const luhnValid = (digits: string): boolean => {
 
 const redactPII = (text = ''): string =>
 	text
-		// Reads each word once and keeps it when no email follows. A pattern that only matches
-		// emails starts again at each letter and needs quadratic time on long dotted text.
+		// Matches each word once: a pattern for emails only is very slow on long dotted text
 		.replace(/\w[\w.+-]*(@[\w-]+\.[\w.-]*\w)?/g, (match, domain: string | undefined) =>
 			domain ? '[EMAIL ADDRESS]' : match
 		)

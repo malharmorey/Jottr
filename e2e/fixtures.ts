@@ -59,8 +59,7 @@ export const test = base.extend<Fixtures>({
 		{ auto: true },
 	],
 
-	// A new account for each test. The server allows 5 signups a day for one address,
-	// so each account comes from its own made-up address.
+	// The server limits signups for one address, so each account gets its own made-up address
 	user: async ({ request }, use) => {
 		const user = newUser();
 		const address = [10, randomInt(256), randomInt(256), randomInt(1, 255)].join('.');
@@ -72,7 +71,6 @@ export const test = base.extend<Fixtures>({
 		await use(user);
 	},
 
-	// The notes page of a user who is logged in
 	home: async ({ page, user }, use) => {
 		// Time runs normally until a test moves it forward
 		await page.clock.install();

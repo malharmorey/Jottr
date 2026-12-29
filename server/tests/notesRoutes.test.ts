@@ -5,8 +5,7 @@ import Note from '../models/Note.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
 import { errorsOf, messageOf, nextCursorOf, noteOf, notesOf, signToken } from './replies.ts';
 
-// fetchuser only decodes the JWT (no DB lookup), so users are just signed ids —
-// no signups needed, which also keeps the auth limiters out of this file.
+// fetchuser does not read the database, so a signed id is enough for a user
 const ownerId = new mongoose.Types.ObjectId();
 const strangerId = new mongoose.Types.ObjectId();
 

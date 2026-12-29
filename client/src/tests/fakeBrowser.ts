@@ -40,7 +40,6 @@ export class FakeIntersectionObserver implements IntersectionObserver {
 		return [];
 	}
 
-	// Tells the app that the watched element is on the screen now
 	show() {
 		const target = document.body;
 		const rect = target.getBoundingClientRect();

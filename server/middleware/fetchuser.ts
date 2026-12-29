@@ -22,7 +22,6 @@ const readUser = (payload: unknown): AuthUser | null => {
 		: { id: user['id'] };
 };
 
-// The parts of a request and a reply that fetchuser needs
 type AuthRequest = { header(name: string): string | undefined; user?: AuthUser };
 type AuthResponse = { status(code: number): { send(body: AuthFailure): unknown } };
 

@@ -4,7 +4,6 @@ import type { AuthFailure } from './wire.ts';
 
 type Params = Record<string, string | string[]>;
 
-// The body is unknown until a route reads it with lib/body
 type UserRequest<Reply> = Request<Params, Reply | AuthFailure, unknown>;
 
 type UserHandler<Reply> = (

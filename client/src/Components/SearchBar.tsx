@@ -23,8 +23,7 @@ const SearchBar = ({ value, onChange, open, onOpen, onClose }: SearchBarProps) =
 		inputRef.current?.focus();
 	};
 
-	// a press anywhere in the pill must not steal focus from the input —
-	// losing it while empty collapses the bar mid-tap
+	// without focus, an empty bar collapses in the middle of the tap
 	const handlePillPress = (e: MouseEvent<HTMLDivElement>) => {
 		if (e.target !== inputRef.current) e.preventDefault();
 	};

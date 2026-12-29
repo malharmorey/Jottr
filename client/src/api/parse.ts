@@ -1,7 +1,7 @@
 import { isRecord, isUnknownArray } from '../lib/guards';
 import type { AddNoteReply, LoginReply, NoteDto, NotesPageReply, SummaryReply } from './wire';
 
-// The server sends the date as text. The app uses milliseconds.
+// The date is in milliseconds, not text as in the reply
 export type Note = Pick<NoteDto, '_id' | 'title' | 'description' | 'tag'> & { date: number };
 
 export type NotesPage = Pick<NotesPageReply, 'nextCursor'> & { notes: Note[] };
@@ -43,5 +43,4 @@ export const parseLogin = (body: Body): Pick<LoginReply, 'authToken'> => ({
 	authToken: readText(body, 'authToken'),
 });
 
-// For a reply that says only that it worked
 export const parseNothing = (): void => {};
