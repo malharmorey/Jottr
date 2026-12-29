@@ -6,6 +6,7 @@ import useDebouncedValue from '../hooks/useDebouncedValue';
 import { flushPendingDelete } from '../hooks/useDeleteNote';
 import { isRecord } from '../lib/guards';
 import { FakeMediaQueryList } from './fakeBrowser';
+import type { NotesPageReply } from '../api/wire';
 import { renderWithProviders, login } from './renderWithProviders';
 import { jsonReply, toReply, urlOf } from './mockFetch';
 
@@ -29,7 +30,7 @@ const searchWordOf = (options: RequestInit | undefined) => {
 // getallnotes serves the full list; /search answers per q
 const mockNotesAndSearch = () =>
 	vi.spyOn(globalThis, 'fetch').mockImplementation((url, options) => {
-		let body;
+		let body: NotesPageReply;
 		if (urlOf(url).includes('/search')) {
 			body =
 				searchWordOf(options) === 'milk'

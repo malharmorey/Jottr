@@ -41,7 +41,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -b",
+    "typecheck": "tsc -b && npm run typecheck:any",
+    "typecheck:any": "type-coverage -p tsconfig.app.json --strict --at-least 100 --detail && type-coverage -p tsconfig.test.json --at-least 100 --detail",
     "test": "vitest",
     "test:run": "vitest run",
     "coverage": "vitest run --coverage"

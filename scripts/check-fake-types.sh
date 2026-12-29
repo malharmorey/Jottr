@@ -17,9 +17,9 @@ if [ -n "$found$lists" ]; then
 	exit 1
 fi
 
-javascript=$(files 'server/*.js' 'server/*.mjs' 'server/*.cjs')
+javascript=$(files '*.js' '*.jsx' '*.mjs' '*.cjs')
 if [ -n "$javascript" ]; then
-	echo "The server is TypeScript only. Change these files to .ts:"
+	echo "This repo is TypeScript only. Change these files to .ts or .tsx:"
 	echo "$javascript"
 	exit 1
 fi
