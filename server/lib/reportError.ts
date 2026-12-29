@@ -1,15 +1,13 @@
-import mongoose from 'mongoose';
-
 // Public: it can only send data. K_SERVICE exists only on the live server.
 const TOKEN = 'phc_urb6ZVh6m59k4cjJfQoAnDuDQRTPzuKoXaNwuRgPdw5k';
 const host =
 	process.env['POSTHOG_HOST'] ?? (process.env['K_SERVICE'] ? 'https://eu.i.posthog.com' : null);
 
-const isDatabaseError = (error: Error): boolean =>
-	error instanceof mongoose.Error || error instanceof mongoose.mongo.MongoError;
+// The text of all other errors can hold the text of the user
+const SAFE_ERRORS = ['TypeError', 'ReferenceError', 'RangeError'];
 
 const readFrames = (stack: string) =>
-	[...stack.matchAll(/^\s+at (?:(.+?) \()?(.+?):(\d+):(\d+)\)?$/gm)].map(
+	[...stack.matchAll(/^\s+at (?:async )?(?:(.+?) \()?(.+?):(\d+):(\d+)\)?$/gm)].map(
 		([, name = '?', filename, line, column]) => ({
 			platform: 'custom',
 			lang: 'javascript',
@@ -23,9 +21,8 @@ const readFrames = (stack: string) =>
 
 export const reportError = async (thrown: unknown): Promise<void> => {
 	const error = thrown instanceof Error ? thrown : new Error('Something that is not an error');
-	// The message of a database error can hold the text of the user
-	const message = isDatabaseError(error) ? 'Database error' : error.message;
-	const frames = readFrames(error.stack ?? '');
+	const message = SAFE_ERRORS.includes(error.name) ? error.message : '(text hidden)';
+	const frames = readFrames((error.stack ?? '').replace(error.message, ''));
 	console.error(
 		[`${error.name}: ${message}`, ...frames.map((f) => `    at ${f.filename}:${f.lineno}`)].join(
 			'\n'
@@ -48,7 +45,7 @@ export const reportError = async (thrown: unknown): Promise<void> => {
 						type: error.name,
 						value: message,
 						mechanism: { handled: true, synthetic: false },
-						stacktrace: { type: 'raw', frames },
+						stacktrace: { type: 'raw', frames: frames.toReversed() },
 					},
 				],
 			},

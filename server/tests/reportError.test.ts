@@ -21,11 +21,11 @@ process.env['POSTHOG_HOST'] = `http://127.0.0.1:${address.port}`;
 const { default: app } = await import('../app.ts');
 const { default: Note } = await import('../models/Note.ts');
 
-const search = () =>
+const search = (q = 'secret-search') =>
 	request(app)
 		.post('/api/notes/search')
 		.set('auth-token', signToken(new mongoose.Types.ObjectId(), 'Report User'))
-		.send({ q: 'secret-search' });
+		.send({ q });
 
 const failWith = (error: Error) =>
 	vi.spyOn(Note, 'find').mockImplementation(() => {
@@ -56,13 +56,25 @@ it('reports an unexpected error with its type, text, and place', async () => {
 	expect(logged.join('\n')).toContain('TypeError: x is not a function');
 });
 
-it('leaves out the text of a database error, because it can hold user text', async () => {
-	failWith(new mongoose.Error.CastError('string', 'secret-title', 'title'));
+it.each([
+	new mongoose.Error.CastError('string', 'secret-title', 'title'),
+	new mongoose.mongo.BSON.BSONError('value secret-search must not contain null bytes'),
+	new Error('secret-text'),
+	new Error('two lines\n    at secret-name (secret-file:1:1)'),
+])('hides the text of %o, because it can hold user text', async (error) => {
+	failWith(error);
 	const res = await search();
 	expect(res.status).toBe(500);
-	expect(sent[0]).toContain('"type":"CastError"');
+	expect(sent[0]).toContain(`"type":"${error.name}"`);
 	expect(sent[0]).not.toContain('secret-');
 	expect(logged.join('\n')).not.toContain('secret-');
+});
+
+it('puts the place of the error last, as PostHog expects', async () => {
+	failWith(new TypeError('x is not a function'));
+	await search();
+	expect(sent[0]).toMatch(/"filename":"[^"]*reportError\.test\.ts"[^{}]*\}\]\}/);
+	expect(sent[0]).not.toContain('async ');
 });
 
 it('still answers when the report cannot be sent', async () => {
