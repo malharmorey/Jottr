@@ -7,6 +7,7 @@
 </p>
 
 <p align="center">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white">
   <img alt="React" src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white">
   <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white">
   <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind-v4-38bdf8?logo=tailwindcss&logoColor=white">
@@ -28,13 +29,15 @@ Jottr is an open-source, cross-platform note app that helps you capture thoughts
 
 ## Tech stack
 
+**Language** — TypeScript, strict, in the client and the server
+
 **Frontend** — Vite · React · React Router · TanStack Query · Zustand · Tailwind CSS · Radix UI
 
 **Backend** — Node · Express · Mongoose (MongoDB) · JSON Web Tokens · bcrypt · Helmet · express-rate-limit · express-validator
 
 **AI** — Anthropic Claude (Haiku 5.5)
 
-**Testing** — Vitest · React Testing Library · Supertest
+**Testing** — Vitest · React Testing Library · Supertest · Playwright
 
 **Hosting** — Netlify (client) · Google Cloud Run (API) · MongoDB Atlas (data)
 
@@ -103,13 +106,14 @@ npm run dev
 ```bash
 npm run dev          # start the dev server
 npm run build        # production build → dist/
+npm run typecheck    # check the types
 npm run test:run     # run the test suite once
 npm run coverage     # tests with a coverage report
 ```
 
 In the root, `npm run lint` checks all code with Oxlint, and `npm test --prefix e2e` runs the browser tests.
 
-`server/` has the same `test:run` and `coverage` scripts — routes are tested with Supertest against an in-memory MongoDB, with the AI call mocked.
+`server/` has the same `build`, `typecheck`, `test:run`, and `coverage` scripts — routes are tested with Supertest against an in-memory MongoDB, with the AI call mocked.
 
 ## Deployment
 
