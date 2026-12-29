@@ -1,0 +1,11 @@
+{
+	"extends": "./tsconfig.base.json",
+	"compilerOptions": {
+		"lib": ["es2025", "dom", "dom.iterable"],
+		"jsx": "react-jsx",
+		"types": ["vite/client"],
+		"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo"
+	},
+	"include": ["src"],
+	"exclude": ["src/tests"]
+}

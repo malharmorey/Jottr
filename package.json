@@ -9,9 +9,11 @@
 	"scripts": {
 		"prepare": "husky",
 		"lint": "oxlint --deny-warnings",
+		"check:fake-types": "scripts/check-fake-types.sh",
+		"check:reply-types": "cmp server/lib/wire.ts client/src/api/wire.ts",
 		"format": "git ls-files -z | xargs -0 prettier --write --ignore-unknown",
 		"test": "echo \"Error: no test specified\" && exit 1",
-		"dev": "concurrently \"cd server && node --watch index.js\" \"cd client && npm run dev\""
+		"dev": "concurrently \"cd server && node --watch index.ts\" \"cd client && npm run dev\""
 	},
 	"author": "Malhar",
 	"license": "MIT",

@@ -29,6 +29,11 @@ jobs:
         working-directory: .
       - run: npm run lint -- client
         working-directory: .
+      - run: npm run check:fake-types
+        working-directory: .
+      - run: npm run check:reply-types
+        working-directory: .
+      - run: npm run typecheck
       - run: npm run test:run
       - run: npm run build
 
@@ -55,9 +60,14 @@ jobs:
       - run: npm ci
       - run: npm ci
         working-directory: .
+      # Also builds the server. The lint step reads the types from that build.
+      - run: npm run typecheck
       - run: npm run lint -- server
         working-directory: .
+      - run: npm run check:fake-types
+        working-directory: .
       - run: npm run test:run
+      - run: npm run build
       # The tests load the app, but not the real entry. This runs the live start command: all
       # imports must load, and then the missing settings must stop it.
       - name: Start command works
