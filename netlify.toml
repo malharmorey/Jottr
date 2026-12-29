@@ -25,15 +25,3 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
-
-[[redirects]]
-  from = "/zz-echo/*"
-  to = "https://httpbin.org/anything/:splat"
-  status = 200
-  force = true
-
-[[redirects]]
-  from = "/zz-api/*"
-  to = "https://jottr-app-server-696259143612.asia-south1.run.app/:splat"
-  status = 200
-  force = true
