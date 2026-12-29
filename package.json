@@ -3,7 +3,7 @@
 		"concurrently": "10.1.0"
 	},
 	"name": "jottr",
-	"version": "2.2.0",
+	"version": "2.2.1",
 	"description": "AI-powered note-taking app",
 	"main": "index.js",
 	"scripts": {
