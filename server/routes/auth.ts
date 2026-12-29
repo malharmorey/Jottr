@@ -7,6 +7,7 @@ import jwt from 'jsonwebtoken';
 import { rateLimit } from 'express-rate-limit';
 import { readText } from '../lib/body.ts';
 import { requireEnv } from '../lib/env.ts';
+import { reportError } from '../lib/reportError.ts';
 import { isDuplicateKeyError } from '../lib/errors.ts';
 import { formatMaxLengthError, maxLength, validate } from '../lib/validation.ts';
 import type { Failure, LoginReply, SignupReply } from '../lib/wire.ts';
@@ -120,6 +121,7 @@ router.post(
 			if (isDuplicateKeyError(error)) {
 				return res.status(400).json({ success: false, message: EMAIL_IN_USE });
 			}
+			await reportError(error);
 			res.status(500).json({ success: false, message: 'Internal server error' });
 		}
 	}
@@ -153,7 +155,8 @@ router.post(
 			};
 			const authToken = jwt.sign(data, JWT_SECRET, { algorithm: 'HS256' });
 			res.json({ success: true, authToken });
-		} catch {
+		} catch (error) {
+			await reportError(error);
 			res.status(500).json({ success: false, message: 'Internal server error' });
 		}
 	}

@@ -4,6 +4,7 @@ import { notesQuery } from './notesQuery';
 import { flushPendingDelete } from './useDeleteNote';
 import { removeSummary } from '../lib/summaryCache';
 import useAuth from './useAuth';
+import { track } from '../lib/statistics';
 import useAlertStore from '../stores/alertStore';
 
 export const useEditNote = () => {
@@ -40,6 +41,7 @@ export const useEditNote = () => {
 		},
 		onSuccess: (_data, { id }) => {
 			showAlert('Note updated', 'success');
+			track('note edited');
 			queryClient.removeQueries({ queryKey: ['summary', id] });
 			removeSummary(id);
 		},

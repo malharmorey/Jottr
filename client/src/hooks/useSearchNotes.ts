@@ -1,11 +1,17 @@
+import { useEffect } from 'react';
 import { useInfiniteQuery, keepPreviousData } from '@tanstack/react-query';
 import { searchNotes } from '../api/notes';
+import { track } from '../lib/statistics';
 import useAuth from './useAuth';
 import usePendingDeleteStore from '../stores/pendingDeleteStore';
 
 export const useSearchNotes = (q: string) => {
 	const { token, isLoggedIn } = useAuth();
 	const pendingIds = usePendingDeleteStore((state) => state.ids);
+
+	useEffect(() => {
+		if (q) track('search used');
+	}, [q]);
 
 	return useInfiniteQuery({
 		queryKey: ['notes', 'search', q],

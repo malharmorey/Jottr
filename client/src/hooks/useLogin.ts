@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { login as loginRequest } from '../api/auth';
 import useAuth from './useAuth';
+import { track } from '../lib/statistics';
 import useAlertStore from '../stores/alertStore';
 
 const useLogin = () => {
@@ -15,6 +16,7 @@ const useLogin = () => {
 		networkMode: 'always',
 		onSuccess: ({ authToken }) => {
 			login(authToken);
+			track('login');
 			showAlert('Successfully logged in', 'success');
 			void navigate('/');
 		},

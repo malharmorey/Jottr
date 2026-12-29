@@ -9,6 +9,7 @@ import About from './Components/About';
 import Login from './Components/Login';
 import SignUp from './Components/SignUp';
 import AlertToaster from './Components/AlertToaster';
+import NewVersion from './Components/NewVersion';
 
 const title = 'Jottr | AI-powered notes';
 
@@ -34,6 +35,7 @@ function App() {
 	return (
 		<QueryClientProvider client={queryClient}>
 			<AlertToaster />
+			<NewVersion />
 			<RouterProvider router={router} />
 		</QueryClientProvider>
 	);

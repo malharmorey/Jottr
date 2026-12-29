@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { API_URL } from './ports.ts';
+import { API_URL, STATISTICS_URL } from './ports.ts';
 
 const LIVE_API = 'https://jottr-app-server-696259143612.asia-south1.run.app';
+const LIVE_STATISTICS = 'https://eu.i.posthog.com';
 
 const readSiteHeaders = () => {
 	const toml = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
@@ -11,7 +12,8 @@ const readSiteHeaders = () => {
 	}
 	const headers: Record<string, string> = {};
 	for (const [, name, value] of block.matchAll(/^\s*([\w-]+) = "(.*)"$/gm)) {
-		if (name && value && name !== 'for') headers[name] = value.replace(LIVE_API, API_URL);
+		if (name && value && name !== 'for')
+			headers[name] = value.replace(LIVE_API, API_URL).replace(LIVE_STATISTICS, STATISTICS_URL);
 	}
 	return headers;
 };

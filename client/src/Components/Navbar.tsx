@@ -4,6 +4,7 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { useQueryClient } from '@tanstack/react-query';
 import useAlertStore from '../stores/alertStore';
 import useAuth from '../hooks/useAuth';
+import { track } from '../lib/statistics';
 import { clearSummaries } from '../lib/summaryCache';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCaretDown } from '@fortawesome/free-solid-svg-icons';
@@ -99,11 +100,14 @@ const Navbar = () => {
 
 							{isLoggedIn && (
 								<div className='ml-2'>
-									<DropdownMenu.Root modal={false}>
+									<DropdownMenu.Root
+										modal={false}
+										onOpenChange={(open) => open && track('user menu opened')}
+									>
 										<DropdownMenu.Trigger asChild>
 											<button
 												type='button'
-												className='flex cursor-pointer items-center border-none bg-transparent px-0 py-2 font-secondary text-[1.05rem] font-medium text-white outline-none nav:px-3'
+												className='ph-no-autocapture flex cursor-pointer items-center border-none bg-transparent px-0 py-2 font-secondary text-[1.05rem] font-medium text-white outline-none nav:px-3'
 											>
 												{userName ? userName : 'User'}
 												<FontAwesomeIcon icon={faCaretDown} widthAuto className='ml-2' />
