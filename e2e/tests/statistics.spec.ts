@@ -49,6 +49,9 @@ test('sends what the user does, but no private text', async ({ page }) => {
 
 	await page.getByRole('button', { name: user.name }).click();
 	await page.getByRole('menuitem', { name: 'Logout' }).click();
+	await page.getByRole('link', { name: 'Sign Up here' }).click();
+	await page.getByRole('link', { name: 'Login Here' }).click();
+	await expect(page.getByRole('button', { name: 'Log In' })).toBeVisible();
 	await page.getByLabel('Username').fill(user.email);
 	await page.getByLabel('Password', { exact: true }).fill(user.password);
 	await page.getByRole('button', { name: 'Log In' }).click();
@@ -74,6 +77,11 @@ test('sends what the user does, but no private text', async ({ page }) => {
 		await expect.poll(data, { message: event, timeout: 10_000 }).toContain(`"event":"${event}"`);
 	}
 	expect(data()).toContain(user.name);
+	const signupViews = data()
+		.split('"event":')
+		.filter((event) => event.startsWith('"$pageview"') && event.includes('"$pathname":"/signup"'));
+	expect(signupViews).toHaveLength(2);
+	for (const view of signupViews) expect(view).toContain('"$is_identified":false');
 
 	for (const secret of ['secret-', 'fake AI', user.email, user.password]) {
 		expect(data(), secret).not.toContain(secret);

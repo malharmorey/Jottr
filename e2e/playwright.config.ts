@@ -7,8 +7,9 @@ export default defineConfig({
 	testDir: './tests',
 	fullyParallel: true,
 	forbidOnly: isCI,
+	failOnFlakyTests: isCI,
 	retries: isCI ? 1 : 0,
-	workers: isCI ? 1 : 3,
+	workers: isCI ? 2 : 3,
 	reporter: isCI ? [['github'], ['html', { open: 'never' }]] : 'list',
 	use: {
 		baseURL: SITE_URL,
