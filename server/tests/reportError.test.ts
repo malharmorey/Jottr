@@ -1,5 +1,5 @@
 import http from 'node:http';
-import type { AddressInfo } from 'node:net';
+import type { AddressInfo, Socket } from 'node:net';
 import mongoose from 'mongoose';
 import request from 'supertest';
 import { signToken } from './replies.ts';
@@ -78,8 +78,15 @@ it('puts the place of the error last, as PostHog expects', async () => {
 });
 
 it('still answers when the report cannot be sent', async () => {
-	statistics.close();
+	const hangUp = (socket: Socket) => void socket.destroy();
+	statistics.on('connection', hangUp);
 	statistics.closeAllConnections();
 	failWith(new Error('broken'));
-	expect((await search()).status).toBe(500);
+	const res = await search();
+	statistics.off('connection', hangUp);
+
+	expect(sent).toEqual([]);
+	expect(res.status).toBe(500);
+	const body: unknown = res.body;
+	expect(body).toEqual({ success: false, message: 'Internal server error' });
 });

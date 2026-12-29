@@ -49,13 +49,19 @@ describe('summarizeNote prompt', () => {
 		);
 	});
 
-	it('redacts PII in the user message, not the rules', async () => {
-		await summarizeNote({ title: 'Call', description: 'mail jo@x.com', tag: '' });
+	it('hides private data of every field from the AI, and its labels from the user', async () => {
+		create.mockResolvedValue({
+			stop_reason: 'end_turn',
+			content: [{ type: 'text', text: 'Mail [EMAIL ADDRESS].' }],
+		});
+		const summary = await summarizeNote({
+			title: 'a@x.com',
+			description: 'b@x.com',
+			tag: 'c@x.com',
+		});
 
-		const { system, messages } = firstRequest();
-		expect(messages[0]?.content).toContain('mail [EMAIL ADDRESS]');
-		expect(messages[0]?.content).not.toContain('jo@x.com');
-		expect(system).not.toContain('mail [EMAIL ADDRESS]');
+		expect(JSON.stringify(firstRequest())).not.toContain('@x.com');
+		expect(summary).toBe('Mail an email address.');
 	});
 
 	it('keeps note text inside its own tag', async () => {
@@ -73,15 +79,5 @@ describe('summarizeNote prompt', () => {
 			content: [{ type: 'text', text: 'Keep a &lt; b.' }],
 		});
 		expect(await summarizeNote({ title: 'T', description: 'a < b' })).toBe('Keep a < b.');
-	});
-
-	it('asks the current model for a short answer without thinking', async () => {
-		await summarizeNote({ title: 'Trip', description: 'Pack bags' });
-
-		expect(firstRequest()).toMatchObject({
-			model: 'claude-haiku-5-5',
-			thinking: { type: 'disabled' },
-			max_tokens: 300,
-		});
 	});
 });

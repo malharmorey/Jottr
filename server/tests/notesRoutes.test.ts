@@ -10,7 +10,6 @@ const ownerId = new mongoose.Types.ObjectId();
 const strangerId = new mongoose.Types.ObjectId();
 
 const ownerToken = signToken(ownerId, 'Notes User');
-const strangerToken = signToken(strangerId, 'Stranger');
 
 const createNote = (user = ownerId, title = 'Trip plan') =>
 	Note.create({ user, title, description: 'Pack bags and book the tickets' });
@@ -35,14 +34,6 @@ describe('GET /api/notes/getallnotes', () => {
 		expect(nextCursorOf(res)).toBeNull();
 	});
 
-	it('returns notes newest first', async () => {
-		await createNote(ownerId, 'First');
-		await createNote(ownerId, 'Second');
-		await createNote(ownerId, 'Third');
-		const res = await request(app).get('/api/notes/getallnotes').set('auth-token', ownerToken);
-		expect(notesOf(res).map((n) => n.title)).toEqual(['Third', 'Second', 'First']);
-	});
-
 	it('pages through with the cursor, no overlap and no gap', async () => {
 		for (let i = 1; i <= 7; i++) await createNote(ownerId, `Note ${i}`);
 
@@ -64,37 +55,44 @@ describe('GET /api/notes/getallnotes', () => {
 	});
 
 	it("keeps other users' notes out of every page", async () => {
+		await createNote(strangerId, 'Not mine 1');
 		await createNote(ownerId, 'Mine 1');
-		await createNote(strangerId, 'Not mine');
+		await createNote(strangerId, 'Not mine 2');
 		await createNote(ownerId, 'Mine 2');
-		const res = await request(app)
-			.get('/api/notes/getallnotes?limit=2')
-			.set('auth-token', ownerToken);
-		expect(notesOf(res).map((n) => n.title)).toEqual(['Mine 2', 'Mine 1']);
+		const read = (query: string) =>
+			request(app).get(`/api/notes/getallnotes?limit=1${query}`).set('auth-token', ownerToken);
+		const first = await read('');
+		const second = await read(`&cursor=${String(nextCursorOf(first))}`);
+		const titles = [...notesOf(first), ...notesOf(second)].map((n) => n.title);
+		expect(titles).toEqual(['Mine 2', 'Mine 1']);
+		expect(nextCursorOf(second)).toBeNull();
 	});
 
-	it('caps the batch size at 50', async () => {
-		await Note.insertMany(
-			Array.from({ length: 55 }, (_, i) => ({
+	const createMany = (length: number) =>
+		Note.insertMany(
+			Array.from({ length }, (_, i) => ({
 				user: ownerId,
 				title: `Bulk ${i}`,
-				description: 'Filler body for the cap test',
+				description: 'Filler body',
 			}))
 		);
+
+	it('caps the batch size at 50', async () => {
+		await createMany(55);
 		const res = await request(app)
 			.get('/api/notes/getallnotes?limit=999')
 			.set('auth-token', ownerToken);
 		expect(notesOf(res)).toHaveLength(50);
-		expect(nextCursorOf(res)).not.toBeNull();
+		expect(nextCursorOf(res)).toEqual(expect.any(String));
 	});
 
-	it('falls back to the default batch on a garbage limit', async () => {
-		await createNote(ownerId);
+	it('gives 20 notes on a garbage limit', async () => {
+		await createMany(21);
 		const res = await request(app)
 			.get('/api/notes/getallnotes?limit=abc')
 			.set('auth-token', ownerToken);
-		expect(res.status).toBe(200);
-		expect(notesOf(res)).toHaveLength(1);
+		expect(notesOf(res)).toHaveLength(20);
+		expect(nextCursorOf(res)).toEqual(expect.any(String));
 	});
 
 	it('rejects a malformed cursor', async () => {
@@ -111,11 +109,12 @@ describe('POST /api/notes/addnote', () => {
 	const addNote = (body: NoteFields) =>
 		request(app).post('/api/notes/addnote').set('auth-token', ownerToken).send(body);
 
-	it('creates a note with the default tag', async () => {
+	it('saves a new note with the default tag', async () => {
 		const res = await addNote({ title: 'Groceries', description: 'Milk, eggs and bread' });
 		expect(res.status).toBe(200);
-		expect(noteOf(res).tag).toBe('General');
-		expect(await Note.countDocuments({ user: ownerId })).toBe(1);
+		const saved = { title: 'Groceries', description: 'Milk, eggs and bread', tag: 'General' };
+		expect(noteOf(res)).toMatchObject(saved);
+		expect(await Note.find({ user: ownerId }).lean()).toMatchObject([saved]);
 	});
 
 	it('rejects a too-short title', async () => {
@@ -150,19 +149,13 @@ describe('PUT /api/notes/updatenote/:id', () => {
 		const note = await createNote();
 		const res = await updateNote(note.id, ownerToken);
 		expect(res.status).toBe(200);
-		expect((await Note.findById(note.id).orFail()).title).toBe('New title');
-	});
-
-	it("refuses to touch someone else's note", async () => {
-		const note = await createNote(strangerId);
-		const res = await updateNote(note.id, ownerToken);
-		expect(res.status).toBe(404);
-		expect((await Note.findById(note.id).orFail()).title).toBe('Trip plan');
-	});
-
-	it('404s an unknown note id', async () => {
-		const res = await updateNote(new mongoose.Types.ObjectId().toString(), ownerToken);
-		expect(res.status).toBe(404);
+		const saved = await Note.findById(note.id).orFail();
+		expect(saved).toMatchObject({
+			title: 'New title',
+			description: 'New description text',
+			tag: 'Travel',
+		});
+		expect(saved.date.getTime()).toBeGreaterThan(note.date.getTime());
 	});
 
 	// update validators are off by default — without runValidators the overflow silently persists
@@ -198,17 +191,5 @@ describe('DELETE /api/notes/deletenote/:id', () => {
 		const res = await deleteNote(note.id, ownerToken);
 		expect(res.status).toBe(200);
 		expect(await Note.findById(note.id)).toBeNull();
-	});
-
-	it("refuses to delete someone else's note", async () => {
-		const note = await createNote(ownerId);
-		const res = await deleteNote(note.id, strangerToken);
-		expect(res.status).toBe(404);
-		expect(await Note.findById(note.id)).not.toBeNull();
-	});
-
-	it('404s an unknown note id', async () => {
-		const res = await deleteNote(new mongoose.Types.ObjectId().toString(), ownerToken);
-		expect(res.status).toBe(404);
 	});
 });

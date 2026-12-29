@@ -11,11 +11,27 @@ describe('redactPII', () => {
 		expect(redactPII('ssn 123-45-6789 on file')).toBe('ssn [SSN] on file');
 	});
 
-	it('redacts Luhn-valid card numbers', () => {
-		expect(redactPII('paid with 4111 1111 1111 1111 yesterday')).toBe(
-			'paid with [CARD NUMBER] yesterday'
-		);
+	it.each(['4111 1111 1111 1111', '5555 5555 5555 4444'])('redacts the card number %s', (card) => {
+		expect(redactPII(`paid with ${card} yesterday`)).toBe('paid with [CARD NUMBER] yesterday');
 	});
+
+	it.each([
+		['555.123.4567', '[PHONE NUMBER]'],
+		['josé@mail.com', '[EMAIL ADDRESS]'],
+		['राम@mail.com', '[EMAIL ADDRESS]'],
+		['jo@münchen.de', '[EMAIL ADDRESS]'],
+		['4111.1111.1111.1111', '[CARD NUMBER]'],
+		['4111\u00a01111\u00a01111\u00a01111', '[CARD NUMBER]'],
+	])('redacts the other common form %s', (text, label) => {
+		expect(redactPII(`it is ${text} ok`)).toBe(`it is ${label} ok`);
+	});
+
+	it.each(['pi is 3.14159265', 'server 192.168.100.200', 'version 10.2.3456'])(
+		'leaves %s alone',
+		(text) => {
+			expect(redactPII(text)).toBe(text);
+		}
+	);
 
 	it('leaves a Luhn-invalid digit run alone', () => {
 		expect(redactPII('tracking 4111 1111 1111 1112 shipped')).toBe(
@@ -48,14 +64,15 @@ describe('redactPII', () => {
 		expect(redactPII(text)).toBe(expected);
 	});
 
-	it.each([['a.'.repeat(5000)], [`${'a.'.repeat(2500)}@${'b'.repeat(5000)}`], ['1-'.repeat(5000)]])(
-		'stays fast on the slowest 10,000-character text',
-		(text) => {
-			const start = performance.now();
-			redactPII(text);
-			expect(performance.now() - start).toBeLessThan(20);
-		}
-	);
+	it.each([
+		['a.'.repeat(50_000)],
+		[`${'a.'.repeat(25_000)}@${'b'.repeat(50_000)}`],
+		['1-'.repeat(50_000)],
+	])('stays fast on the slowest 100,000-character text', (text) => {
+		const start = performance.now();
+		redactPII(text);
+		expect(performance.now() - start).toBeLessThan(1000);
+	});
 
 	it('defaults to an empty string', () => {
 		expect(redactPII()).toBe('');

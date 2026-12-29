@@ -42,8 +42,9 @@ describe('signup length checks', () => {
 	});
 
 	it('checks the password length before it looks up the email', async () => {
+		// 39 characters, but 74 bytes
 		await User.create({ name: 'Known User', email: 'known@jottr.app', password: 'hash' });
-		const res = await signup({ email: 'known@jottr.app', password: 'Aa1@' + 'x'.repeat(70) });
+		const res = await signup({ email: 'known@jottr.app', password: 'Aa1@' + 'é'.repeat(35) });
 		expect(res.status).toBe(400);
 		expect(messageOf(res)).toMatch(/72 characters or fewer/);
 	});

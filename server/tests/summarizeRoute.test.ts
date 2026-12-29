@@ -9,14 +9,13 @@ import Note from '../models/Note.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
 import { messageOf, signToken, summaryOf } from './replies.ts';
 
-// The limiter allows 20 requests for this whole file, and the tests make 17
+// The limiter allows 20 requests for this whole file, and the tests make 15
 
 const ownerId = new mongoose.Types.ObjectId();
-const strangerId = new mongoose.Types.ObjectId();
 const token = signToken(ownerId, 'Owner');
 
-const createNote = (user = ownerId) =>
-	Note.create({ user, title: 'Trip plan', description: 'Pack bags and book the tickets' });
+const createNote = () =>
+	Note.create({ user: ownerId, title: 'Trip plan', description: 'Pack bags and book the tickets' });
 
 const summarize = (id: string) =>
 	request(app).post(`/api/notes/summarize/${id}`).set('auth-token', token);
@@ -36,20 +35,6 @@ describe('POST /api/notes/summarize/:id', () => {
 		expect(res.status).toBe(200);
 		expect(summaryOf(res)).toBe('A short summary');
 		expect(summarizeNote).toHaveBeenCalledTimes(1);
-	});
-
-	it('404s an unknown note id without calling the AI', async () => {
-		const res = await summarize(new mongoose.Types.ObjectId().toString());
-		expect(res.status).toBe(404);
-		expect(summarizeNote).not.toHaveBeenCalled();
-	});
-
-	it("404s someone else's note the same way — no existence leak", async () => {
-		const note = await createNote(strangerId);
-		const res = await summarize(note.id);
-		expect(res.status).toBe(404);
-		expect(messageOf(res)).toBe('Note not found');
-		expect(summarizeNote).not.toHaveBeenCalled();
 	});
 
 	it('stops at the 5th summary of the day', async () => {

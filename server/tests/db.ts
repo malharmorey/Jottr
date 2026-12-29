@@ -1,11 +1,10 @@
-import { MongoMemoryServer } from 'mongodb-memory-server';
+import { randomUUID } from 'node:crypto';
 import mongoose from 'mongoose';
-
-let mongod: MongoMemoryServer | undefined;
+import { inject } from 'vitest';
 
 export const connectTestDb = async () => {
-	mongod = await MongoMemoryServer.create();
-	await mongoose.connect(mongod.getUri());
+	// Its own database for each test file
+	await mongoose.connect(inject('mongoUri'), { dbName: randomUUID() });
 	// build the declared indexes (SummaryUsage's unique {user, day} guards the quota)
 	await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
 };
@@ -16,7 +15,4 @@ export const clearTestDb = async () => {
 	);
 };
 
-export const disconnectTestDb = async () => {
-	await mongoose.disconnect();
-	await mongod?.stop();
-};
+export const disconnectTestDb = () => mongoose.disconnect();

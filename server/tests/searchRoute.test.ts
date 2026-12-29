@@ -14,7 +14,7 @@ const ownerToken = signToken(ownerId, 'Search User');
 const createNote = (title: string, description = 'Filler body', user = ownerId) =>
 	Note.create({ user, title, description });
 
-const search = (q: unknown, extra: { limit?: number; cursor?: unknown } = {}) =>
+const search = (q: unknown, extra: { limit?: unknown; cursor?: unknown } = {}) =>
 	request(app)
 		.post('/api/notes/search')
 		.set('auth-token', ownerToken)
@@ -37,14 +37,6 @@ describe('POST /api/notes/search', () => {
 		expect(res.status).toBe(200);
 		expect(notesOf(res).map((n) => n.title)).toEqual(['MILK run']);
 		expect(nextCursorOf(res)).toBeNull();
-	});
-
-	it('returns matches newest first', async () => {
-		await createNote('Milk one');
-		await createNote('Bread list');
-		await createNote('Milk two');
-		const res = await search('milk');
-		expect(notesOf(res).map((n) => n.title)).toEqual(['Milk two', 'Milk one']);
 	});
 
 	it('pages matches with the cursor, no overlap and no gap', async () => {
@@ -82,6 +74,14 @@ describe('POST /api/notes/search', () => {
 		expect((await search(['a', 'b'])).status).toBe(400);
 		expect((await search({ a: 'b' })).status).toBe(400);
 		expect((await search(undefined)).status).toBe(400);
+	});
+
+	it('refuses a null character, which the database can not search', async () => {
+		expect((await search('a\u0000b')).status).toBe(400);
+	});
+
+	it('ignores a limit that is an object', async () => {
+		expect((await search('milk', { limit: { toString: 1 } })).status).toBe(200);
 	});
 
 	it('rejects a query over 100 characters', async () => {

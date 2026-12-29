@@ -21,16 +21,21 @@ const luhnValid = (digits: string): boolean => {
 	return sum % 10 === 0;
 };
 
+// Letters of all languages
+const L = '\\p{L}\\p{M}\\p{N}_';
+const EMAIL_OR_WORD = new RegExp(`[${L}][${L}.+-]*(@[${L}-]+\\.[${L}.-]*[${L}])?`, 'gu');
+
 const redactPII = (text = ''): string =>
 	text
-		// Matches each word once, so the time stays short for each text
-		.replace(/\w[\w.+-]*(@[\w-]+\.[\w.-]*\w)?/g, (match, domain: string | undefined) =>
+		// Matches each word one time, so the time stays short for each text
+		.replace(EMAIL_OR_WORD, (match, domain: string | undefined) =>
 			domain ? '[EMAIL ADDRESS]' : match
 		)
 		.replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[SSN]')
-		.replace(/\b\d(?:[ -]?\d){12,15}\b/g, (match) =>
+		.replace(/\b\d(?:[\s.-]?\d){12,15}\b/g, (match) =>
 			luhnValid(match.replace(/\D/g, '')) ? '[CARD NUMBER]' : match
 		)
+		.replace(/\b\d{3}\.\d{3}\.\d{4}\b/g, '[PHONE NUMBER]')
 		.replace(/\(?\+?\d[\d\s()-]{6,}\d/g, (match) => {
 			const digits = match.replace(/\D/g, '');
 			const looksLikePhone = digits.length >= 7 && digits.length <= 15 && /[\s()+-]/.test(match);

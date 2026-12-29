@@ -65,7 +65,7 @@ describe('note limits', () => {
 	});
 
 	it('does not count the notes of other users', async () => {
-		await seed(60, 1, new mongoose.Types.ObjectId());
+		await seed(1000, 1, new mongoose.Types.ObjectId());
 		expect((await addNote()).status).toBe(200);
 	});
 
