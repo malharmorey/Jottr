@@ -25,7 +25,13 @@ const luhnValid = (digits: string): boolean => {
 const L = '\\p{L}\\p{M}\\p{N}_';
 const EMAIL_OR_WORD = new RegExp(`[${L}][${L}.+-]*(@[${L}-]+\\.[${L}.-]*[${L}])?`, 'gu');
 
-const redactPII = (text = ''): string =>
+const YEAR = '(?:19|20)\\d{2}';
+const DAY_OR_MONTH = '(?:0?[1-9]|[12]\\d|3[01])';
+const DATE = new RegExp(
+	`(?<![\\w@.+-])(${YEAR}-(?:0?[1-9]|1[0-2])-${DAY_OR_MONTH}|${DAY_OR_MONTH}-${DAY_OR_MONTH}-${YEAR})(?![\\w@-])`
+);
+
+const redactPart = (text: string): string =>
 	text
 		// Matches each word one time, so the time stays short for each text
 		.replace(EMAIL_OR_WORD, (match, domain: string | undefined) =>
@@ -42,6 +48,13 @@ const redactPII = (text = ''): string =>
 			return looksLikePhone ? '[PHONE NUMBER]' : match;
 		})
 		.replace(/\b\d{9,}\b/g, '[NUMBER]');
+
+// A date looks like a phone number, so each second part, a date, stays as it is
+const redactPII = (text = ''): string =>
+	text
+		.split(DATE)
+		.map((part, index) => (index % 2 ? part : redactPart(part)))
+		.join('');
 
 const LABEL_WORDS: Record<string, string> = {
 	'[EMAIL ADDRESS]': 'an email address',

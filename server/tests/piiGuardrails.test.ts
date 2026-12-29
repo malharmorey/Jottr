@@ -26,6 +26,23 @@ describe('redactPII', () => {
 		expect(redactPII(`it is ${text} ok`)).toBe(`it is ${label} ok`);
 	});
 
+	it.each([
+		'on 2026-12-29',
+		'2026-12-29 10:30 meeting',
+		'29-12-2026 to 02-01-2027',
+		'2026-12-29 2026-12-30 2026-12-31',
+	])('keeps the dates in %s', (text) => {
+		expect(redactPII(text)).toBe(text);
+	});
+
+	it.each([
+		['2026-12-29@mail.com', '[EMAIL ADDRESS]'],
+		['+91 2026-12-2999', '[PHONE NUMBER]'],
+		['2026-13-45', '[PHONE NUMBER]'],
+	])('still hides %s, which only looks like a date', (text, label) => {
+		expect(redactPII(text)).toBe(label);
+	});
+
 	it.each(['pi is 3.14159265', 'server 192.168.100.200', 'version 10.2.3456'])(
 		'leaves %s alone',
 		(text) => {
