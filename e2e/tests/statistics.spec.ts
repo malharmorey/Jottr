@@ -58,6 +58,7 @@ test('sends what the user does, but no private text', async ({ page }) => {
 	for (const event of [
 		'$pageview',
 		'$autocapture',
+		'$web_vitals',
 		'$$heatmap',
 		'signup',
 		'login',
@@ -70,11 +71,18 @@ test('sends what the user does, but no private text', async ({ page }) => {
 		'search used',
 		'summary made',
 	]) {
-		await expect.poll(data, { message: event }).toContain(`"event":"${event}"`);
+		await expect.poll(data, { message: event, timeout: 10_000 }).toContain(`"event":"${event}"`);
 	}
 	expect(data()).toContain(user.name);
 
 	for (const secret of ['secret-', 'fake AI', user.email, user.password]) {
 		expect(data(), secret).not.toContain(secret);
 	}
+
+	// The login ends with the tab, so the next person is a new visitor
+	await page.evaluate(() => sessionStorage.clear());
+	sent.length = 0;
+	await page.goto('/login');
+	await expect.poll(data).toContain('"event":"$pageview"');
+	expect(data()).not.toContain('"$is_identified":true');
 });

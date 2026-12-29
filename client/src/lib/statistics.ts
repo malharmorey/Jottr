@@ -31,6 +31,7 @@ type Client = Awaited<ReturnType<typeof start>>;
 
 // Only the live build has these settings, so tests and local work send nothing
 const client = host && token ? start(token, host) : undefined;
+client?.catch(() => {});
 
 const send = (action: (posthog: Client) => void) => {
 	// statistics must never break the app
