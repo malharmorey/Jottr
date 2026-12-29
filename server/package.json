@@ -41,8 +41,8 @@
 	},
 	"scripts": {
 		"typecheck:any": "type-coverage -p tsconfig.app.json --at-least 99.8 --detail && type-coverage -p tsconfig.test.json --at-least 99.8 --detail",
-		"build": "tsc -p tsconfig.build.json",
-		"typecheck": "npm run build && tsc -b && npm run typecheck:any",
+		"build": "tsc -p tsconfig.app.json && vite build",
+		"typecheck": "tsc -b && npm run typecheck:any",
 		"test": "vitest",
 		"test:run": "vitest run",
 		"coverage": "vitest run --coverage"

@@ -5,5 +5,5 @@
 		"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo"
 	},
 	"include": ["*.ts", "lib", "middleware", "models", "routes"],
-	"exclude": ["vitest.config.ts"]
+	"exclude": ["vite.config.ts", "vitest.config.ts"]
 }
