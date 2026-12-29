@@ -7,13 +7,11 @@ describe('CharCounter', () => {
 		expect(screen.getByText('5/200')).toBeInTheDocument();
 	});
 
-	it('stays the muted colour with plenty of room left', () => {
-		render(<CharCounter value='hi' max={200} />);
-		expect(screen.getByText('2/200')).toHaveClass('text-[#f8f9fa]');
-	});
-
-	it('turns red within 20 characters of the max', () => {
-		render(<CharCounter value={'x'.repeat(185)} max={200} />);
-		expect(screen.getByText('185/200')).toHaveClass('text-[#dc3545]');
+	it.each([
+		[180, 'text-[#f8f9fa]'],
+		[181, 'text-[#dc3545]'],
+	])('shows %i of 200 in the right colour', (length, colour) => {
+		render(<CharCounter value={'x'.repeat(length)} max={200} />);
+		expect(screen.getByText(`${length}/200`)).toHaveClass(colour);
 	});
 });

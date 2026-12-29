@@ -21,8 +21,6 @@ const showNote = async () => {
 };
 
 describe('the time label on a note', () => {
-	afterEach(() => vi.useRealTimers());
-
 	it('moves on while the page stays open', async () => {
 		await showNote();
 		await act(() => vi.advanceTimersByTimeAsync(3 * MINUTE));

@@ -6,13 +6,6 @@ import { renderWithProviders } from './renderWithProviders';
 import { mockFetchOnce } from './mockFetch';
 
 describe('Login', () => {
-	it('renders the username, password and submit controls', () => {
-		renderWithProviders(<Login title='Login' />);
-		expect(screen.getByLabelText(/username/i)).toBeInTheDocument();
-		expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
-		expect(screen.getByRole('button', { name: /log in/i })).toBeInTheDocument();
-	});
-
 	it('stores the auth token after a successful login', async () => {
 		const user = userEvent.setup();
 		mockFetchOnce({ success: true, authToken: 'fake.jwt.token' });

@@ -4,35 +4,23 @@ import { vi } from 'vitest';
 import AiSummaryModal from '../Components/AiSummaryModal';
 import AlertToaster from '../Components/AlertToaster';
 import useAiSummaryStore from '../stores/aiSummaryStore';
-import { isRecord } from '../lib/guards';
-import { writeSummary } from '../lib/summaryCache';
 import { renderWithProviders, login } from './renderWithProviders';
 import { jsonReply, mockFetch } from './mockFetch';
 
 const openSummary = (noteId = 'n1') => act(() => useAiSummaryStore.getState().open(noteId));
 
 describe('AiSummaryModal', () => {
-	it('fetches and shows the summary, caching it in sessionStorage', async () => {
+	it('keeps the summary after a page reload and does not ask again', async () => {
 		login('Alice');
-		mockFetch({ success: true, summary: 'Milk, eggs and a reminder.' });
-		renderWithProviders(<AiSummaryModal />);
+		const fetchSpy = mockFetch({ success: true, summary: 'Milk, eggs and a reminder.' });
+		const page = renderWithProviders(<AiSummaryModal />);
 		openSummary('n1');
+		await screen.findByText('Milk, eggs and a reminder.');
 
+		page.unmount();
+		renderWithProviders(<AiSummaryModal />);
 		expect(await screen.findByText('Milk, eggs and a reminder.')).toBeInTheDocument();
-		const cached: unknown = JSON.parse(sessionStorage.getItem('summaries') ?? 'null');
-		if (!isRecord(cached)) throw new Error('There are no saved summaries');
-		expect(cached.n1).toBe('Milk, eggs and a reminder.');
-	});
-
-	it('reads a cached summary without calling the API', async () => {
-		login('Alice');
-		writeSummary('n1', 'A previously cached summary');
-		const fetchSpy = mockFetch({ success: true, summary: 'should not be used' });
-		renderWithProviders(<AiSummaryModal />);
-		openSummary('n1');
-
-		expect(await screen.findByText('A previously cached summary')).toBeInTheDocument();
-		expect(fetchSpy).not.toHaveBeenCalled();
+		expect(fetchSpy).toHaveBeenCalledTimes(1);
 	});
 
 	it('shows the error message when the summary fails', async () => {

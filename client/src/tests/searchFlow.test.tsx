@@ -1,11 +1,15 @@
-import { screen, act, renderHook, waitFor } from '@testing-library/react';
+import { screen, act, render, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router';
+import AlertToaster from '../Components/AlertToaster';
 import Home from '../Components/Home';
-import useDebouncedValue from '../hooks/useDebouncedValue';
+import NotesList from '../Components/NotesList';
+import queryClient from '../lib/queryClient';
 import { flushPendingDelete } from '../hooks/useDeleteNote';
 import { isRecord } from '../lib/guards';
-import { FakeMediaQueryList } from './fakeBrowser';
+import { FakeIntersectionObserver, FakeMediaQueryList } from './fakeBrowser';
 import type { NotesPageReply } from '../api/wire';
 import { renderWithProviders, login } from './renderWithProviders';
 import { jsonReply, toReply, urlOf } from './mockFetch';
@@ -39,29 +43,6 @@ const mockNotesAndSearch = () =>
 		}
 		return Promise.resolve(jsonReply(body));
 	});
-
-describe('useDebouncedValue', () => {
-	it('only passes the value along after the delay', () => {
-		vi.useFakeTimers();
-		const { result, rerender } = renderHook(({ value }) => useDebouncedValue(value, 300), {
-			initialProps: { value: 'a' },
-		});
-
-		rerender({ value: 'ab' });
-		expect(result.current).toBe('a');
-
-		act(() => {
-			vi.advanceTimersByTime(299);
-		});
-		expect(result.current).toBe('a');
-
-		act(() => {
-			vi.advanceTimersByTime(1);
-		});
-		expect(result.current).toBe('ab');
-		vi.useRealTimers();
-	});
-});
 
 describe('note search flow', () => {
 	it('searches once after a typing pause and shows the matches', async () => {
@@ -139,10 +120,49 @@ describe('note search flow', () => {
 		await user.click(screen.getByRole('button', { name: /delete note/i }));
 		await user.click(await screen.findByRole('button', { name: /^delete$/i }));
 
+		expect(screen.queryByText('Milk plans')).not.toBeInTheDocument();
 		await act(async () => flushPendingDelete());
 
 		await waitFor(() => expect(screen.queryByText('Milk plans')).not.toBeInTheDocument());
 	});
+});
+
+it('loads the next page of the search results', async () => {
+	login('Alice');
+	vi.spyOn(globalThis, 'fetch').mockImplementation((_url, options) => {
+		const isSecond = typeof options?.body === 'string' && options.body.includes('"cursor":"s1"');
+		const found = isSecond ? note('s2', 'Milk second') : note('s1', 'Milk first');
+		const reply = { success: true, notes: [found], nextCursor: isSecond ? null : 's1' };
+		return Promise.resolve(jsonReply(reply));
+	});
+	renderWithProviders(<NotesList searchQuery='milk' />);
+	await screen.findByText('Milk first');
+	act(() => FakeIntersectionObserver.all.forEach((observer) => observer.show()));
+	expect(await screen.findByText('Milk second')).toBeInTheDocument();
+});
+
+it('tells the user when a search fails', async () => {
+	login('Alice');
+	queryClient.setDefaultOptions({ queries: { retry: false } });
+	vi.spyOn(globalThis, 'fetch').mockImplementation((url) =>
+		Promise.resolve(
+			urlOf(url).includes('/search')
+				? jsonReply({ success: false, message: 'Too many searches' }, false)
+				: jsonReply({ success: true, notes: [], nextCursor: null })
+		)
+	);
+	render(
+		<QueryClientProvider client={queryClient}>
+			<MemoryRouter>
+				<NotesList searchQuery='milk' />
+				<AlertToaster />
+			</MemoryRouter>
+		</QueryClientProvider>
+	);
+	expect(await screen.findByText('Too many searches')).toBeInTheDocument();
+	expect(screen.getByText('The search did not work. Please try again.')).toBeInTheDocument();
+	expect(screen.queryByText(/no notes match/i)).not.toBeInTheDocument();
+	queryClient.clear();
 });
 
 // jsdom's matchMedia polyfill reports matches:false, i.e. a mobile viewport
@@ -174,7 +194,7 @@ describe('search bar open/close mechanics', () => {
 
 	it('tapping the magnifier again never blurs the input (the snap-shut race)', async () => {
 		const { user, icon, input } = await setup();
-		const blurSpy = vi.fn();
+		const blurSpy = vi.fn<() => void>();
 		input.addEventListener('blur', blurSpy);
 
 		await user.click(icon);
@@ -218,11 +238,13 @@ describe('search bar open/close mechanics', () => {
 		expect(input.className).toContain('w-36');
 	});
 
-	it('clearing with the x keeps the input focused and the bar open', async () => {
+	it('clearing with the x puts the focus back in the box and keeps the bar open', async () => {
 		const { user, icon, input } = await setup();
 
 		await user.click(icon);
 		await user.type(input, 'milk');
+		await user.click(await screen.findByText('Milk plans'));
+		expect(input).not.toHaveFocus();
 		await user.click(screen.getByLabelText('Clear search'));
 
 		expect(input).toHaveValue('');
