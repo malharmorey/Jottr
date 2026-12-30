@@ -36,6 +36,9 @@ beforeEach(() => {
 	// Vitest calls a returned function as clean-up, so this must return nothing
 	fetchMock.mockReset();
 });
+afterEach(() => {
+	vi.restoreAllMocks();
+});
 
 describe('summarizeNote with the real AI package', () => {
 	it('sends one message request and returns the text', async () => {

@@ -103,6 +103,7 @@ const summaryError = (message: string, statusCode: number) =>
 	Object.assign(new Error(message), { userMessage: message, statusCode });
 
 const summarizeNote = async ({ title, description, tag }: NoteText): Promise<string> => {
+	const signal = AbortSignal.timeout(TIME_LIMIT);
 	let message: Anthropic.Message;
 	try {
 		message = await anthropic.messages.create(
@@ -113,12 +114,11 @@ const summarizeNote = async ({ title, description, tag }: NoteText): Promise<str
 				system: INSTRUCTIONS,
 				messages: [{ role: 'user', content: buildPrompt({ title, description, tag }) }],
 			},
-			{ signal: AbortSignal.timeout(TIME_LIMIT) }
+			{ signal }
 		);
 	} catch (err) {
 		const status = statusOf(err) ?? 0;
-		const noAnswer =
-			err instanceof Anthropic.APIConnectionError || err instanceof Anthropic.APIUserAbortError;
+		const noAnswer = signal.aborted || err instanceof Anthropic.APIConnectionError;
 		if (noAnswer || status === 429 || status >= 500) {
 			throw summaryError('The AI service is busy right now, please try again in a minute', 503);
 		}
