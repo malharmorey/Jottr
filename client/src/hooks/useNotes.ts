@@ -3,12 +3,14 @@ import type { Note, NotesPage } from '../api/notes';
 import { LoginEndedError } from '../api/request';
 import { notesQuery } from './notesQuery';
 import useAuth from './useAuth';
+import useListViewStore from '../stores/listViewStore';
 import usePendingDeleteStore from '../stores/pendingDeleteStore';
 
 const useNotesQuery = (select: (data: InfiniteData<NotesPage, string | null>) => Note[]) => {
 	const { userId, isLoggedIn } = useAuth();
+	const sort = useListViewStore((state) => state.sort);
 	return useInfiniteQuery({
-		...notesQuery(userId),
+		...notesQuery(userId, sort),
 		enabled: isLoggedIn,
 		select,
 		throwOnError: (error, query) => !query.state.data && !(error instanceof LoginEndedError),

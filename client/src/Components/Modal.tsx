@@ -22,7 +22,7 @@ function Modal({ open, onOpenChange, title, children, footer, size = 'lg' }: Mod
 					aria-describedby={undefined}
 					className={`modalContent fixed left-1/2 top-1/2 z-1055 flex max-h-[calc(100vh-3.5rem)] w-[calc(100%-2rem)] ${maxWidth} flex-col overflow-hidden rounded-lg border border-frost-border bg-frost shadow-edge text-white backdrop-blur-[7px] backdrop-saturate-191`}
 				>
-					<div className='flex items-center justify-between border-b border-[rgba(255,255,255,0.15)] p-4'>
+					<div className='flex items-center justify-between border-b border-white/15 p-4'>
 						<Dialog.Title className='font-secondary text-[1.25rem] font-semibold'>
 							{title}
 						</Dialog.Title>
@@ -35,7 +35,7 @@ function Modal({ open, onOpenChange, title, children, footer, size = 'lg' }: Mod
 					</div>
 					<div className='overflow-y-auto p-4'>{children}</div>
 					{footer && (
-						<div className='flex items-center justify-end gap-2 border-t border-[rgba(255,255,255,0.15)] p-4'>
+						<div className='flex items-center justify-end gap-2 border-t border-white/15 p-4'>
 							{footer}
 						</div>
 					)}

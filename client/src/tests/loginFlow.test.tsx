@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import AlertToaster from '../Components/AlertToaster';
 import { followOtherTabs, meQuery } from '../lib/login';
@@ -81,6 +81,7 @@ beforeEach(() => {
 	});
 	vi.spyOn(console, 'error').mockImplementation(() => {});
 });
+afterEach(() => onlineManager.setOnline(true));
 const returning = () => localStorage.setItem('user', 'id-Alice');
 
 describe('the start of the app', () => {
@@ -244,6 +245,62 @@ describe('login and logout', () => {
 	});
 });
 
+describe('a new note that the server does not save', () => {
+	it.each([
+		[
+			'too many changes',
+			() => new Response('{"message":"Slow down"}', { status: 429 }),
+			'Slow down',
+		],
+		[
+			'no network',
+			() => Promise.reject(new TypeError('Failed to fetch')),
+			'Unable to add your note',
+		],
+	])('comes back with its text: %s', async (_case, answer, message) => {
+		returning();
+		answers['notes/addnote'] = answer;
+		const { user } = open('/');
+		await writeNote(user, 'My long note');
+		await user.click(screen.getByRole('button', { name: 'Save' }));
+		expect(await screen.findByText(message)).toBeInTheDocument();
+		expect(screen.getByLabelText('Title:')).toHaveValue('My long note');
+		expect(screen.getByLabelText('Note:')).toHaveValue('A long text');
+	});
+
+	it('comes back after the user closes the other open note', async () => {
+		returning();
+		const saves = [Promise.withResolvers<Response>(), Promise.withResolvers<Response>()];
+		let next = 0;
+		answers['notes/addnote'] = () => saves[next++]?.promise ?? never();
+		const { user } = open('/');
+		for (const title of ['First note', 'Second note']) {
+			await writeNote(user, title);
+			await user.click(screen.getByRole('button', { name: 'Save' }));
+		}
+		await writeNote(user, 'Third note');
+		await act(async () => {
+			for (const save of saves) save.resolve(new Response('', { status: 502 }));
+		});
+		for (const title of ['Third note', 'First note', 'Second note']) {
+			expect(await screen.findByLabelText('Title:')).toHaveValue(title);
+			await user.keyboard('{Escape}');
+		}
+		await waitFor(() => expect(screen.queryByLabelText('Title:')).not.toBeInTheDocument());
+	});
+
+	it('does not wait in silence when the computer is offline', async () => {
+		returning();
+		const { user } = open('/');
+		await writeNote(user, 'My long note');
+		answers['notes/addnote'] = () => Promise.reject(new TypeError('Failed to fetch'));
+		act(() => onlineManager.setOnline(false));
+		await user.click(screen.getByRole('button', { name: 'Save' }));
+		expect(await screen.findByText('Unable to add your note')).toBeInTheDocument();
+		expect(screen.getByLabelText('Title:')).toHaveValue('My long note');
+	});
+});
+
 describe('a login that ended', () => {
 	it('leads to the login page, not to the error page', async () => {
 		returning();
@@ -397,6 +454,12 @@ describe('a reply that comes after the logout', () => {
 		await fillLogin(user);
 		await screen.findByText('Bobs list');
 		expect(screen.queryByLabelText('Title:')).not.toBeInTheDocument();
+	});
+
+	it('for a changed note: does not open the note on the login page', async () => {
+		const { answer } = await logOutDuring('notes/updatenote', saveChange);
+		await answer(ended());
+		expect(screen.queryByText(/your unsaved note is safe/i)).not.toBeInTheDocument();
 	});
 
 	it('for a changed note: brings no old notes back', async () => {

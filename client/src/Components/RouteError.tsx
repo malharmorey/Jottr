@@ -31,10 +31,10 @@ const RouteError = () => {
 			<div className='frost w-full max-w-lg text-center'>
 				<div className='px-6 py-8'>
 					<img className='mx-auto mb-4 block w-full max-w-2xs' src={astronaut} alt='' />
-					<h2 className='mb-[0.6rem] font-primary text-[2rem] font-bold max-[500px]:text-[1.6rem]'>
+					<h2 className='mb-[0.6rem] font-primary text-[2rem] font-bold max-phone:text-[1.6rem]'>
 						{heading}
 					</h2>
-					<p className='mb-6 font-secondary text-[1.1rem] max-[500px]:text-[1.05rem]'>{message}</p>
+					<p className='mb-6 font-secondary text-[1.1rem] max-phone:text-[1.05rem]'>{message}</p>
 					<Link
 						to='/'
 						// a new load also gets files and notes that failed before

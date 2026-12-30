@@ -4,9 +4,9 @@ import { faRotateLeft, faXmark } from '@fortawesome/free-solid-svg-icons';
 import Icon from './Icon';
 
 const toastStyles = {
-	success: 'bg-[#e7f6ec] border-[#bfe3cb] text-[#1a6b3c]',
-	danger: 'bg-[#fdeaea] border-[#f3c2c2] text-[#9b2c2c]',
-	warning: 'bg-[#fdf4e3] border-[#f0dca8] text-[#8a5a00]',
+	success: 'bg-success-bg border-success-border text-success-text',
+	danger: 'bg-danger-bg border-danger-border text-danger-text',
+	warning: 'bg-warning-bg border-warning-border text-warning-text',
 };
 
 const AlertToaster = () => {
@@ -35,7 +35,7 @@ const AlertToaster = () => {
 				{shown.onUndo && (
 					<button
 						type='button'
-						className='inline-flex shrink-0 items-center rounded border-none bg-[#8a5a00] px-2 py-1 text-[0.875rem] font-semibold text-[#fdf4e3] hover:opacity-90'
+						className='inline-flex shrink-0 items-center rounded border-none bg-warning-text px-2 py-1 text-[0.875rem] font-semibold text-warning-bg hover:opacity-90'
 						onClick={shown.onUndo}
 					>
 						<Icon icon={faRotateLeft} className='mr-1' />

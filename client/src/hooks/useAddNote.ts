@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { addNote, type NoteFields } from '../api/notes';
 import { LoginEndedError } from '../api/request';
-import { notesQuery } from './notesQuery';
+import { notesQuery, reloadNotes } from './notesQuery';
 import useAuth from './useAuth';
 import { isOwner } from '../lib/login';
 import { track } from '../lib/statistics';
@@ -16,6 +16,8 @@ export const useAddNote = () => {
 
 	return useMutation({
 		mutationFn: (newNote: NoteFields) => addNote(newNote),
+		// Without this, an offline save waits in silence instead of showing an error
+		networkMode: 'always',
 		onMutate: () => {
 			void flushPendingDelete();
 			return { userId };
@@ -35,13 +37,13 @@ export const useAddNote = () => {
 			track('note created');
 		},
 		onError: (error, draft, context) => {
-			if (error instanceof LoginEndedError) {
-				if (!context || !isOwner(context.userId)) return;
+			if (context && isOwner(context.userId)) {
 				useNoteModalStore.getState().reopen({ mode: 'add', original: null, draft });
-			} else showAlert(error.message, 'danger');
+			}
+			if (!(error instanceof LoginEndedError)) showAlert(error.message, 'danger');
 		},
 		onSettled: () => {
-			void queryClient.invalidateQueries({ queryKey: ['notes'] });
+			reloadNotes(queryClient);
 		},
 	});
 };

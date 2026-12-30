@@ -30,6 +30,7 @@ const NotesSchema = new Schema({
 });
 
 NotesSchema.index({ user: 1, _id: -1 });
+NotesSchema.index({ user: 1, date: -1, _id: -1 });
 
 export type NoteDocument = HydratedDocument<InferSchemaType<typeof NotesSchema>>;
 

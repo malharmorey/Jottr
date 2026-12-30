@@ -1,5 +1,6 @@
 import { parseAddedNote, parseNothing, parseNotesPage, parseSummary } from './parse';
 import { request } from './request';
+import type { Sort } from '../stores/listViewStore';
 
 export type { Note, NotesPage } from './parse';
 
@@ -10,21 +11,21 @@ const headers = { 'Content-Type': 'application/json' };
 const tooLong =
 	'This note is too long. Notes in Hindi and similar scripts can have about 6,000 characters.';
 
-export const getNotes = (cursor: string | null) =>
+export const getNotes = (cursor: string | null, sort: Sort = 'edited') =>
 	request(
-		`/api/notes/getallnotes?limit=20${cursor ? `&cursor=${cursor}` : ''}`,
+		`/api/notes/getallnotes?limit=20&sort=${sort}${cursor ? `&cursor=${cursor}` : ''}`,
 		{ method: 'GET', headers },
 		parseNotesPage,
 		{ fallback: 'Unable to load your notes', tooLong }
 	);
 
-export const searchNotes = (q: string, cursor: string | null) =>
+export const searchNotes = (q: string, cursor: string | null, sort: Sort) =>
 	request(
 		`/api/notes/search`,
 		{
 			method: 'POST',
 			headers,
-			body: JSON.stringify({ q, limit: 20, cursor }),
+			body: JSON.stringify({ q, limit: 20, sort, cursor }),
 		},
 		parseNotesPage,
 		{ fallback: 'Unable to search your notes', tooLong }

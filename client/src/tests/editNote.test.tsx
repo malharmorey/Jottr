@@ -36,7 +36,7 @@ const changeTitle = async (user: UserEvent, title: string) => {
 };
 
 describe('edit note', () => {
-	it('shows the new text at once, and the old text again when the update fails', async () => {
+	it('shows the new text at once, and after a failed update the old text and the open note', async () => {
 		const user = userEvent.setup();
 		login('Alice');
 		const update = Promise.withResolvers<Response>();
@@ -57,7 +57,9 @@ describe('edit note', () => {
 
 		update.resolve(jsonReply({ success: false, message: 'Update failed' }, false));
 		expect(await screen.findByText('Update failed')).toBeInTheDocument();
-		expect(screen.getByRole('heading', { name: 'Title one' })).toBeInTheDocument();
+		// the open note hides the list from screen readers
+		expect(screen.getByRole('heading', { name: 'Title one', hidden: true })).toBeInTheDocument();
+		expect(screen.getByLabelText('Title:')).toHaveValue('A doomed edit');
 		expect(screen.queryByText('A doomed edit')).not.toBeInTheDocument();
 	});
 

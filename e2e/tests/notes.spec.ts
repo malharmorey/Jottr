@@ -57,3 +57,37 @@ test('deletes the note after the undo window', async ({ home }) => {
 	await home.reload();
 	await expect(home.getByText(/nothing in here/i)).toBeVisible();
 });
+
+test('sorts, groups, and shortens notes, and remembers the choice', async ({ home }) => {
+	await addNote(home, 'Trip plan', 'Pack the bags. '.repeat(40));
+	await addNote(home, 'Milk list', 'Milk and eggs');
+	const titles = home.getByRole('heading', { level: 4 });
+	await expect(titles).toHaveText(['Milk list', 'Trip plan']);
+
+	const text = home.getByText('Pack the bags.');
+	const height = async () => (await text.boundingBox())?.height ?? 0;
+	const short = await height();
+	const lineHeight = await text.evaluate((node) => parseFloat(getComputedStyle(node).lineHeight));
+	expect(Math.round(short / lineHeight)).toBe(3);
+	await home.getByRole('button', { name: 'Show more' }).click();
+	await expect.poll(height).toBeGreaterThan(short * 1.5);
+	await home.getByRole('button', { name: 'Show less' }).click();
+	await expect.poll(height).toBe(short);
+
+	await home.getByRole('button', { name: 'Edit note' }).last().click();
+	const dialog = home.getByRole('dialog', { name: 'Edit Note' });
+	await dialog.getByLabel('Title:').fill('Trip plan for May');
+	await dialog.getByRole('button', { name: 'Save' }).click();
+	await expect(titles).toHaveText(['Trip plan for May', 'Milk list']);
+
+	await home.getByRole('button', { name: 'Sort notes' }).click();
+	await home.getByRole('menuitemradio', { name: 'Date added' }).click();
+	await home.getByRole('menuitemradio', { name: 'Year' }).click();
+	await home.keyboard.press('Escape');
+	await expect(titles).toHaveText(['Milk list', 'Trip plan for May']);
+	await expect(home.getByRole('heading', { level: 3 })).toHaveText(/^20\d\d$/);
+
+	await home.reload();
+	await expect(titles).toHaveText(['Milk list', 'Trip plan for May']);
+	await expect(home.getByRole('heading', { level: 3 })).toHaveText(/^20\d\d$/);
+});

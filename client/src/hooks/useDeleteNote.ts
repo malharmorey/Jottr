@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { deleteNote } from '../api/notes';
 import { LoginEndedError } from '../api/request';
-import { notesQuery } from './notesQuery';
+import { notesQuery, reloadNotes } from './notesQuery';
 import useAuth from './useAuth';
 import { endLogin } from '../lib/login';
 import { track } from '../lib/statistics';
@@ -30,7 +30,7 @@ export const useDeleteNote = () => {
 						}
 					: old
 			);
-			void queryClient.invalidateQueries({ queryKey: ['notes'] });
+			reloadNotes(queryClient);
 			return true;
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);

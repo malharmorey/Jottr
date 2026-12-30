@@ -55,7 +55,7 @@ const removePrivateData = (client: QueryClient, nextUserId?: string) => {
 const rememberUser = (client: QueryClient, user: User) => {
 	if (!isOwner(user.id)) {
 		removePrivateData(client, user.id);
-		useNoteModalStore.getState().close();
+		useNoteModalStore.getState().clear();
 	}
 	sessionStorage.setItem(OWNER, user.id);
 	localStorage.setItem(HINT, user.id);
@@ -89,7 +89,7 @@ export const endLogin = (client: QueryClient, message?: string) => {
 };
 
 export const logOut = (client: QueryClient) => {
-	useNoteModalStore.getState().close();
+	useNoteModalStore.getState().clear();
 	sessionStorage.removeItem(OWNER);
 	endLogin(client);
 };

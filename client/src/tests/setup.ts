@@ -8,6 +8,7 @@ import useAiSummaryStore from '../stores/aiSummaryStore';
 import useConfirmDeleteStore from '../stores/confirmDeleteStore';
 import usePendingDeleteStore from '../stores/pendingDeleteStore';
 import useAlertStore from '../stores/alertStore';
+import useListViewStore from '../stores/listViewStore';
 import {
 	FakeAnimation,
 	FakeIntersectionObserver,
@@ -41,4 +42,5 @@ afterEach(() => {
 	useConfirmDeleteStore.setState(useConfirmDeleteStore.getInitialState(), true);
 	usePendingDeleteStore.setState(usePendingDeleteStore.getInitialState(), true);
 	useAlertStore.setState(useAlertStore.getInitialState(), true);
+	useListViewStore.setState(useListViewStore.getInitialState(), true);
 });
