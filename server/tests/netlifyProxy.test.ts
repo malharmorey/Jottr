@@ -34,6 +34,11 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
+it('counts one IPv6 network as one visitor', async () => {
+	expect(await left('2001:db8::1', '100.64.0.2', sign(claims()))).toBe(29);
+	expect(await left('2001:db8::2', '100.64.0.2', sign(claims()))).toBe(28);
+});
+
 it('counts each visitor alone when Netlify signed the request', async () => {
 	expect(await left('203.0.113.1', '100.64.0.1', sign(claims()))).toBe(29);
 	expect(await left('203.0.113.1', '100.64.0.1', sign(claims()))).toBe(28);

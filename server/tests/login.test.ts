@@ -91,7 +91,9 @@ describe('logout', () => {
 		await logIn(laptop);
 		vi.spyOn(console, 'error').mockImplementation(() => {});
 		vi.spyOn(Session, 'deleteOne').mockRejectedValue(new Error('down'));
-		expect((await laptop.post('/api/auth/logout')).status).toBe(500);
+		const res = await laptop.post('/api/auth/logout');
+		expect(res.status).toBe(500);
+		expect(cookieOf(res)).toBe('id=');
 	});
 });
 
