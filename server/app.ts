@@ -25,7 +25,7 @@ app.use(
 	cors({
 		origin: (origin, cb) => {
 			const allowed = origin === process.env.CLIENT_ORIGIN;
-			if (!allowed) console.warn(`CORS rejected origin: ${origin}`);
+			if (origin && !allowed) console.warn(`CORS rejected origin: ${origin}`);
 			cb(null, allowed);
 		},
 	})
