@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import useAlertStore from '../stores/alertStore';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faRotateLeft, faXmark } from '@fortawesome/free-solid-svg-icons';
+import Icon from './Icon';
 
 const toastStyles = {
 	success: 'bg-[#e7f6ec] border-[#bfe3cb] text-[#1a6b3c]',
@@ -38,7 +38,7 @@ const AlertToaster = () => {
 						className='inline-flex shrink-0 items-center rounded border-none bg-[#8a5a00] px-2 py-1 text-[0.875rem] font-semibold text-[#fdf4e3] hover:opacity-90'
 						onClick={shown.onUndo}
 					>
-						<FontAwesomeIcon icon={faRotateLeft} widthAuto className='mr-1' />
+						<Icon icon={faRotateLeft} className='mr-1' />
 						Undo
 					</button>
 				)}
@@ -48,7 +48,7 @@ const AlertToaster = () => {
 					aria-label='Close'
 					onClick={shown.onClose || dismissAlert}
 				>
-					<FontAwesomeIcon icon={faXmark} widthAuto />
+					<Icon icon={faXmark} />
 				</button>
 			</div>
 		</div>

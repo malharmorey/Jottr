@@ -39,7 +39,7 @@ const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 type AboutProps = { title: string };
 
 const About = ({ title }: AboutProps) => {
-	useDocumentTitle(`Jottr | ${title}`);
+	useDocumentTitle(title);
 	const [phase, setPhase] = useState<'idle' | 'loading' | 'done'>('idle');
 	const [index, setIndex] = useState(0);
 

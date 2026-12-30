@@ -1,28 +1,29 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import { NavLink } from 'react-router';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import useAuth from '../hooks/useAuth';
 import useLogout from '../hooks/useLogout';
 import { track } from '../lib/statistics';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCaretDown } from '@fortawesome/free-solid-svg-icons';
+import Icon from './Icon';
 
 const navLink =
 	'block py-2 font-secondary text-[1.05rem] font-medium text-white no-underline nav:px-3';
 
+const DESKTOP = '(min-width: 992px)';
+const readDesktop = () => window.matchMedia(DESKTOP).matches;
+const watchDesktop = (onChange: () => void) => {
+	const query = window.matchMedia(DESKTOP);
+	query.addEventListener('change', onChange);
+	return () => query.removeEventListener('change', onChange);
+};
+
 const Navbar = () => {
 	const [menuOpen, setMenuOpen] = useState(false);
 
-	const [isDesktop, setIsDesktop] = useState(() => window.matchMedia('(min-width: 992px)').matches);
+	const isDesktop = useSyncExternalStore(watchDesktop, readDesktop, () => false);
 	const { isLoggedIn, userName } = useAuth();
 	const { mutate: logOut } = useLogout();
-
-	useEffect(() => {
-		const mq = window.matchMedia('(min-width: 992px)');
-		const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
-		mq.addEventListener('change', onChange);
-		return () => mq.removeEventListener('change', onChange);
-	}, []);
 
 	useEffect(() => {
 		if (!menuOpen) return;
@@ -98,7 +99,7 @@ const Navbar = () => {
 												className='ph-no-autocapture flex cursor-pointer items-center border-none bg-transparent px-0 py-2 font-secondary text-[1.05rem] font-medium text-white outline-none nav:px-3'
 											>
 												{userName ? userName : 'User'}
-												<FontAwesomeIcon icon={faCaretDown} widthAuto className='ml-2' />
+												<Icon icon={faCaretDown} className='ml-2' />
 											</button>
 										</DropdownMenu.Trigger>
 										<DropdownMenu.Portal>

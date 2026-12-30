@@ -1,0 +1,12 @@
+# Jottr
+
+> Jottr is a free web app for notes. When the user asks, AI writes a short summary of a note.
+
+- Notes are private and need an account.
+- The app works in the browser on phones and computers.
+
+## Pages
+
+- [About](https://jottr.app/about): what Jottr does, with an example
+- [Sign up](https://jottr.app/signup): make a free account
+- [Log in](https://jottr.app/login): open your notes

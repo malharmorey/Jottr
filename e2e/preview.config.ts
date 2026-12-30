@@ -1,4 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { join } from 'node:path';
 import { API_URL, STATISTICS_URL } from './ports.ts';
 
 const LIVE_STATISTICS = 'https://eu.i.posthog.com';
@@ -17,5 +19,26 @@ const readSiteHeaders = () => {
 	return headers;
 };
 
+type Handler = (request: IncomingMessage, response: ServerResponse, next: () => void) => void;
+type PreviewServer = { config: { root: string }; middlewares: { use: (handler: Handler) => void } };
+
+// The live site also sends 404.html when an address has no file
+const notFoundPage = {
+	name: 'not-found-page',
+	configurePreviewServer: (server: PreviewServer) => () => {
+		const folder = join(server.config.root, 'dist');
+		server.middlewares.use((request, response, next) => {
+			const { pathname } = new URL(request.url ?? '/', 'http://localhost');
+			if (existsSync(join(folder, pathname))) return next();
+			response.writeHead(404, { 'Content-Type': 'text/html' });
+			response.end(readFileSync(join(folder, '404.html')));
+		});
+	},
+};
+
 // one address for the page and the API, as on the live site
-export default { preview: { headers: readSiteHeaders(), proxy: { '/api': API_URL } } };
+export default {
+	appType: 'mpa',
+	plugins: [notFoundPage],
+	preview: { headers: readSiteHeaders(), proxy: { '/api': API_URL } },
+};

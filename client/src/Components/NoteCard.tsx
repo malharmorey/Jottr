@@ -6,9 +6,9 @@ import useAiSummaryStore from '../stores/aiSummaryStore';
 import useConfirmDeleteStore from '../stores/confirmDeleteStore';
 import Tooltip from './Tooltip';
 import pic from '../images/astronaut.webp';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons';
 import { faPenToSquare, faTrashCan } from '@fortawesome/free-regular-svg-icons';
+import Icon from './Icon';
 
 dayjs.extend(relativeTime);
 
@@ -53,12 +53,7 @@ function NoteCard({ title, description, tag, date, id, note }: NoteCardProps) {
 						aria-label='Summarize note'
 						onClick={() => id && openSummary(id)}
 					>
-						<FontAwesomeIcon
-							icon={faWandMagicSparkles}
-							size='lg'
-							widthAuto
-							className='max-[400px]:text-[21px]!'
-						/>
+						<Icon icon={faWandMagicSparkles} className='icon-lg max-[400px]:text-[21px]!' />
 					</button>
 				</Tooltip>
 				<div className='mx-[0.3rem] my-[0.8rem] px-4 py-5 max-[500px]:mx-[0.2rem] max-[500px]:my-[1.3rem] max-[400px]:mx-0 max-[400px]:my-[1.4rem]'>
@@ -91,12 +86,7 @@ function NoteCard({ title, description, tag, date, id, note }: NoteCardProps) {
 							aria-label='Edit note'
 							onClick={() => note && openEdit(note)}
 						>
-							<FontAwesomeIcon
-								icon={faPenToSquare}
-								size='lg'
-								widthAuto
-								className='max-[400px]:text-[21px]!'
-							/>
+							<Icon icon={faPenToSquare} className='icon-lg max-[400px]:text-[21px]!' />
 						</button>
 					</Tooltip>
 
@@ -107,12 +97,7 @@ function NoteCard({ title, description, tag, date, id, note }: NoteCardProps) {
 							aria-label='Delete note'
 							onClick={() => id && openConfirmDelete(id)}
 						>
-							<FontAwesomeIcon
-								icon={faTrashCan}
-								size='lg'
-								widthAuto
-								className='max-[400px]:text-[21px]!'
-							/>
+							<Icon icon={faTrashCan} className='icon-lg max-[400px]:text-[21px]!' />
 						</button>
 					</Tooltip>
 				</div>

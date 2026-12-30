@@ -1,17 +1,12 @@
-import { createBrowserRouter } from 'react-router';
+import type { DataRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import AlertToaster from './Components/AlertToaster';
 import NewVersion from './Components/NewVersion';
-import { followOtherTabs } from './lib/login';
-import { createQueryClient } from './lib/queryClient';
-import { routes } from './routes';
 
-const router = createBrowserRouter(routes);
-const queryClient = createQueryClient();
-followOtherTabs(queryClient);
+type AppProps = { queryClient: QueryClient; router: DataRouter };
 
-function App() {
+function App({ queryClient, router }: AppProps) {
 	return (
 		<QueryClientProvider client={queryClient}>
 			<AlertToaster />

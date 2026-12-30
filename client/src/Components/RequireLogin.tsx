@@ -14,7 +14,7 @@ const ToLogin = () => {
 	return <Navigate to='/login' replace />;
 };
 
-const LoadingNotes = () => {
+export const LoadingNotes = () => {
 	// Asks for the notes together with the user, not one after the other
 	usePrefetchInfiniteQuery(notesQuery(readHint() ?? ''));
 	return (

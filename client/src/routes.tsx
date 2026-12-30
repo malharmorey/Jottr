@@ -1,13 +1,10 @@
 import type { RouteObject } from 'react-router';
-import About from './Components/About';
 import AppLayout from './Components/AppLayout';
-import Home from './Components/Home';
-import Login from './Components/Login';
+import HomePage from './Components/HomePage';
 import { RequireLogin, RequireLogout } from './Components/RequireLogin';
 import RouteError from './Components/RouteError';
-import SignUp from './Components/SignUp';
-
-const title = 'Jottr | AI-powered notes';
+import { loadAbout, loadLogin, loadPage, loadSignUp } from './lib/loadPage';
+import { pages } from './lib/pages';
 
 export const routes: RouteObject[] = [
 	{
@@ -18,16 +15,39 @@ export const routes: RouteObject[] = [
 				children: [
 					{
 						element: <RequireLogin />,
-						children: [{ index: true, element: <Home title='Home' /> }],
+						children: [
+							{
+								index: true,
+								element: <HomePage />,
+							},
+						],
 					},
 					{
 						element: <RequireLogout />,
 						children: [
-							{ path: 'login', element: <Login title={title} /> },
-							{ path: 'signup', element: <SignUp title={title} /> },
+							{
+								path: 'login',
+								lazy: async () => {
+									const { default: Login } = await loadPage(loadLogin);
+									return { element: <Login title={pages['/login'].title} /> };
+								},
+							},
+							{
+								path: 'signup',
+								lazy: async () => {
+									const { default: SignUp } = await loadPage(loadSignUp);
+									return { element: <SignUp title={pages['/signup'].title} /> };
+								},
+							},
 						],
 					},
-					{ path: 'about', element: <About title='About' /> },
+					{
+						path: 'about',
+						lazy: async () => {
+							const { default: About } = await loadPage(loadAbout);
+							return { element: <About title={pages['/about'].title} /> };
+						},
+					},
 					{ path: '*', element: <RouteError /> },
 				],
 			},
