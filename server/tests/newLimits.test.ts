@@ -92,3 +92,15 @@ it('counts a signup also when the visitor closes the connection early', async ()
 	await new Promise((resolve) => server.close(resolve));
 	expect(await accounts()).toBe(5);
 });
+
+it('does not believe a visitor address without the proxy secret', async () => {
+	const left = async (visitor: string) => {
+		const res = await request(app)
+			.post('/api/notes/search')
+			.set('X-Forwarded-For', '203.0.113.77')
+			.set('X-Nf-Client-Connection-Ip', visitor);
+		return /remaining=(\d+)/.exec(String(res.headers['ratelimit']))?.[1];
+	};
+	expect(await left('198.51.100.1')).toBe('29');
+	expect(await left('198.51.100.2')).toBe('28');
+});

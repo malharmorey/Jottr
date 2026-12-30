@@ -111,7 +111,7 @@ In the root, `npm run lint` checks all code with Oxlint, and `npm test --prefix 
 ## Deployment
 
 - **Client** → Netlify. Build `npm run build`, publish `dist/`, Node 26. The rules for pages and for `/api` are in `netlify.toml`.
-- **API** → Google Cloud Run, with the runtime environment variables above set on the service.
+- **API** → Google Cloud Run, with the runtime environment variables above set on the service. Set the same `PROXY_SECRET` in Netlify and on the service. Local work does not need it.
 - **Data** → MongoDB Atlas.
 
 ## License

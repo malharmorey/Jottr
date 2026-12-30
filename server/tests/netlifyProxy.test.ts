@@ -53,6 +53,7 @@ it.each<[string, () => string | undefined]>([
 	['a wrong secret', () => sign(claims(), 'other')],
 	['changed content', () => sign(claims()).replace(/\.[^.]+\./, `.${encode(claims())}x.`)],
 	['no algorithm', () => `${encode({ alg: 'none' })}.${encode(claims())}.`],
+	['a short signature', () => sign(claims()).slice(0, -4)],
 	['two parts', () => sign(claims()).split('.').slice(0, 2).join('.')],
 	['a very long text', () => 'a'.repeat(5000)],
 	['content that is only a text', () => sign('x')],
