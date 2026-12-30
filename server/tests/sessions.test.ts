@@ -100,6 +100,13 @@ describe('a login', () => {
 		expect(await findSession(otherToken)).toBe(other);
 	});
 
+	it('is found fast by user', () => {
+		expect(Session.schema.indexes()).toContainEqual([
+			{ user: 1, expiresAt: -1 },
+			expect.anything(),
+		]);
+	});
+
 	it('is deleted by the database after its end', () => {
 		expect(Session.schema.indexes()).toContainEqual([
 			{ expiresAt: 1 },

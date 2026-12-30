@@ -2,8 +2,9 @@ import Anthropic from '@anthropic-ai/sdk';
 import { statusOf } from './errors.ts';
 
 const MODEL = 'claude-haiku-5-5';
-// Netlify stops a request after 26 seconds, so two tries must fit into that time
-const anthropic = new Anthropic({ timeout: 10_000, maxRetries: 1 });
+// Netlify stops a request after 26 seconds
+const TIME_LIMIT = 24_000;
+const anthropic = new Anthropic({ timeout: 20_000, maxRetries: 1 });
 
 const luhnValid = (digits: string): boolean => {
 	let sum = 0;
@@ -104,16 +105,21 @@ const summaryError = (message: string, statusCode: number) =>
 const summarizeNote = async ({ title, description, tag }: NoteText): Promise<string> => {
 	let message: Anthropic.Message;
 	try {
-		message = await anthropic.messages.create({
-			model: MODEL,
-			max_tokens: 300,
-			thinking: { type: 'disabled' },
-			system: INSTRUCTIONS,
-			messages: [{ role: 'user', content: buildPrompt({ title, description, tag }) }],
-		});
+		message = await anthropic.messages.create(
+			{
+				model: MODEL,
+				max_tokens: 300,
+				thinking: { type: 'disabled' },
+				system: INSTRUCTIONS,
+				messages: [{ role: 'user', content: buildPrompt({ title, description, tag }) }],
+			},
+			{ signal: AbortSignal.timeout(TIME_LIMIT) }
+		);
 	} catch (err) {
 		const status = statusOf(err) ?? 0;
-		if (err instanceof Anthropic.APIConnectionError || status === 429 || status >= 500) {
+		const noAnswer =
+			err instanceof Anthropic.APIConnectionError || err instanceof Anthropic.APIUserAbortError;
+		if (noAnswer || status === 429 || status >= 500) {
 			throw summaryError('The AI service is busy right now, please try again in a minute', 503);
 		}
 		throw err;

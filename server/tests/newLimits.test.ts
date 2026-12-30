@@ -32,6 +32,10 @@ it('slows down many wrong passwords for one account, but never locks it', async 
 		});
 		return { status, slow: performance.now() - start > 1900 };
 	};
+	// good logins never count
+	for (let i = 0; i < 11; i++) {
+		expect(await login('asha@jottr.app', 'Correct@123')).toEqual({ status: 200, slow: false });
+	}
 	for (let i = 0; i < 10; i++) {
 		expect(await login('asha@jottr.app', 'Wrong@123')).toEqual({ status: 400, slow: false });
 	}
@@ -47,15 +51,17 @@ it('slows down many wrong passwords for one account, but never locks it', async 
 
 it('stops a user after 30 changes in a minute, but not other users', async () => {
 	const id = new mongoose.Types.ObjectId().toString();
-	const change = (user: string, method: 'patch' | 'delete') => {
-		const path = method === 'patch' ? 'updatenote' : 'deletenote';
+	const change = (user: string, method: 'patch' | 'put' | 'delete') => {
+		const path = method === 'delete' ? 'deletenote' : 'updatenote';
 		return request(app)
 			[method](`/api/notes/${path}/${id}`)
 			.set('auth-token', signToken(user, 'Asha'))
-			.send({ title: 'New title' });
+			.send({ title: 'New title', description: 'New text' });
 	};
-	for (let i = 0; i < 30; i++) {
-		expect((await change('a'.repeat(24), i % 2 ? 'patch' : 'delete')).status).toBe(404);
+	for (let i = 0; i < 10; i++) {
+		for (const method of ['patch', 'put', 'delete'] as const) {
+			expect((await change('a'.repeat(24), method)).status).toBe(404);
+		}
 	}
 	expect((await change('a'.repeat(24), 'patch')).status).toBe(429);
 	expect((await change('b'.repeat(24), 'delete')).status).toBe(404);

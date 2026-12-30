@@ -55,9 +55,20 @@ describe('summarizeNote with the real AI package', () => {
 		});
 	});
 
-	it.each([429, 500, 529])('says that the service is busy for status %i', async (status) => {
+	it.each([429, 500, 529])('tries status %i two times, then says busy', async (status) => {
 		fetchMock.mockImplementation(async () => reply(status, failure));
 		await expect(summarizeNote(note)).rejects.toMatchObject({ statusCode: 503 });
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+	});
+
+	it('says busy before Netlify stops the request, also when the AI asks for a long wait', async () => {
+		const soon = AbortSignal.timeout(50);
+		const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(soon);
+		fetchMock.mockImplementation(
+			async () => new Response('{}', { status: 429, headers: { 'retry-after': '30' } })
+		);
+		await expect(summarizeNote(note)).rejects.toMatchObject({ statusCode: 503 });
+		expect(timeout).toHaveBeenCalledWith(24_000);
 	});
 
 	it('says that the service is busy when the network fails', async () => {
