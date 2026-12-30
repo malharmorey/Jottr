@@ -1,4 +1,5 @@
-import request from 'supertest';
+import type { Test } from 'supertest';
+import request from './request.ts';
 import mongoose from 'mongoose';
 
 vi.mock('../lib/summarize.ts', () => ({ default: vi.fn<typeof summarizeNote>() }));
@@ -11,7 +12,7 @@ import { signToken } from './replies.ts';
 
 const token = signToken(new mongoose.Types.ObjectId(), 'Owner');
 const body = { title: 'New title', description: 'New description text' };
-const routes: [string, (id: string) => request.Test][] = [
+const routes: [string, (id: string) => Test][] = [
 	[
 		'update',
 		(id) => request(app).put(`/api/notes/updatenote/${id}`).set('auth-token', token).send(body),

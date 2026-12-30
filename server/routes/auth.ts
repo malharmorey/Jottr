@@ -1,16 +1,21 @@
-import express, { type Request, type Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import mongoose from 'mongoose';
 import User from '../models/User.ts';
 import { body } from 'express-validator';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { rateLimit } from 'express-rate-limit';
+import { MemoryStore, rateLimit } from 'express-rate-limit';
 import { readText } from '../lib/body.ts';
 import { requireEnv } from '../lib/env.ts';
 import { reportError } from '../lib/reportError.ts';
 import { isDuplicateKeyError } from '../lib/errors.ts';
+import { cookieFor, emptyCookie, readCookie } from '../lib/sessionCookie.ts';
+import { endSession, startSession } from '../lib/sessions.ts';
 import { formatMaxLengthError, maxLength, validate } from '../lib/validation.ts';
-import type { Failure, LoginReply, SignupReply } from '../lib/wire.ts';
+import { withUser } from '../lib/withUser.ts';
+import { visitorKey } from '../middleware/netlifyProxy.ts';
+import { LOG_IN_AGAIN, requireUser } from '../middleware/requireUser.ts';
+import type { Failure, LoginReply, LogoutReply, MeReply, SignupReply } from '../lib/wire.ts';
 
 const router = express.Router();
 
@@ -26,7 +31,7 @@ type AuthLimit = {
 	limit: number;
 	message: string;
 	skipSuccessfulRequests?: boolean;
-	skipFailedRequests?: boolean;
+	store?: MemoryStore;
 };
 
 const buildAuthLimiter = ({
@@ -34,13 +39,14 @@ const buildAuthLimiter = ({
 	limit,
 	message,
 	skipSuccessfulRequests = false,
-	skipFailedRequests = false,
+	store = new MemoryStore(),
 }: AuthLimit) =>
 	rateLimit({
 		windowMs,
 		limit,
+		keyGenerator: visitorKey,
 		skipSuccessfulRequests,
-		skipFailedRequests,
+		store,
 		standardHeaders: 'draft-7',
 		legacyHeaders: false,
 		handler: (_req, res) => {
@@ -48,11 +54,42 @@ const buildAuthLimiter = ({
 		},
 	});
 
+const signupStore = new MemoryStore();
+
 const signupLimiter = buildAuthLimiter({
 	windowMs: 24 * 60 * 60 * 1000,
 	limit: 5,
-	skipFailedRequests: true,
+	store: signupStore,
 	message: 'Daily signup limit reached, try again tomorrow',
+});
+
+// Only a signup counts, but a closed connection does not give a try back
+const giveBackFailedTry = (req: Request, res: Response, next: NextFunction) => {
+	res.on('finish', () => {
+		if (res.statusCode >= 400) void signupStore.decrement(visitorKey(req));
+	});
+	next();
+};
+
+const failedSignupLimiter = buildAuthLimiter({
+	windowMs: 15 * 60 * 1000,
+	limit: 20,
+	skipSuccessfulRequests: true,
+	message: 'Too many failed attempts, try again in 15 minutes',
+});
+
+// Slows down a guess of the password for one account, and never locks out its owner
+const accountDelay = rateLimit({
+	windowMs: 15 * 60 * 1000,
+	limit: 10,
+	keyGenerator: (req: Request<object, unknown, unknown>) =>
+		readText(req.body, 'email').toLowerCase(),
+	skipSuccessfulRequests: true,
+	standardHeaders: false,
+	legacyHeaders: false,
+	handler: (_req, _res, next) => {
+		setTimeout(() => next(), 2000);
+	},
 });
 
 const loginLimiter = buildAuthLimiter({
@@ -62,9 +99,23 @@ const loginLimiter = buildAuthLimiter({
 	message: 'Too many failed attempts, try again in 15 minutes',
 });
 
+const logIn = async (
+	req: Request<object, unknown, unknown>,
+	res: Response,
+	{ id, name }: { id: string; name: string }
+): Promise<LoginReply> => {
+	const oldToken = readCookie(req.header('cookie'));
+	if (oldToken) await endSession(oldToken);
+	res.append('Set-Cookie', cookieFor(await startSession(id)));
+	const user = { id, name };
+	return { success: true, user, authToken: jwt.sign({ user }, JWT_SECRET, { algorithm: 'HS256' }) };
+};
+
 router.post(
 	'/createUser',
+	failedSignupLimiter,
 	signupLimiter,
+	giveBackFailedTry,
 	[
 		body('name', 'Name should contain at least 4 characters')
 			.isString()
@@ -104,14 +155,7 @@ router.post(
 			const salt = await bcrypt.genSalt(10);
 			const encryptedPassword = await bcrypt.hash(password, salt);
 			const user = await User.create({ name, email, password: encryptedPassword });
-			const data = {
-				user: {
-					id: user.id,
-					name: user.name,
-				},
-			};
-			const authToken = jwt.sign(data, JWT_SECRET, { algorithm: 'HS256' });
-			res.json({ success: true, authToken, message: 'User added successfully' });
+			res.json({ ...(await logIn(req, res, user)), message: 'User added successfully' });
 		} catch (error) {
 			if (error instanceof mongoose.Error.ValidationError) {
 				const msg = formatMaxLengthError(error);
@@ -135,6 +179,7 @@ router.post(
 		body('password').isString().withMessage('Password can not be blank'),
 	],
 	validate,
+	accountDelay,
 	async (req: Request<object, unknown, unknown>, res: Response<LoginReply | Failure>) => {
 		try {
 			const email = readText(req.body, 'email');
@@ -147,19 +192,29 @@ router.post(
 					message: 'Incorrect email or password',
 				});
 			}
-			const data = {
-				user: {
-					id: user.id,
-					name: user.name,
-				},
-			};
-			const authToken = jwt.sign(data, JWT_SECRET, { algorithm: 'HS256' });
-			res.json({ success: true, authToken });
+			res.json(await logIn(req, res, user));
 		} catch (error) {
 			await reportError(error);
 			res.status(500).json({ success: false, message: 'Internal server error' });
 		}
 	}
 );
+
+router.get(
+	'/me',
+	requireUser,
+	withUser<MeReply | Failure>(async (_req, res, { id }) => {
+		const user = await User.findById(id);
+		if (!user) return res.status(401).json(LOG_IN_AGAIN);
+		res.json({ success: true, user: { id, name: user.name } });
+	})
+);
+
+router.post('/logout', async (req: Request, res: Response<LogoutReply>) => {
+	const token = readCookie(req.header('cookie'));
+	res.append('Set-Cookie', emptyCookie);
+	if (token) await endSession(token);
+	res.json({ success: true });
+});
 
 export default router;

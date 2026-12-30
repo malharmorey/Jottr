@@ -8,18 +8,24 @@ import { statusOf } from './lib/errors.ts';
 import { isRecord } from './lib/guards.ts';
 import { reportError } from './lib/reportError.ts';
 import type { Failure } from './lib/wire.ts';
+import { netlifyProxy } from './middleware/netlifyProxy.ts';
+import { sameOrigin } from './middleware/sameOrigin.ts';
 
 const app = express();
 app.set('trust proxy', 1);
 
 app.use(helmet());
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
+app.use('/api', netlifyProxy, sameOrigin, (_req, res, next) => {
+	res.set('Cache-Control', 'no-store');
+	next();
+});
 app.use(express.json({ limit: '18kb', inflate: false }));
 app.use(
 	cors({
 		origin: (origin, cb) => {
 			const allowed = origin === process.env.CLIENT_ORIGIN;
-			if (!allowed) console.warn(`CORS rejected origin: ${origin}`);
+			if (origin && !allowed) console.warn(`CORS rejected origin: ${origin}`);
 			cb(null, allowed);
 		},
 	})

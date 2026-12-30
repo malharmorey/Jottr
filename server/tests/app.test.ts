@@ -1,5 +1,5 @@
 import { gzipSync } from 'node:zlib';
-import request from 'supertest';
+import request from './request.ts';
 import app from '../app.ts';
 import { messageOf } from './replies.ts';
 

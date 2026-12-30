@@ -6,6 +6,18 @@
 [build.environment]
   NODE_VERSION = "26.15.1"
 
+[[redirects]]
+  from = "/api/*"
+  to = "https://jottr-app-server-696259143612.asia-south1.run.app/api/:splat"
+  status = 200
+  force = true
+  signed = "PROXY_SECRET"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
 # Public values. Only the live site has them, not the previews.
 [context.production.environment]
   VITE_POSTHOG_HOST = "https://eu.i.posthog.com"

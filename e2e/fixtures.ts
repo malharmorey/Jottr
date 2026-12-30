@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { expect, test as base, type Page } from '@playwright/test';
-import { API_URL } from './ports.ts';
+import { API_URL, SITE_URL } from './ports.ts';
 
 type User = { name: string; email: string; password: string };
 
@@ -64,7 +64,7 @@ export const test = base.extend<Fixtures>({
 		const address = [10, randomInt(256), randomInt(256), randomInt(1, 255)].join('.');
 		const reply = await request.post(`${API_URL}/api/auth/createUser`, {
 			data: user,
-			headers: { 'X-Forwarded-For': address },
+			headers: { 'X-Forwarded-For': address, Origin: SITE_URL },
 		});
 		expect(reply.status()).toBe(200);
 		await use(user);

@@ -1,4 +1,4 @@
-import request from 'supertest';
+import request from './request.ts';
 import mongoose from 'mongoose';
 
 vi.mock('../lib/summarize.ts', () => ({ default: vi.fn<typeof summarizeNote>() }));

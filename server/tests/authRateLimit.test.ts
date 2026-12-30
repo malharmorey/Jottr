@@ -1,4 +1,4 @@
-import request from 'supertest';
+import request from './request.ts';
 import bcrypt from 'bcryptjs';
 import app from '../app.ts';
 import User from '../models/User.ts';

@@ -15,6 +15,6 @@ type UserHandler<Reply> = (
 export const withUser =
 	<Reply>(handler: UserHandler<Reply>) =>
 	async (req: UserRequest<Reply>, res: Response<Reply | AuthFailure>, next: NextFunction) => {
-		if (!req.user) return next(new Error('withUser needs fetchuser before it'));
+		if (!req.user) return next(new Error('withUser needs requireUser before it'));
 		await handler(req, res, req.user);
 	};

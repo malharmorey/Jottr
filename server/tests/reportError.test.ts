@@ -1,7 +1,7 @@
 import http from 'node:http';
 import type { AddressInfo, Socket } from 'node:net';
 import mongoose from 'mongoose';
-import request from 'supertest';
+import request from './request.ts';
 import { signToken } from './replies.ts';
 
 const sent: string[] = [];
