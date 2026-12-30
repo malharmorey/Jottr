@@ -1,3 +1,4 @@
+import { once } from 'node:events';
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import app from '../app.ts';
@@ -58,4 +59,30 @@ it('stops a user after 30 changes in a minute, but not other users', async () =>
 	}
 	expect((await change('a'.repeat(24), 'patch')).status).toBe(429);
 	expect((await change('b'.repeat(24), 'delete')).status).toBe(404);
+});
+
+it('counts a signup also when the visitor closes the connection early', async () => {
+	const server = app.listen(0);
+	// long enough to read the request, too short to hash the password
+	server.on('request', (_req, res) => setTimeout(() => res.socket?.destroy(), 15));
+	await once(server, 'listening');
+	const address = server.address();
+	const port = typeof address === 'object' ? address?.port : undefined;
+	const signUpAndLeave = async (i: number) => {
+		const body = { name: 'Asha', email: `leave${i}@jottr.app`, password: 'Sup3r@secret' };
+		await fetch(`http://localhost:${port}/api/auth/createUser`, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				'X-Forwarded-For': '203.0.113.9',
+				Origin: process.env['CLIENT_ORIGIN'] ?? '',
+			},
+			body: JSON.stringify(body),
+		}).catch(() => {});
+	};
+	for (let i = 0; i < 8; i++) await signUpAndLeave(i);
+	const accounts = () => User.countDocuments({ email: /^leave/ });
+	await expect.poll(accounts, { timeout: 3_000 }).toBe(5);
+	await new Promise((resolve) => server.close(resolve));
+	expect(await accounts()).toBe(5);
 });
