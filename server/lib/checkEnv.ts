@@ -4,9 +4,10 @@ const required = [
 	'MONGO_PASSWORD',
 	'MONGO_CLUSTER',
 	'MONGO_DBNAME',
-	'JWT_SECRET_KEY',
 	'CLIENT_ORIGIN',
 	'ANTHROPIC_API_KEY',
+	// Google Cloud sets K_SERVICE
+	...(process.env['K_SERVICE'] ? ['PROXY_SECRET'] : []),
 ];
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) {

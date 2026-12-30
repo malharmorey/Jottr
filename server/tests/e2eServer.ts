@@ -43,7 +43,6 @@ const server = spawn(
 			MONGO_PASSWORD: 'unused',
 			MONGO_CLUSTER: 'unused',
 			MONGO_DBNAME: 'unused',
-			JWT_SECRET_KEY: 'test-jwt-secret',
 			CLIENT_ORIGIN: 'http://localhost:4173',
 			ANTHROPIC_API_KEY: 'test-dummy-key',
 			ANTHROPIC_BASE_URL: `http://127.0.0.1:${AI_PORT}`,

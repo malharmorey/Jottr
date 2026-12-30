@@ -7,23 +7,25 @@ import summarizeNote from '../lib/summarize.ts';
 import app from '../app.ts';
 import Note from '../models/Note.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
-import { messageOf, signToken, summaryOf } from './replies.ts';
+import { messageOf, summaryOf } from './replies.ts';
+import { loginOf } from './loginOf.ts';
 
 // The limiter allows 20 requests for this whole file, and the tests make 15
 
 const ownerId = new mongoose.Types.ObjectId();
-const token = signToken(ownerId, 'Owner');
+let cookie: string;
 
 const createNote = () =>
 	Note.create({ user: ownerId, title: 'Trip plan', description: 'Pack bags and book the tickets' });
 
 const summarize = (id: string) =>
-	request(app).post(`/api/notes/summarize/${id}`).set('auth-token', token);
+	request(app).post(`/api/notes/summarize/${id}`).set('Cookie', cookie);
 
 beforeAll(connectTestDb);
 afterAll(disconnectTestDb);
 beforeEach(async () => {
 	await clearTestDb();
+	cookie = await loginOf(ownerId);
 	vi.mocked(summarizeNote).mockReset();
 });
 

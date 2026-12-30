@@ -3,10 +3,8 @@ import mongoose from 'mongoose';
 import User from '../models/User.ts';
 import { body } from 'express-validator';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
 import { MemoryStore, rateLimit } from 'express-rate-limit';
 import { readText } from '../lib/body.ts';
-import { requireEnv } from '../lib/env.ts';
 import { reportError } from '../lib/reportError.ts';
 import { isDuplicateKeyError } from '../lib/errors.ts';
 import { cookieFor, emptyCookie, readCookie } from '../lib/sessionCookie.ts';
@@ -15,11 +13,9 @@ import { formatMaxLengthError, maxLength, validate } from '../lib/validation.ts'
 import { withUser } from '../lib/withUser.ts';
 import { visitorKey } from '../middleware/netlifyProxy.ts';
 import { LOG_IN_AGAIN, requireUser } from '../middleware/requireUser.ts';
-import type { Failure, LoginReply, LogoutReply, MeReply, SignupReply } from '../lib/wire.ts';
+import type { Failure, LogoutReply, MeReply, SignupReply } from '../lib/wire.ts';
 
 const router = express.Router();
-
-const JWT_SECRET = requireEnv('JWT_SECRET_KEY');
 
 const EMAIL_IN_USE = 'Email already in use, Please use different Email';
 
@@ -103,12 +99,11 @@ const logIn = async (
 	req: Request<object, unknown, unknown>,
 	res: Response,
 	{ id, name }: { id: string; name: string }
-): Promise<LoginReply> => {
+): Promise<MeReply> => {
 	const oldToken = readCookie(req.header('cookie'));
 	if (oldToken) await endSession(oldToken);
 	res.append('Set-Cookie', cookieFor(await startSession(id)));
-	const user = { id, name };
-	return { success: true, user, authToken: jwt.sign({ user }, JWT_SECRET, { algorithm: 'HS256' }) };
+	return { success: true, user: { id, name } };
 };
 
 router.post(
@@ -180,7 +175,7 @@ router.post(
 	],
 	validate,
 	accountDelay,
-	async (req: Request<object, unknown, unknown>, res: Response<LoginReply | Failure>) => {
+	async (req: Request<object, unknown, unknown>, res: Response<MeReply | Failure>) => {
 		try {
 			const email = readText(req.body, 'email');
 			const password = readText(req.body, 'password');

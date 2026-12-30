@@ -2,27 +2,23 @@
 	"dependencies": {
 		"@anthropic-ai/sdk": "1.23.0",
 		"bcryptjs": "3.0.3",
-		"cors": "2.8.6",
 		"dotenv": "18.0.10",
 		"express": "5.3.0",
 		"express-rate-limit": "8.7.6",
 		"express-validator": "7.3.2",
 		"helmet": "9.0.0",
-		"jsonwebtoken": "9.0.3",
 		"mongoose": "9.13.6",
 		"morgan": "1.12.1"
 	},
 	"name": "server",
-	"version": "2.2.1",
+	"version": "3.0.0",
 	"main": "dist/index.js",
 	"type": "module",
 	"engines": {
 		"node": "26.15.1"
 	},
 	"devDependencies": {
-		"@types/cors": "2.8.19",
 		"@types/express": "5.0.6",
-		"@types/jsonwebtoken": "9.0.10",
 		"@types/morgan": "1.9.10",
 		"@types/node": "26.6.12",
 		"@types/supertest": "7.2.1",

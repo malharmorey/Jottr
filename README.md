@@ -33,7 +33,7 @@ Jottr is an open-source, cross-platform note app that helps you capture thoughts
 
 **Frontend** — Vite · React · React Router · TanStack Query · Zustand · Tailwind CSS · Radix UI
 
-**Backend** — Node · Express · Mongoose (MongoDB) · JSON Web Tokens · bcrypt · Helmet · express-rate-limit · express-validator
+**Backend** — Node · Express · Mongoose (MongoDB) · bcrypt · Helmet · express-rate-limit · express-validator
 
 **AI** — Anthropic Claude (Haiku 5.5)
 
@@ -47,7 +47,7 @@ Jottr is an open-source, cross-platform note app that helps you capture thoughts
 client/                          server/
   React SPA (Vite)                 Express REST API
   ├─ TanStack Query  ──HTTP──►     ├─ routes/       (auth, notes)
-  │   optimistic cache             ├─ middleware/   (JWT verify)
+  │   optimistic cache             ├─ middleware/   (login check)
   ├─ Zustand  (alerts, modals)     ├─ models/       (Mongoose schemas)
   └─ Radix + Tailwind UI           └─ lib/          (AI summary, quota, validation)
                                         │
@@ -56,10 +56,10 @@ client/                          server/
 
 ## Typical workflow
 
-1. **Sign up / log in** — a JWT is issued and stored client-side.
+1. **Sign up / log in** — the server starts a login and sets a secure cookie. One login works in all tabs.
 2. **Write a note** — added optimistically, persisted to MongoDB Atlas.
 3. **Find a note** — the list loads 20 at a time as you scroll, and the search bar matches titles as you type.
-4. **Summarize** — `POST /api/notes/summarize/:id` runs rate-limit → JWT auth → ownership check → daily quota → PII redaction → the AI model, and returns the summary.
+4. **Summarize** — `POST /api/notes/summarize/:id` runs rate-limit → login check → ownership check → daily quota → PII redaction → the AI model, and returns the summary.
 5. **Edit or delete** — both optimistic; delete holds a 10-second undo before it commits.
 
 ## Getting started
@@ -79,7 +79,6 @@ MONGO_USERNAME=...
 MONGO_PASSWORD=...
 MONGO_CLUSTER=...
 MONGO_DBNAME=...
-JWT_SECRET_KEY=...
 CLIENT_ORIGIN=http://localhost:5173
 ANTHROPIC_API_KEY=...
 ```
@@ -112,7 +111,7 @@ In the root, `npm run lint` checks all code with Oxlint, and `npm test --prefix 
 ## Deployment
 
 - **Client** → Netlify. Build `npm run build`, publish `dist/`, Node 26. The rules for pages and for `/api` are in `netlify.toml`.
-- **API** → Google Cloud Run, with the runtime environment variables above set on the service.
+- **API** → Google Cloud Run, with the runtime environment variables above set on the service. Set the same `PROXY_SECRET` in Netlify and on the service. Local work does not need it.
 - **Data** → MongoDB Atlas.
 
 ## License

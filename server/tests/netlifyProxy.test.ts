@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { messageOf } from './replies.ts';
 import request from './request.ts';
 
 const SECRET = 'proxy-test-secret';
@@ -24,7 +25,6 @@ const left = async (visitor: string, netlify: string, signature?: string) => {
 	return Number(/remaining=(\d+)/.exec(String(ratelimit))?.[1]);
 };
 
-let row = 0;
 let warnings: unknown[];
 beforeEach(() => {
 	warnings = [];
@@ -53,6 +53,7 @@ it.each<[string, () => string | undefined]>([
 	['a wrong secret', () => sign(claims(), 'other')],
 	['changed content', () => sign(claims()).replace(/\.[^.]+\./, `.${encode(claims())}x.`)],
 	['no algorithm', () => `${encode({ alg: 'none' })}.${encode(claims())}.`],
+	['a short signature', () => sign(claims()).slice(0, -4)],
 	['two parts', () => sign(claims()).split('.').slice(0, 2).join('.')],
 	['a very long text', () => 'a'.repeat(5000)],
 	['content that is only a text', () => sign('x')],
@@ -61,9 +62,17 @@ it.each<[string, () => string | undefined]>([
 	['an old signature', () => sign({ ...claims(), exp: now() - 61 })],
 	['no end date', () => sign({ iss: 'netlify', deploy_context: 'production' })],
 	['a text as end date', () => sign({ ...claims(), exp: 'never' })],
-])('does not believe the visitor address with %s', async (_case, signature) => {
-	const netlify = `100.64.1.${++row}`;
-	expect(await left('203.0.113.1', netlify, signature())).toBe(29);
-	expect(await left('203.0.113.2', netlify, signature())).toBe(28);
+])('refuses a request with %s', async (_case, signature) => {
+	let req = request(app).get('/api/auth/me').set('X-Nf-Client-Connection-Ip', '203.0.113.1');
+	const value = signature();
+	if (value !== undefined) req = req.set('x-nf-sign', value);
+	const res = await req;
+	expect(res.status).toBe(403);
+	expect(messageOf(res)).toBe('Request refused');
+	expect(warnings).toHaveLength(1);
 	expect(warnings.join(' ')).not.toMatch(/203\.0\.113|eyJ/);
+});
+
+it('answers the health check without a signature', async () => {
+	expect((await request(app).get('/')).status).toBe(200);
 });

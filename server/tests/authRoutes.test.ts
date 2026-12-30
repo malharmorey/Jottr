@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import app from '../app.ts';
 import User from '../models/User.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
-import { authTokenOf, errorsOf, messageOf, notesOf, type SignupFields } from './replies.ts';
+import { errorsOf, messageOf, notesOf, type SignupFields } from './replies.ts';
 
 const signup = (overrides: Partial<SignupFields> = {}) =>
 	request(app)
@@ -22,16 +22,19 @@ beforeAll(connectTestDb);
 afterAll(disconnectTestDb);
 beforeEach(clearTestDb);
 
-it('gives tokens for the same user at signup and at login', async () => {
-	const token = String(authTokenOf(await signup()));
-	const added = await request(app)
+it('gives the same user the same notes after signup and after a later login', async () => {
+	const laptop = request(app);
+	await laptop
+		.post('/api/auth/createUser')
+		.send({ name: 'Test User', email: 'test@jottr.app', password: 'Sup3r@secret' });
+	const added = await laptop
 		.post('/api/notes/addnote')
-		.set('auth-token', token)
 		.send({ title: 'First note', description: 'Written after signup' });
 	expect(added.status).toBe(200);
 
-	const laterToken = String(authTokenOf(await login('test@jottr.app', 'Sup3r@secret')));
-	const list = await request(app).get('/api/notes/getallnotes').set('auth-token', laterToken);
+	const phone = request(app);
+	await phone.post('/api/auth/login').send({ email: 'test@jottr.app', password: 'Sup3r@secret' });
+	const list = await phone.get('/api/notes/getallnotes');
 	expect(notesOf(list).map((n) => n.title)).toEqual(['First note']);
 });
 

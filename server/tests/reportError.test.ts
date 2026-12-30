@@ -2,7 +2,8 @@ import http from 'node:http';
 import type { AddressInfo, Socket } from 'node:net';
 import mongoose from 'mongoose';
 import request from './request.ts';
-import { signToken } from './replies.ts';
+import { connectTestDb, disconnectTestDb } from './db.ts';
+import { loginOf } from './loginOf.ts';
 
 const sent: string[] = [];
 const statistics = http.createServer((req, res) => {
@@ -21,10 +22,10 @@ process.env['POSTHOG_HOST'] = `http://127.0.0.1:${address.port}`;
 const { default: app } = await import('../app.ts');
 const { default: Note } = await import('../models/Note.ts');
 
-const search = (q = 'secret-search') =>
+const search = async (q = 'secret-search') =>
 	request(app)
 		.post('/api/notes/search')
-		.set('auth-token', signToken(new mongoose.Types.ObjectId(), 'Report User'))
+		.set('Cookie', await loginOf(new mongoose.Types.ObjectId()))
 		.send({ q });
 
 const failWith = (error: Error) =>
@@ -33,6 +34,8 @@ const failWith = (error: Error) =>
 	});
 
 let logged: unknown[];
+beforeAll(connectTestDb);
+afterAll(disconnectTestDb);
 beforeEach(() => {
 	sent.length = 0;
 	logged = [];
