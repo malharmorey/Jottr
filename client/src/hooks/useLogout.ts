@@ -1,10 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { logout } from '../api/auth';
-import { endLogin } from '../lib/login';
+import { logOut } from '../lib/login';
 import { track } from '../lib/statistics';
 import useAlertStore from '../stores/alertStore';
-import useNoteModalStore from '../stores/noteModalStore';
 import { flushPendingDelete } from '../stores/pendingDelete';
 
 const useLogout = () => {
@@ -14,14 +13,13 @@ const useLogout = () => {
 
 	return useMutation({
 		mutationFn: async () => {
-			await flushPendingDelete();
+			if (!(await flushPendingDelete())) throw new Error('Your note was not deleted. Try again.');
 			await logout();
 		},
 		networkMode: 'always',
 		onSuccess: () => {
 			track('logout');
-			useNoteModalStore.getState().close();
-			endLogin(queryClient);
+			logOut(queryClient);
 			showAlert('Logged out successfully', 'success');
 			void navigate('/login');
 		},

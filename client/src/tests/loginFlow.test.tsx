@@ -6,6 +6,7 @@ import AlertToaster from '../Components/AlertToaster';
 import { followOtherTabs, meQuery } from '../lib/login';
 import { createQueryClient } from '../lib/queryClient';
 import { routes } from '../routes';
+import useAlertStore from '../stores/alertStore';
 import { jsonReply, toReply, urlOf } from './mockFetch';
 import { userOf } from './renderWithProviders';
 
@@ -53,6 +54,12 @@ const writeNote = async (user: UserEvent, title: string) => {
 	await user.click(await screen.findByRole('button', { name: 'Add a note' }));
 	await user.type(screen.getByLabelText('Title:'), title);
 	await user.type(screen.getByLabelText('Note:'), 'A long text');
+};
+
+const deleteNote = async (user: UserEvent) => {
+	await user.click(await screen.findByRole('button', { name: /delete note/i }));
+	await user.click(await screen.findByRole('button', { name: /^delete$/i }));
+	await screen.findByText('Note deleted');
 };
 
 const loginForm = () => screen.queryByLabelText('Password');
@@ -178,13 +185,52 @@ describe('login and logout', () => {
 		returning();
 		answers['notes/deletenote'] = () => jsonReply({ success: true });
 		const { user } = open('/');
-		await user.click(await screen.findByRole('button', { name: /delete note/i }));
-		await user.click(await screen.findByRole('button', { name: /^delete$/i }));
+		await deleteNote(user);
 		await logOut(user, 'Alice');
 		await waitFor(() => expect(loginForm()).toBeInTheDocument());
 		const paths = calls().map(({ path }) => path);
 		expect(paths.indexOf('notes/deletenote/Diary')).toBeGreaterThan(0);
 		expect(paths.indexOf('notes/deletenote/Diary')).toBeLessThan(paths.indexOf('auth/logout'));
+	});
+
+	it('does not log out when the waiting delete fails', async () => {
+		returning();
+		answers['notes/deletenote'] = () => new Response('Bad gateway', { status: 502 });
+		const { user } = open('/');
+		await deleteNote(user);
+		await logOut(user, 'Alice');
+		expect(await screen.findByText(/note was not deleted/i)).toBeInTheDocument();
+		expect(homePage()).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Alice' })).toBeInTheDocument();
+		expect(callsTo('auth/logout')).toEqual([]);
+	});
+
+	it('keeps the login form and its text while it asks a broken server again', async () => {
+		returning();
+		answers['auth/me'] = () => new Response('Bad gateway', { status: 502 });
+		const { user } = open('/login');
+		await user.type(await screen.findByLabelText('Username'), 'someone@example.com');
+		answers['auth/me'] = never;
+		act(() => void document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
+		await waitFor(() => expect(callsTo('auth/me')).toHaveLength(2));
+		expect(screen.getByLabelText('Username')).toHaveValue('someone@example.com');
+	});
+
+	it('ignores a late reply about the user before', async () => {
+		returning();
+		answers['auth/me'] = () => new Response('Bad gateway', { status: 502 });
+		const { user } = open('/login');
+		await screen.findByLabelText('Username');
+		const late = Promise.withResolvers<Response>();
+		answers['auth/me'] = () => late.promise;
+		act(() => void document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
+		await waitFor(() => expect(callsTo('auth/me')).toHaveLength(2));
+		answers['auth/login'] = () => userReply('Bob');
+		await fillLogin(user);
+		await screen.findByRole('button', { name: 'Bob' });
+		await act(async () => late.resolve(userReply('Alice')));
+		expect(screen.getByRole('button', { name: 'Bob' })).toBeInTheDocument();
+		expect(localStorage.getItem('user')).toBe('id-Bob');
 	});
 
 	it('does not say logged out when the server did not do it', async () => {
@@ -228,8 +274,9 @@ describe('a login that ended', () => {
 	it('while a new note is saved: another user never sees the text', async () => {
 		const user = await loseLoginWhileSaving();
 		answers['auth/login'] = () => userReply('Bob');
+		answers['notes/getallnotes'] = () => notesReply('Bobs list');
 		await fillLogin(user);
-		await screen.findByText('Bob');
+		await screen.findByText('Bobs list');
 		expect(screen.queryByLabelText('Title:')).not.toBeInTheDocument();
 	});
 
@@ -255,6 +302,40 @@ describe('a login that ended', () => {
 		});
 	});
 
+	it('while a note is deleted: leads to the login page', async () => {
+		returning();
+		answers['notes/deletenote'] = ended;
+		const { user } = open('/');
+		await deleteNote(user);
+		await user.click(await screen.findByRole('button', { name: 'Close' }));
+		await waitFor(() => expect(loginForm()).toBeInTheDocument());
+		expect(screen.getByText('Your login ended. Please log in again.')).toBeInTheDocument();
+	});
+
+	it('never replaces a note that the user opened since then', async () => {
+		returning();
+		const save = Promise.withResolvers<Response>();
+		answers['notes/addnote'] = () => save.promise;
+		const { user } = open('/');
+		await writeNote(user, 'First note');
+		await user.click(screen.getByRole('button', { name: 'Save' }));
+		await writeNote(user, 'Second note');
+		await act(async () => save.resolve(ended()));
+		await fillLogin(user);
+		expect(await screen.findByLabelText('Title:')).toHaveValue('Second note');
+	});
+
+	it('asks a broken server only one time while the user writes', async () => {
+		returning();
+		const { user } = open('/');
+		await screen.findByText('Diary');
+		vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 11 * 60_000 });
+		answers['auth/me'] = () => new Response('Bad gateway', { status: 502 });
+		await writeNote(user, 'My long note');
+		expect(callsTo('auth/me')).toHaveLength(2);
+		expect(screen.getByLabelText('Title:')).toHaveValue('My long note');
+	});
+
 	it('does not happen while the user writes, and reading sends nothing', async () => {
 		returning();
 		const { user } = open('/');
@@ -263,6 +344,76 @@ describe('a login that ended', () => {
 		expect(callsTo('auth/me')).toHaveLength(1);
 		await writeNote(user, 'My long note');
 		await waitFor(() => expect(callsTo('auth/me')).toHaveLength(2));
+	});
+});
+
+describe('a reply that comes after the logout', () => {
+	const logOutDuring = async (path: string, start: (user: UserEvent) => Promise<void>) => {
+		returning();
+		const reply = Promise.withResolvers<Response>();
+		const { client, user } = open('/');
+		await screen.findByText('Diary');
+		answers[path] = () => reply.promise;
+		await start(user);
+		await logOut(user, 'Alice');
+		await waitFor(() => expect(loginForm()).toBeInTheDocument());
+		return { client, user, answer: (late: Response) => act(async () => reply.resolve(late)) };
+	};
+	const saveNew = async (user: UserEvent) => {
+		await writeNote(user, 'Secret of Alice');
+		await user.click(screen.getByRole('button', { name: 'Save' }));
+	};
+	const saveChange = async (user: UserEvent) => {
+		await user.click(await screen.findByRole('button', { name: /edit note/i }));
+		await user.type(await screen.findByLabelText('Title:'), ' of May');
+		await user.click(screen.getByRole('button', { name: 'Save' }));
+	};
+
+	it('for the user: does not log in again', async () => {
+		const { client, answer } = await logOutDuring('auth/me', async (user) => {
+			vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 11 * 60_000 });
+			await writeNote(user, 'x');
+			await user.keyboard('{Escape}');
+		});
+		await answer(userReply('Alice'));
+		expect(loginForm()).toBeInTheDocument();
+		expect(localStorage.getItem('user')).toBeNull();
+		expect(client.getQueryData(meQuery.queryKey)).toBeNull();
+	});
+
+	it('for a new note: does not open the note on the login page', async () => {
+		const { answer } = await logOutDuring('notes/addnote', saveNew);
+		await answer(ended());
+		expect(screen.queryByText(/your unsaved note is safe/i)).not.toBeInTheDocument();
+	});
+
+	it('for a new note: another user never sees the text', async () => {
+		const { user, answer } = await logOutDuring('notes/addnote', saveNew);
+		answers['auth/login'] = () => userReply('Bob');
+		answers['notes/getallnotes'] = () => notesReply('Bobs list');
+		await fillLogin(user);
+		await screen.findByText('Bobs list');
+		await answer(ended());
+		await fillLogin(user);
+		await screen.findByText('Bobs list');
+		expect(screen.queryByLabelText('Title:')).not.toBeInTheDocument();
+	});
+
+	it('for a changed note: brings no old notes back', async () => {
+		const { client, answer } = await logOutDuring('notes/updatenote', saveChange);
+		await answer(new Response('Bad gateway', { status: 502 }));
+		const kept = client.getQueriesData({ queryKey: ['notes'] }).filter(([, data]) => data);
+		expect(kept).toEqual([]);
+	});
+
+	it('for a summary: is not saved', async () => {
+		const { answer } = await logOutDuring('notes/summarize', async (user) => {
+			await user.click(await screen.findByRole('button', { name: /summarize note/i }));
+			await screen.findByRole('dialog', { name: 'AI Summary' });
+			await user.keyboard('{Escape}');
+		});
+		await answer(jsonReply({ success: true, summary: 'Secret of Alice' }));
+		expect(sessionStorage.getItem('summaries')).toBeNull();
 	});
 });
 
@@ -284,6 +435,49 @@ describe('another tab', () => {
 		changeHint(null, new Event(event), target);
 		await waitFor(() => expect(loginForm()).toBeInTheDocument());
 		expect(client.getQueryData(meQuery.queryKey)).toBeNull();
+	});
+
+	it('logs out while a delete waits: the note stays, and the message goes', async () => {
+		returning();
+		const { client, user } = open('/');
+		followOtherTabs(client);
+		await deleteNote(user);
+		const closeMessage = useAlertStore.getState().alert?.onClose;
+		changeHint(null, new Event('storage'));
+		await waitFor(() => expect(loginForm()).toBeInTheDocument());
+		expect(screen.queryByText('Note deleted')).not.toBeInTheDocument();
+		closeMessage?.();
+		expect(callsTo('notes/deletenote')).toEqual([]);
+	});
+
+	it('logs out while the delete question is open: the question goes', async () => {
+		returning();
+		const { client, user } = open('/');
+		followOtherTabs(client);
+		await user.click(await screen.findByRole('button', { name: /delete note/i }));
+		await screen.findByRole('dialog', { name: 'Warning!' });
+		changeHint(null, new Event('storage'));
+		await fillLogin(user);
+		await screen.findByText('Diary');
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+	});
+
+	it('changes the user while this tab sleeps: the open summary goes', async () => {
+		returning();
+		answers['notes/summarize'] = () => jsonReply({ success: true, summary: 'Secret of Alice' });
+		const { client, user } = open('/');
+		followOtherTabs(client);
+		await user.click(await screen.findByRole('button', { name: /summarize note/i }));
+		await screen.findByText('Secret of Alice');
+		answers['auth/me'] = () => userReply('Bob');
+		answers['notes/getallnotes'] = () => notesReply('Bobs list');
+		changeHint('id-Bob', new Event('visibilitychange'), document);
+		expect(await screen.findByText('Bobs list')).toBeInTheDocument();
+		expect(screen.queryByText('Secret of Alice')).not.toBeInTheDocument();
+		expect(sessionStorage.getItem('summaries')).toBeNull();
+		const kept = JSON.stringify(client.getQueriesData({}));
+		expect(kept).not.toContain('Secret of Alice');
+		expect(kept).not.toContain('Diary');
 	});
 
 	it('logs in as another user: only the notes of that user show', async () => {

@@ -50,8 +50,9 @@ export const RequireLogin = () => {
 };
 
 export const RequireLogout = () => {
-	const { data: user, isError } = useQuery(meQuery);
+	const { data: user, errorUpdateCount } = useQuery(meQuery);
 	if (user) return <Navigate to='/' replace />;
-	if (user === undefined && !isError) return null;
+	// After the first answer the form stays, so typed text is never lost
+	if (user === undefined && errorUpdateCount === 0) return null;
 	return <Outlet />;
 };

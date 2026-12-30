@@ -31,10 +31,12 @@ export const useDeleteNote = () => {
 					: old
 			);
 			void queryClient.invalidateQueries({ queryKey: ['notes'] });
+			return true;
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
 			if (error instanceof LoginEndedError) endLogin(queryClient, message);
 			else useAlertStore.getState().showAlert(message, 'danger');
+			return false;
 		} finally {
 			usePendingDeleteStore.getState().remove(id);
 		}
@@ -44,16 +46,11 @@ export const useDeleteNote = () => {
 		void flushPendingDelete();
 		usePendingDeleteStore.getState().add(id);
 
-		const flush = () => {
-			endPendingDelete({ id, timer });
-			useAlertStore.getState().dismissAlert();
-			return commit(id);
-		};
+		const flush = async () => !endPendingDelete(id) || commit(id);
 		const undo = () => {
+			if (!endPendingDelete(id)) return;
 			track('undo used');
-			endPendingDelete({ id, timer });
 			usePendingDeleteStore.getState().remove(id);
-			useAlertStore.getState().dismissAlert();
 		};
 		const timer = setTimeout(() => void flush(), UNDO_WINDOW_MS);
 		setPendingDelete({ id, timer, flush });

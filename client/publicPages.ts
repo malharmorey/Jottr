@@ -79,7 +79,8 @@ export const publicPages = (): Plugin => ({
 		emit('login.html', pageHtml('/login', 'Login'));
 		emit('signup.html', pageHtml('/signup', 'SignUp'));
 		emit('404.html', withHead(html, { title: 'Jottr | Page not found' }));
-		index.source = withHead(html, { ...pages['/'], path: '/' });
+		// Most visitors without a login go from here to the login page
+		index.source = pageHtml('/', 'Login');
 
 		// Not "/", because it sends a visitor without a login to /login
 		const addresses = ['/about', '/signup', '/login'];

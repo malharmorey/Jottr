@@ -3,6 +3,7 @@ import { addNote, type NoteFields } from '../api/notes';
 import { LoginEndedError } from '../api/request';
 import { notesQuery } from './notesQuery';
 import useAuth from './useAuth';
+import { isOwner } from '../lib/login';
 import { track } from '../lib/statistics';
 import useAlertStore from '../stores/alertStore';
 import useNoteModalStore from '../stores/noteModalStore';
@@ -17,6 +18,7 @@ export const useAddNote = () => {
 		mutationFn: (newNote: NoteFields) => addNote(newNote),
 		onMutate: () => {
 			void flushPendingDelete();
+			return { userId };
 		},
 		onSuccess: (note) => {
 			queryClient.setQueryData(notesQuery(userId).queryKey, (old) =>
@@ -32,8 +34,9 @@ export const useAddNote = () => {
 			showAlert('Note added', 'success');
 			track('note created');
 		},
-		onError: (error, draft) => {
+		onError: (error, draft, context) => {
 			if (error instanceof LoginEndedError) {
+				if (!context || !isOwner(context.userId)) return;
 				useNoteModalStore.getState().reopen({ mode: 'add', original: null, draft });
 			} else showAlert(error.message, 'danger');
 		},

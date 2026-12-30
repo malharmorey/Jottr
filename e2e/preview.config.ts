@@ -8,6 +8,8 @@ const LIVE_STATISTICS = 'https://eu.i.posthog.com';
 const readSiteHeaders = () => {
 	const toml = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');
 	const block = toml.split('[[headers]]').find((part) => part.includes('for = "/*"'));
+	// This preview does not read redirects, and this rule would hide the real 404 page
+	if (toml.includes('from = "/*"')) throw new Error('netlify.toml sends each address to one page');
 	if (!block) {
 		throw new Error('netlify.toml has no header rule for all pages');
 	}
@@ -30,7 +32,7 @@ const notFoundPage = {
 		server.middlewares.use((request, response, next) => {
 			const { pathname } = new URL(request.url ?? '/', 'http://localhost');
 			if (existsSync(join(folder, pathname))) return next();
-			response.writeHead(404, { 'Content-Type': 'text/html' });
+			response.writeHead(404, { ...readSiteHeaders(), 'Content-Type': 'text/html' });
 			response.end(readFileSync(join(folder, '404.html')));
 		});
 	},

@@ -27,7 +27,7 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
 
-# Not "immutable": a missing file gets index.html, and browsers must not keep that for long
+# Not "immutable": the browser must not keep a reply for a missing file for long
 [[headers]]
   for = "/assets/*"
   [headers.values]

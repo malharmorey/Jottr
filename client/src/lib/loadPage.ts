@@ -1,4 +1,14 @@
-export const loadHome = () => import('../Components/Home');
+import type Home from '../Components/Home';
+import useNoteModalStore from '../stores/noteModalStore';
+
+let home: typeof Home | undefined;
+
+export const readHome = () => home;
+export const loadHome = async () => {
+	const file = await import('../Components/Home');
+	home = file.default;
+	return file;
+};
 export const loadAbout = () => import('../Components/About');
 export const loadLogin = () => import('../Components/Login');
 export const loadSignUp = () => import('../Components/SignUp');
@@ -9,15 +19,17 @@ export const loadAllPages = () => {
 };
 
 const RELOADED = 'reloaded';
-const TEN_SECONDS = 10_000;
 
-// After a deploy, an open tab can ask for a file that is gone. A reload brings the new files.
+// After a deploy, an open tab can ask for a file that is gone. One reload brings the new files.
 export const loadPage = async <T>(load: () => Promise<T>): Promise<T> => {
 	try {
-		return await load();
+		const page = await load();
+		sessionStorage.removeItem(RELOADED);
+		return page;
 	} catch (error) {
-		if (Date.now() - Number(sessionStorage.getItem(RELOADED)) < TEN_SECONDS) throw error;
-		sessionStorage.setItem(RELOADED, String(Date.now()));
+		// a reload would delete the text of an open note
+		if (sessionStorage.getItem(RELOADED) || useNoteModalStore.getState().open) throw error;
+		sessionStorage.setItem(RELOADED, 'yes');
 		window.location.reload();
 		return new Promise(() => {});
 	}

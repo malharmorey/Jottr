@@ -4,6 +4,7 @@ import { LoginEndedError } from '../api/request';
 import { notesQuery } from './notesQuery';
 import { removeSummary } from '../lib/summaryCache';
 import useAuth from './useAuth';
+import { isOwner, meQuery } from '../lib/login';
 import { track } from '../lib/statistics';
 import useAlertStore from '../stores/alertStore';
 import useNoteModalStore, { type OriginalNote } from '../stores/noteModalStore';
@@ -42,14 +43,18 @@ export const useEditNote = () => {
 						}
 					: old
 			);
-			return { previous };
+			return { previous, userId };
 		},
 		onError: (error, edit, context) => {
 			if (error instanceof LoginEndedError) {
+				if (!context || !isOwner(context.userId)) return;
 				useNoteModalStore.getState().reopen({ mode: 'edit', ...edit });
 				return;
 			}
-			queryClient.setQueryData(queryKey, context?.previous);
+			// After a logout, the old notes must not come back into memory
+			if (context && queryClient.getQueryData(meQuery.queryKey)?.id === context.userId) {
+				queryClient.setQueryData(notesQuery(context.userId).queryKey, context.previous);
+			}
 			showAlert(error.message, 'danger');
 		},
 		onSuccess: (_data, { original: { id } }) => {

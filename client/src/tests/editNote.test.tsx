@@ -61,6 +61,29 @@ describe('edit note', () => {
 		expect(screen.queryByText('A doomed edit')).not.toBeInTheDocument();
 	});
 
+	it('can remove the tag, and sends nothing without a change', async () => {
+		const user = userEvent.setup();
+		login('Alice');
+		const fetchSpy = vi
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async (url) =>
+				jsonReply(urlOf(url).includes('updatenote') ? { success: true } : list)
+			);
+		renderScreen();
+		const updates = () => fetchSpy.mock.calls.filter(([url]) => urlOf(url).includes('updatenote'));
+
+		await user.click(await screen.findByRole('button', { name: /edit note/i }));
+		await user.click(await screen.findByRole('button', { name: /save/i }));
+		await waitFor(() => expect(screen.queryByLabelText('Title:')).not.toBeInTheDocument());
+		expect(updates()).toEqual([]);
+
+		await user.click(await screen.findByRole('button', { name: /edit note/i }));
+		await user.clear(await screen.findByLabelText('Tags:'));
+		await user.click(screen.getByRole('button', { name: /save/i }));
+		await screen.findByText('Note updated');
+		expect(updates().map(([, init]) => init?.body)).toEqual([JSON.stringify({ tag: '' })]);
+	});
+
 	it('gives an edited note a new summary', async () => {
 		const user = userEvent.setup();
 		login('Alice');
