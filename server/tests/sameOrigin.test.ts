@@ -31,6 +31,14 @@ describe('changes only from our own page', () => {
 		expect((await supertest(app).get('/')).status).toBe(200);
 	});
 
+	it('writes a warning for another site, but not for a page that only reads', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		await supertest(app).get('/api/notes/getallnotes');
+		expect(warn).not.toHaveBeenCalled();
+		await supertest(app).get('/api/notes/getallnotes').set('Origin', 'https://evil.com');
+		expect(warn).toHaveBeenCalledTimes(1);
+	});
+
 	it('never lets a shared cache keep a reply', async () => {
 		const res = await supertest(app).get('/api/notes/getallnotes');
 		expect(res.headers['cache-control']).toBe('no-store');
