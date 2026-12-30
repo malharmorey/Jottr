@@ -1,11 +1,9 @@
 import { useState, useEffect } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router';
+import { NavLink } from 'react-router';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { useQueryClient } from '@tanstack/react-query';
-import useAlertStore from '../stores/alertStore';
 import useAuth from '../hooks/useAuth';
+import useLogout from '../hooks/useLogout';
 import { track } from '../lib/statistics';
-import { clearSummaries } from '../lib/summaryCache';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCaretDown } from '@fortawesome/free-solid-svg-icons';
 
@@ -16,13 +14,8 @@ const Navbar = () => {
 	const [menuOpen, setMenuOpen] = useState(false);
 
 	const [isDesktop, setIsDesktop] = useState(() => window.matchMedia('(min-width: 992px)').matches);
-	const queryClient = useQueryClient();
-	const showAlert = useAlertStore((state) => state.showAlert);
-	const { logout, isLoggedIn, userName } = useAuth();
-
-	const navigate = useNavigate();
-	// Draws the bar again after a login or logout, because useAuth does not tell React
-	useLocation();
+	const { isLoggedIn, userName } = useAuth();
+	const { mutate: logOut } = useLogout();
 
 	useEffect(() => {
 		const mq = window.matchMedia('(min-width: 992px)');
@@ -45,12 +38,7 @@ const Navbar = () => {
 	const closeMenu = () => setMenuOpen(false);
 
 	const handleLogout = () => {
-		logout();
-		void navigate('/login');
-		queryClient.removeQueries({ queryKey: ['notes'] });
-		queryClient.removeQueries({ queryKey: ['summary'] });
-		clearSummaries();
-		showAlert('Logged out successfully', 'success');
+		logOut();
 		closeMenu();
 	};
 

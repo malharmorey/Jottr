@@ -54,6 +54,7 @@ describe('infinite notes list', () => {
 		login('Alice');
 		const fetchSpy = mockFetch({ success: true });
 
+		const old = { title: 'Old', description: 'Old body', tag: '' };
 		function Harness() {
 			const { requestDelete } = useDeleteNote();
 			const { mutate: editNote } = useEditNote();
@@ -61,7 +62,9 @@ describe('infinite notes list', () => {
 				<>
 					<button onClick={() => requestDelete('n1')}>del</button>
 					<button
-						onClick={() => editNote({ id: 'n2', title: 'New', description: 'New body', tag: '' })}
+						onClick={() =>
+							editNote({ original: { id: 'n2', ...old }, draft: { ...old, title: 'New' } })
+						}
 					>
 						edit
 					</button>

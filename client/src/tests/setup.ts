@@ -1,7 +1,8 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
-import { flushPendingDelete } from '../hooks/useDeleteNote';
+import { discardPendingDelete } from '../stores/pendingDelete';
+import { forgetTestUser } from './renderWithProviders';
 import useNoteModalStore from '../stores/noteModalStore';
 import useAiSummaryStore from '../stores/aiSummaryStore';
 import useConfirmDeleteStore from '../stores/confirmDeleteStore';
@@ -28,9 +29,11 @@ globalThis.IntersectionObserver = FakeIntersectionObserver;
 
 afterEach(() => {
 	cleanup();
-	flushPendingDelete();
+	discardPendingDelete();
+	forgetTestUser();
 	vi.useRealTimers();
 	sessionStorage.clear();
+	localStorage.clear();
 	FakeIntersectionObserver.all = [];
 	vi.restoreAllMocks();
 	useNoteModalStore.setState(useNoteModalStore.getInitialState(), true);

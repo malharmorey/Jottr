@@ -1,5 +1,5 @@
 import { isRecord, isUnknownArray } from '../lib/guards';
-import type { AddNoteReply, LoginReply, NoteDto, NotesPageReply, SummaryReply } from './wire';
+import type { AddNoteReply, NoteDto, NotesPageReply, SummaryReply, UserDto } from './wire';
 
 export type Note = Pick<NoteDto, '_id' | 'title' | 'description' | 'tag'> & { date: number };
 
@@ -38,8 +38,12 @@ export const parseAddedNote = (body: Body): Note =>
 
 export const parseSummary = (body: Body): SummaryReply['summary'] => readText(body, 'summary');
 
-export const parseLogin = (body: Body): Pick<LoginReply, 'authToken'> => ({
-	authToken: readText(body, 'authToken'),
-});
+export type User = UserDto;
+
+export const parseUser = (body: Body): User => {
+	const { user } = body;
+	if (!isRecord(user)) throw new TypeError('The user is missing');
+	return { id: readText(user, 'id'), name: readText(user, 'name') };
+};
 
 export const parseNothing = (): void => {};

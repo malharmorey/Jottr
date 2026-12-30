@@ -53,9 +53,7 @@ describe('edit note', () => {
 
 		expect(await screen.findByRole('heading', { name: 'A doomed edit' })).toBeInTheDocument();
 		const sent = fetchSpy.mock.calls.find(([url]) => urlOf(url).includes('/updatenote/n1'));
-		expect(sent?.[1]?.body).toBe(
-			JSON.stringify({ title: 'A doomed edit', description: 'Description one', tag: 'work' })
-		);
+		expect(sent?.[1]?.body).toBe(JSON.stringify({ title: 'A doomed edit' }));
 
 		update.resolve(jsonReply({ success: false, message: 'Update failed' }, false));
 		expect(await screen.findByText('Update failed')).toBeInTheDocument();

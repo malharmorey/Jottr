@@ -3,9 +3,6 @@ import { useNotes } from '../hooks/useNotes';
 import { useSearchNotes } from '../hooks/useSearchNotes';
 import useInView from '../hooks/useInView';
 import useMinuteTick from '../hooks/useMinuteTick';
-import useAlertStore from '../stores/alertStore';
-import useAuth from '../hooks/useAuth';
-import { useNavigate } from 'react-router';
 import { useAutoAnimate } from '@formkit/auto-animate/react';
 import NoteCard from './NoteCard';
 import Shimmer from './Shimmer';
@@ -26,8 +23,6 @@ function NotesList({ searchQuery = '' }: NotesListProps) {
 		hasNextPage,
 		isFetchingNextPage,
 	} = isSearching ? searchResults : allNotes;
-	const showAlert = useAlertStore((state) => state.showAlert);
-	const { isLoggedIn } = useAuth();
 
 	const [animationParent] = useAutoAnimate({
 		duration: 400,
@@ -35,20 +30,9 @@ function NotesList({ searchQuery = '' }: NotesListProps) {
 	});
 	const [sentinelRef, sentinelInView] = useInView();
 
-	const navigate = useNavigate();
-
-	useEffect(() => {
-		if (!isLoggedIn) {
-			void navigate('/login');
-			showAlert('Please login first', 'danger');
-		}
-	}, [isLoggedIn, navigate, showAlert]);
-
 	useEffect(() => {
 		if (sentinelInView && hasNextPage && !isFetchingNextPage) void fetchNextPage();
 	}, [sentinelInView, hasNextPage, isFetchingNextPage, fetchNextPage]);
-
-	if (!isLoggedIn) return null;
 
 	return (
 		<>

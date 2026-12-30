@@ -6,7 +6,7 @@ import useAuth from './useAuth';
 import usePendingDeleteStore from '../stores/pendingDeleteStore';
 
 export const useSearchNotes = (q: string) => {
-	const { token, isLoggedIn } = useAuth();
+	const { userId, isLoggedIn } = useAuth();
 	const pendingIds = usePendingDeleteStore((state) => state.ids);
 
 	useEffect(() => {
@@ -14,8 +14,8 @@ export const useSearchNotes = (q: string) => {
 	}, [q]);
 
 	return useInfiniteQuery({
-		queryKey: ['notes', 'search', q],
-		queryFn: ({ pageParam }: { pageParam: string | null }) => searchNotes(token, q, pageParam),
+		queryKey: ['notes', userId, 'search', q],
+		queryFn: ({ pageParam }: { pageParam: string | null }) => searchNotes(q, pageParam),
 		initialPageParam: null,
 		getNextPageParam: (lastPage) => lastPage.nextCursor,
 		enabled: isLoggedIn && q.length > 0,

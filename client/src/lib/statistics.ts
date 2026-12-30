@@ -1,4 +1,4 @@
-import { readToken, readUser } from './authToken';
+import type { User } from '../api/auth';
 
 type StatisticsEvent =
 	| 'signup'
@@ -24,7 +24,7 @@ const pageLoaded = () =>
 const start = async (posthogToken: string, posthogHost: string) => {
 	await pageLoaded();
 	const { startPosthog } = await import('./posthog');
-	return startPosthog(posthogToken, posthogHost);
+	return startPosthog(posthogToken, posthogHost, localStorage.getItem('user') !== null);
 };
 
 type Client = Awaited<ReturnType<typeof start>>;
@@ -42,14 +42,10 @@ export const track = (event: StatisticsEvent) => send((posthog) => posthog.captu
 
 export const reportError = (error: unknown) => send((posthog) => posthog.captureException(error));
 
-export const identifyUser = () => {
-	const { id, name } = readUser(readToken());
-	if (id) send((posthog) => posthog.identify(id, name ? { name } : {}));
-};
+export const identifyUser = ({ id, name }: User) =>
+	send((posthog) => posthog.identify(id, { name }));
 
-export const forgetUser = () => {
-	track('logout');
-	send((posthog) => posthog.reset());
-};
-
-identifyUser();
+export const forgetUser = () =>
+	send((posthog) => {
+		if (posthog.get_property('$user_state') === 'identified') posthog.reset();
+	});

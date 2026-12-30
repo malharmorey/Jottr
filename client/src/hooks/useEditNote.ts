@@ -1,23 +1,32 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { updateNote, type NoteFields } from '../api/notes';
+import { LoginEndedError } from '../api/request';
 import { notesQuery } from './notesQuery';
-import { flushPendingDelete } from './useDeleteNote';
 import { removeSummary } from '../lib/summaryCache';
 import useAuth from './useAuth';
 import { track } from '../lib/statistics';
 import useAlertStore from '../stores/alertStore';
+import useNoteModalStore, { type OriginalNote } from '../stores/noteModalStore';
+import { flushPendingDelete } from '../stores/pendingDelete';
+
+type Edit = { original: OriginalNote; draft: NoteFields };
+
+export const changesOf = ({ original, draft }: Edit): Partial<NoteFields> => ({
+	...(draft.title !== original.title && { title: draft.title }),
+	...(draft.description !== original.description && { description: draft.description }),
+	...(draft.tag !== original.tag && { tag: draft.tag }),
+});
 
 export const useEditNote = () => {
-	const { token } = useAuth();
+	const { userId } = useAuth();
 	const queryClient = useQueryClient();
 	const showAlert = useAlertStore.getState().showAlert;
-	const { queryKey } = notesQuery(token);
+	const { queryKey } = notesQuery(userId);
 
 	return useMutation({
-		mutationFn: ({ id, title, description, tag }: NoteFields & { id: string }) =>
-			updateNote(token, id, { title, description, tag }),
-		onMutate: async ({ id, title, description, tag }) => {
-			flushPendingDelete();
+		mutationFn: (edit: Edit) => updateNote(edit.original.id, changesOf(edit)),
+		onMutate: async ({ original: { id }, draft }) => {
+			void flushPendingDelete();
 			await queryClient.cancelQueries({ queryKey: ['notes'] });
 			const previous = queryClient.getQueryData(queryKey);
 			queryClient.setQueryData(queryKey, (old) =>
@@ -27,7 +36,7 @@ export const useEditNote = () => {
 							pages: old.pages.map((page) => ({
 								...page,
 								notes: page.notes.map((note) =>
-									note._id === id ? { ...note, title, description, tag, date: Date.now() } : note
+									note._id === id ? { ...note, ...draft, date: Date.now() } : note
 								),
 							})),
 						}
@@ -35,11 +44,15 @@ export const useEditNote = () => {
 			);
 			return { previous };
 		},
-		onError: (error, _vars, context) => {
+		onError: (error, edit, context) => {
+			if (error instanceof LoginEndedError) {
+				useNoteModalStore.getState().reopen({ mode: 'edit', ...edit });
+				return;
+			}
 			queryClient.setQueryData(queryKey, context?.previous);
 			showAlert(error.message, 'danger');
 		},
-		onSuccess: (_data, { id }) => {
+		onSuccess: (_data, { original: { id } }) => {
 			showAlert('Note updated', 'success');
 			track('note edited');
 			queryClient.removeQueries({ queryKey: ['summary', id] });

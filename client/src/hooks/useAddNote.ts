@@ -1,23 +1,25 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { addNote, type NoteFields } from '../api/notes';
+import { LoginEndedError } from '../api/request';
 import { notesQuery } from './notesQuery';
-import { flushPendingDelete } from './useDeleteNote';
 import useAuth from './useAuth';
 import { track } from '../lib/statistics';
 import useAlertStore from '../stores/alertStore';
+import useNoteModalStore from '../stores/noteModalStore';
+import { flushPendingDelete } from '../stores/pendingDelete';
 
 export const useAddNote = () => {
-	const { token } = useAuth();
+	const { userId } = useAuth();
 	const queryClient = useQueryClient();
 	const showAlert = useAlertStore.getState().showAlert;
 
 	return useMutation({
-		mutationFn: (newNote: NoteFields) => addNote(token, newNote),
+		mutationFn: (newNote: NoteFields) => addNote(newNote),
 		onMutate: () => {
-			flushPendingDelete();
+			void flushPendingDelete();
 		},
 		onSuccess: (note) => {
-			queryClient.setQueryData(notesQuery(token).queryKey, (old) =>
+			queryClient.setQueryData(notesQuery(userId).queryKey, (old) =>
 				old
 					? {
 							...old,
@@ -30,8 +32,10 @@ export const useAddNote = () => {
 			showAlert('Note added', 'success');
 			track('note created');
 		},
-		onError: (error) => {
-			showAlert(error.message, 'danger');
+		onError: (error, draft) => {
+			if (error instanceof LoginEndedError) {
+				useNoteModalStore.getState().reopen({ mode: 'add', original: null, draft });
+			} else showAlert(error.message, 'danger');
 		},
 		onSettled: () => {
 			void queryClient.invalidateQueries({ queryKey: ['notes'] });

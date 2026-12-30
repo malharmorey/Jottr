@@ -1,88 +1,64 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { deleteNote } from '../api/notes';
+import { LoginEndedError } from '../api/request';
 import { notesQuery } from './notesQuery';
 import useAuth from './useAuth';
+import { endLogin } from '../lib/login';
 import { track } from '../lib/statistics';
 import useAlertStore from '../stores/alertStore';
 import usePendingDeleteStore from '../stores/pendingDeleteStore';
+import { endPendingDelete, flushPendingDelete, setPendingDelete } from '../stores/pendingDelete';
 
 const UNDO_WINDOW_MS = 10000;
 
-type DeleteTask = {
-	id: string;
-	token: string | null;
-	timer: ReturnType<typeof setTimeout>;
-	flush: () => void;
-};
-
-let pending: DeleteTask | null = null;
-
-export const flushPendingDelete = () => {
-	if (pending) pending.flush();
-};
-
 export const useDeleteNote = () => {
-	const { token } = useAuth();
+	const { userId } = useAuth();
 	const queryClient = useQueryClient();
 
-	const commit = async (task: DeleteTask) => {
+	const commit = async (id: string) => {
 		try {
-			await deleteNote(task.token, task.id);
+			await deleteNote(id);
 			track('note deleted');
-			queryClient.setQueryData(notesQuery(task.token).queryKey, (old) =>
+			queryClient.setQueryData(notesQuery(userId).queryKey, (old) =>
 				old
 					? {
 							...old,
 							pages: old.pages.map((page) => ({
 								...page,
-								notes: page.notes.filter((note) => note._id !== task.id),
+								notes: page.notes.filter((note) => note._id !== id),
 							})),
 						}
 					: old
 			);
 			void queryClient.invalidateQueries({ queryKey: ['notes'] });
 		} catch (error) {
-			useAlertStore
-				.getState()
-				.showAlert(error instanceof Error ? error.message : String(error), 'danger');
+			const message = error instanceof Error ? error.message : String(error);
+			if (error instanceof LoginEndedError) endLogin(queryClient, message);
+			else useAlertStore.getState().showAlert(message, 'danger');
 		} finally {
-			usePendingDeleteStore.getState().remove(task.id);
+			usePendingDeleteStore.getState().remove(id);
 		}
 	};
 
-	const undo = (task: DeleteTask) => {
-		track('undo used');
-		clearTimeout(task.timer);
-		if (pending === task) pending = null;
-		usePendingDeleteStore.getState().remove(task.id);
-		useAlertStore.getState().dismissAlert();
-	};
-
-	const commitNow = (task: DeleteTask) => {
-		clearTimeout(task.timer);
-		if (pending === task) pending = null;
-		useAlertStore.getState().dismissAlert();
-		void commit(task);
-	};
-
 	const requestDelete = (id: string) => {
-		if (pending) commitNow(pending);
-
+		void flushPendingDelete();
 		usePendingDeleteStore.getState().add(id);
 
-		const task: DeleteTask = {
-			id,
-			token,
-			timer: setTimeout(() => commitNow(task), UNDO_WINDOW_MS),
-			flush: () => commitNow(task),
+		const flush = () => {
+			endPendingDelete({ id, timer });
+			useAlertStore.getState().dismissAlert();
+			return commit(id);
 		};
-		pending = task;
+		const undo = () => {
+			track('undo used');
+			endPendingDelete({ id, timer });
+			usePendingDeleteStore.getState().remove(id);
+			useAlertStore.getState().dismissAlert();
+		};
+		const timer = setTimeout(() => void flush(), UNDO_WINDOW_MS);
+		setPendingDelete({ id, timer, flush });
 
-		useAlertStore.getState().showUndoAlert(
-			'Note deleted',
-			() => undo(task),
-			() => commitNow(task)
-		);
+		useAlertStore.getState().showUndoAlert('Note deleted', undo, () => void flush());
 	};
 
 	return { requestDelete };

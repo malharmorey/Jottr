@@ -3,6 +3,7 @@ import type { LoginFields } from '../api/auth';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { Link } from 'react-router';
 import useLogin from '../hooks/useLogin';
+import useNoteModalStore from '../stores/noteModalStore';
 
 const inputClass =
 	'frost-input mb-0 block w-full rounded-md px-3 py-1.5 text-base text-white placeholder:text-[rgba(33,37,41,0.75)] focus:outline-none';
@@ -13,6 +14,8 @@ const Login = ({ title }: LoginProps) => {
 	const [credentials, setCredentials] = useState<LoginFields>({ email: '', password: '' });
 	const [showPassword, setShowPassword] = useState(false);
 	const { mutate: submitLogin, isPending } = useLogin();
+
+	const hasOpenNote = useNoteModalStore((state) => state.open);
 
 	useDocumentTitle(title);
 
@@ -34,6 +37,11 @@ const Login = ({ title }: LoginProps) => {
 					</p>
 				</div>
 				<div className='mx-8 mb-8 mt-2'>
+					{hasOpenNote && (
+						<p className='mb-4 text-center font-secondary text-white/85'>
+							Your unsaved note is safe. Log in to continue.
+						</p>
+					)}
 					<form onSubmit={handleLogin}>
 						<div className='mb-4'>
 							<label htmlFor='email' className='mb-2 inline-block'>

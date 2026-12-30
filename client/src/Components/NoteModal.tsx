@@ -1,9 +1,8 @@
 import type { ChangeEvent } from 'react';
 import type { NoteFields } from '../api/notes';
-import useAuth from '../hooks/useAuth';
-import { notesQuery } from '../hooks/notesQuery';
 import { useAddNote } from '../hooks/useAddNote';
-import { useEditNote } from '../hooks/useEditNote';
+import { changesOf, useEditNote } from '../hooks/useEditNote';
+import { keepLogin } from '../lib/login';
 import { useQueryClient } from '@tanstack/react-query';
 import useNoteModalStore from '../stores/noteModalStore';
 import CharCounter from './CharCounter';
@@ -19,38 +18,23 @@ function NoteModal() {
 	const { mutate: addNote } = useAddNote();
 	const { mutate: editNote } = useEditNote();
 	const queryClient = useQueryClient();
-	const { token } = useAuth();
 
-	// the full state in one piece, so that the mode also gives the type of editId
+	// the full state in one piece, so that the mode also gives the type of the original
 	const modal = useNoteModalStore();
 	const { open, draft, openAdd, setField, close } = modal;
 
 	const isEdit = modal.mode === 'edit';
 
 	const onChange =
-		(field: keyof NoteFields) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+		(field: keyof NoteFields) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
 			setField(field, e.target.value);
+			keepLogin(queryClient);
+		};
 
 	const handleSave = () => {
 		if (modal.mode === 'edit') {
-			const { editId } = modal;
-			const original = queryClient
-				.getQueryData(notesQuery(token).queryKey)
-				?.pages.flatMap((page) => page.notes)
-				.find((note) => note._id === editId);
-			const unchanged =
-				original &&
-				original.title === draft.title &&
-				original.description === draft.description &&
-				(original.tag ?? '') === draft.tag;
-			if (!unchanged) {
-				editNote({
-					id: editId,
-					title: draft.title,
-					description: draft.description,
-					tag: draft.tag,
-				});
-			}
+			const edit = { original: modal.original, draft };
+			if (Object.keys(changesOf(edit)).length) editNote(edit);
 		} else {
 			addNote({
 				title: draft.title,

@@ -18,6 +18,21 @@ test('logs in, stays logged in after a refresh, and logs out', async ({ page, us
 	await expect(page).toHaveURL('/login');
 });
 
+test('uses one login in all tabs', async ({ page, user }) => {
+	await logIn(page, user);
+	await expect(page.getByRole('heading', { name: 'Your Notes' })).toBeVisible();
+	const cookies = await page.context().cookies();
+	expect(cookies).toEqual([expect.objectContaining({ httpOnly: true, sameSite: 'Strict' })]);
+
+	const secondTab = await page.context().newPage();
+	await secondTab.goto('/login');
+	await secondTab.getByRole('button', { name: user.name }).click();
+	await secondTab.getByRole('menuitem', { name: 'Logout' }).click();
+	await expect(secondTab).toHaveURL('/login');
+	await expect(page).toHaveURL('/login');
+	await expect(page.getByRole('button', { name: user.name })).toBeHidden();
+});
+
 test('refuses a wrong password', async ({ page, user }) => {
 	await logIn(page, { ...user, password: 'Wrong@secret1' });
 	await expect(page.getByRole('alert')).toContainText('Incorrect email or password');

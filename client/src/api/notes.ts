@@ -5,75 +5,63 @@ export type { Note, NotesPage } from './parse';
 
 export type NoteFields = { title: string; description: string; tag: string };
 
-// null without a login. The server then answers with 401.
-type Token = string | null;
-
-const host = import.meta.env.VITE_HOST;
-
-const headers = (token: Token) => ({
-	'Content-Type': 'application/json',
-	'auth-token': String(token),
-});
+const headers = { 'Content-Type': 'application/json' };
 
 const tooLong =
 	'This note is too long. Notes in Hindi and similar scripts can have about 6,000 characters.';
 
-export const getNotes = (token: Token, cursor: string | null) =>
+export const getNotes = (cursor: string | null) =>
 	request(
-		`${host}/api/notes/getallnotes?limit=20${cursor ? `&cursor=${cursor}` : ''}`,
-		{ method: 'GET', headers: headers(token) },
+		`/api/notes/getallnotes?limit=20${cursor ? `&cursor=${cursor}` : ''}`,
+		{ method: 'GET', headers },
 		parseNotesPage,
 		{ fallback: 'Unable to load your notes', tooLong }
 	);
 
-export const searchNotes = (token: Token, q: string, cursor: string | null) =>
+export const searchNotes = (q: string, cursor: string | null) =>
 	request(
-		`${host}/api/notes/search`,
+		`/api/notes/search`,
 		{
 			method: 'POST',
-			headers: headers(token),
+			headers,
 			body: JSON.stringify({ q, limit: 20, cursor }),
 		},
 		parseNotesPage,
 		{ fallback: 'Unable to search your notes', tooLong }
 	);
 
-export const addNote = (token: Token, { title, description, tag }: NoteFields) =>
+export const addNote = ({ title, description, tag }: NoteFields) =>
 	request(
-		`${host}/api/notes/addnote`,
+		`/api/notes/addnote`,
 		{
 			method: 'POST',
-			headers: headers(token),
+			headers,
 			body: JSON.stringify({ title, description, tag }),
 		},
 		parseAddedNote,
 		{ fallback: 'Unable to add your note', tooLong }
 	);
 
-export const updateNote = (token: Token, id: string, { title, description, tag }: NoteFields) =>
+export const updateNote = (id: string, changes: Partial<NoteFields>) =>
 	request(
-		`${host}/api/notes/updatenote/${id}`,
+		`/api/notes/updatenote/${id}`,
 		{
-			method: 'PUT',
-			headers: headers(token),
-			body: JSON.stringify({ title, description, tag }),
+			method: 'PATCH',
+			headers,
+			body: JSON.stringify(changes),
 		},
 		parseNothing,
 		{ fallback: 'Unable to update your note', tooLong }
 	);
 
-export const deleteNote = (token: Token, id: string) =>
-	request(
-		`${host}/api/notes/deletenote/${id}`,
-		{ method: 'DELETE', headers: headers(token) },
-		parseNothing,
-		{ fallback: 'Unable to delete your note', tooLong }
-	);
+export const deleteNote = (id: string) =>
+	request(`/api/notes/deletenote/${id}`, { method: 'DELETE', headers }, parseNothing, {
+		fallback: 'Unable to delete your note',
+		tooLong,
+	});
 
-export const summarizeNote = (token: Token, id: string) =>
-	request(
-		`${host}/api/notes/summarize/${id}`,
-		{ method: 'POST', headers: headers(token) },
-		parseSummary,
-		{ fallback: 'Unable to summarize your note', tooLong }
-	);
+export const summarizeNote = (id: string) =>
+	request(`/api/notes/summarize/${id}`, { method: 'POST', headers }, parseSummary, {
+		fallback: 'Unable to summarize your note',
+		tooLong,
+	});

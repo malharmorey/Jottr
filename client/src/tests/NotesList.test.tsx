@@ -12,11 +12,6 @@ const oldNote = {
 };
 
 describe('NotesList', () => {
-	it('renders nothing when the user is logged out', () => {
-		const { container } = renderWithProviders(<NotesList />);
-		expect(container).toBeEmptyDOMElement();
-	});
-
 	it('shows an old note without a tag, with its own time', async () => {
 		login('Alice');
 		mockFetch({ success: true, notes: [toReply(oldNote)], nextCursor: null });

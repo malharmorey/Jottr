@@ -1,5 +1,11 @@
 import { isRecord, isUnknownArray } from '../lib/guards';
 
+export class LoginEndedError extends Error {
+	constructor() {
+		super('Your login ended. Please log in again.');
+	}
+}
+
 type Messages = {
 	fallback: string;
 	tooLong?: string;
@@ -17,6 +23,7 @@ export const request = async <Reply>(
 	} catch {
 		throw new Error(fallback);
 	}
+	if (response.status === 401) throw new LoginEndedError();
 	if (response.status === 413 && tooLong) throw new Error(tooLong);
 	// a proxy or a crashed server can answer with HTML
 	const body: unknown = await response.json().catch(() => ({}));

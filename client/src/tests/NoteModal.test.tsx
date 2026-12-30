@@ -81,7 +81,7 @@ describe('NoteModal', () => {
 		};
 		const fetchSpy = mockFetch({ success: true });
 		const { queryClient } = renderWithProviders(<NoteModal />);
-		queryClient.setQueryData(notesQuery(sessionStorage.getItem('token')).queryKey, {
+		queryClient.setQueryData(notesQuery('id-Alice').queryKey, {
 			pages: [{ notes: [note], nextCursor: null }],
 			pageParams: [null],
 		});
@@ -105,7 +105,7 @@ describe('NoteModal', () => {
 			date: Date.now(),
 		};
 		const { queryClient } = renderWithProviders(<NoteModal />);
-		queryClient.setQueryData(notesQuery(sessionStorage.getItem('token')).queryKey, {
+		queryClient.setQueryData(notesQuery('id-Alice').queryKey, {
 			pages: [{ notes: [note], nextCursor: null }],
 			pageParams: [null],
 		});
