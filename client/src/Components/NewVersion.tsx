@@ -15,7 +15,7 @@ const NewVersion = () => {
 	return (
 		<div
 			role='status'
-			className='fixed bottom-8 left-4 z-99 max-w-[calc(100vw-8rem)] rounded-lg border border-frost-border bg-frost p-4 font-secondary text-white backdrop-blur-[7px] backdrop-saturate-191 md:left-8'
+			className='fixed bottom-8 left-4 z-99 max-w-[calc(100vw-8rem)] rounded-lg border border-frost-border bg-frost shadow-edge p-4 font-secondary text-white backdrop-blur-[7px] backdrop-saturate-191 md:left-8'
 		>
 			<p>A new version of Jottr is ready.</p>
 			<div className='mt-3 flex gap-2'>
