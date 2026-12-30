@@ -1,10 +1,10 @@
-import express, { type Request, type Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import mongoose from 'mongoose';
 import User from '../models/User.ts';
 import { body } from 'express-validator';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { rateLimit } from 'express-rate-limit';
+import { MemoryStore, rateLimit } from 'express-rate-limit';
 import { readText } from '../lib/body.ts';
 import { requireEnv } from '../lib/env.ts';
 import { reportError } from '../lib/reportError.ts';
@@ -31,7 +31,7 @@ type AuthLimit = {
 	limit: number;
 	message: string;
 	skipSuccessfulRequests?: boolean;
-	skipFailedRequests?: boolean;
+	store?: MemoryStore;
 };
 
 const buildAuthLimiter = ({
@@ -39,14 +39,14 @@ const buildAuthLimiter = ({
 	limit,
 	message,
 	skipSuccessfulRequests = false,
-	skipFailedRequests = false,
+	store = new MemoryStore(),
 }: AuthLimit) =>
 	rateLimit({
 		windowMs,
 		limit,
 		keyGenerator: visitorKey,
 		skipSuccessfulRequests,
-		skipFailedRequests,
+		store,
 		standardHeaders: 'draft-7',
 		legacyHeaders: false,
 		handler: (_req, res) => {
@@ -54,12 +54,22 @@ const buildAuthLimiter = ({
 		},
 	});
 
+const signupStore = new MemoryStore();
+
 const signupLimiter = buildAuthLimiter({
 	windowMs: 24 * 60 * 60 * 1000,
 	limit: 5,
-	skipFailedRequests: true,
+	store: signupStore,
 	message: 'Daily signup limit reached, try again tomorrow',
 });
+
+// Only a signup counts, but a closed connection does not give a try back
+const giveBackFailedTry = (req: Request, res: Response, next: NextFunction) => {
+	res.on('finish', () => {
+		if (res.statusCode >= 400) void signupStore.decrement(visitorKey(req));
+	});
+	next();
+};
 
 const failedSignupLimiter = buildAuthLimiter({
 	windowMs: 15 * 60 * 1000,
@@ -105,6 +115,7 @@ router.post(
 	'/createUser',
 	failedSignupLimiter,
 	signupLimiter,
+	giveBackFailedTry,
 	[
 		body('name', 'Name should contain at least 4 characters')
 			.isString()
