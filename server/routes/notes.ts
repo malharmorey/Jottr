@@ -38,27 +38,44 @@ const readLimit = (value: unknown): number => {
 	return parsed > 0 ? Math.min(parsed, 50) : 20;
 };
 
-type Cursor = { valid: true; before: string | null } | { valid: false };
+type Sort = 'added' | 'edited';
+type Filter = QueryFilter<NoteDocument>;
 
-const readCursor = (value: unknown): Cursor => {
-	if (!value) return { valid: true, before: null };
-	return typeof value === 'string' && mongoose.isValidObjectId(value)
-		? { valid: true, before: value }
-		: { valid: false };
+const readSort = (value: unknown): Sort => (value === 'edited' ? 'edited' : 'added');
+
+// Finds the notes after the last note of the page before. null: the cursor is broken.
+const readCursor = (value: unknown, sort: Sort): Filter | null => {
+	if (!value) return {};
+	if (typeof value !== 'string') return null;
+	if (sort === 'added') return mongoose.isValidObjectId(value) ? { _id: { $lt: value } } : null;
+
+	// Notes can have the same time, so the cursor also holds the id
+	const [time, id] = value.split('_');
+	const date = new Date(Number(time || NaN));
+	if (!id || !mongoose.isValidObjectId(id) || Number.isNaN(date.getTime())) return null;
+	return { date: { $lte: date }, $or: [{ date: { $lt: date } }, { _id: { $lt: id } }] };
 };
+
+const cursorOf = ({ _id, date }: NoteDocument, sort: Sort): string =>
+	sort === 'edited' ? `${Number(date)}_${_id.toString()}` : _id.toString();
 
 // Reads one extra note to see if another page exists
 const findPage = async (
-	matches: QueryFilter<NoteDocument>,
-	before: string | null,
+	matches: Filter,
+	after: Filter,
+	sort: Sort,
 	limit: number
 ): Promise<NotesPageReply> => {
-	const batch = await Note.find(before ? { ...matches, _id: { $lt: before } } : matches)
-		.sort({ _id: -1 })
+	const batch = await Note.find({ ...matches, ...after })
+		.sort(sort === 'edited' ? { date: -1, _id: -1 } : { _id: -1 })
 		.limit(limit + 1);
-	const notes = batch.slice(0, limit).map(toNoteDto);
-	const nextCursor = batch.length > limit ? (notes.at(-1)?._id ?? null) : null;
-	return { success: true, notes, nextCursor };
+	const notes = batch.slice(0, limit);
+	const last = batch.length > limit ? notes.at(-1) : undefined;
+	return {
+		success: true,
+		notes: notes.map(toNoteDto),
+		nextCursor: last ? cursorOf(last, sort) : null,
+	};
 };
 
 const summarizeLimiter = rateLimit({
@@ -101,11 +118,10 @@ router.get(
 	requireUser,
 	withUser<NotesPageReply | Failure>(async (req, res, user) => {
 		try {
-			const cursor = readCursor(req.query['cursor']);
-			if (!cursor.valid) {
-				return res.status(400).json({ success: false, message: 'Invalid cursor' });
-			}
-			res.json(await findPage({ user: user.id }, cursor.before, readLimit(req.query['limit'])));
+			const sort = readSort(req.query['sort']);
+			const after = readCursor(req.query['cursor'], sort);
+			if (!after) return res.status(400).json({ success: false, message: 'Invalid cursor' });
+			res.json(await findPage({ user: user.id }, after, sort, readLimit(req.query['limit'])));
 		} catch (error) {
 			await reportError(error);
 			res.status(500).json({ success: false, message: 'Internal server error' });
@@ -296,7 +312,7 @@ router.post(
 	searchLimiter,
 	requireUser,
 	withUser<NotesPageReply | Failure>(async (req, res, user) => {
-		const { cursor: rawCursor, limit, q: rawQ } = isRecord(req.body) ? req.body : {};
+		const { cursor, limit, sort: rawSort, q: rawQ } = isRecord(req.body) ? req.body : {};
 		// q can also be a list or an object
 		const q = typeof rawQ === 'string' ? rawQ.trim() : '';
 		// MongoDB can not search for a null character
@@ -306,12 +322,11 @@ router.post(
 				.json({ success: false, message: 'Search text must be 1 to 100 characters' });
 		}
 		try {
-			const cursor = readCursor(rawCursor);
-			if (!cursor.valid) {
-				return res.status(400).json({ success: false, message: 'Invalid cursor' });
-			}
+			const sort = readSort(rawSort);
+			const after = readCursor(cursor, sort);
+			if (!after) return res.status(400).json({ success: false, message: 'Invalid cursor' });
 			const matches = { user: user.id, title: new RegExp(escapeRegex(q), 'i') };
-			res.json(await findPage(matches, cursor.before, readLimit(limit)));
+			res.json(await findPage(matches, after, sort, readLimit(limit)));
 		} catch (error) {
 			await reportError(error);
 			res.status(500).json({ success: false, message: 'Internal server error' });
