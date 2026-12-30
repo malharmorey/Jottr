@@ -19,6 +19,10 @@ describe('icons', () => {
 		);
 		for (const name of ['Summarize note', 'Edit note', 'Delete note', 'Scroll to top']) {
 			expect(screen.getByLabelText(name).querySelector('svg path')).toBeInTheDocument();
+			expect(screen.getByLabelText(name).querySelector('svg')).toHaveAttribute(
+				'aria-hidden',
+				'true'
+			);
 		}
 	});
 });

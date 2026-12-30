@@ -37,7 +37,6 @@ export default defineConfig({
 			command:
 				'npm run build && npx vite preview --config ../e2e/preview.config.ts --port 4173 --strictPort',
 			env: {
-				VITE_HOST: API_URL,
 				VITE_POSTHOG_HOST: STATISTICS_URL,
 				VITE_POSTHOG_TOKEN: 'phc_test',
 			},

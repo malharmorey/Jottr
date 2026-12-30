@@ -84,12 +84,6 @@ CLIENT_ORIGIN=http://localhost:5173
 ANTHROPIC_API_KEY=...
 ```
 
-`client/.env`
-
-```
-VITE_HOST=http://localhost:8080
-```
-
 ### Install and run
 
 ```bash

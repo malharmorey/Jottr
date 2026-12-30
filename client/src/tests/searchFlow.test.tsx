@@ -6,12 +6,13 @@ import { MemoryRouter } from 'react-router';
 import AlertToaster from '../Components/AlertToaster';
 import Home from '../Components/Home';
 import NotesList from '../Components/NotesList';
-import queryClient from '../lib/queryClient';
-import { flushPendingDelete } from '../hooks/useDeleteNote';
+import { meQuery } from '../lib/login';
+import { createQueryClient } from '../lib/queryClient';
+import { flushPendingDelete } from '../stores/pendingDelete';
 import { isRecord } from '../lib/guards';
 import { FakeIntersectionObserver, FakeMediaQueryList } from './fakeBrowser';
 import type { NotesPageReply } from '../api/wire';
-import { renderWithProviders, login } from './renderWithProviders';
+import { renderWithProviders, login, userOf } from './renderWithProviders';
 import { jsonReply, toReply, urlOf } from './mockFetch';
 
 const note = (id: string, title: string) =>
@@ -143,7 +144,9 @@ it('loads the next page of the search results', async () => {
 
 it('tells the user when a search fails', async () => {
 	login('Alice');
+	const queryClient = createQueryClient();
 	queryClient.setDefaultOptions({ queries: { retry: false } });
+	queryClient.setQueryData(meQuery.queryKey, userOf('Alice'));
 	vi.spyOn(globalThis, 'fetch').mockImplementation((url) =>
 		Promise.resolve(
 			urlOf(url).includes('/search')
@@ -162,7 +165,6 @@ it('tells the user when a search fails', async () => {
 	expect(await screen.findByText('Too many searches')).toBeInTheDocument();
 	expect(screen.getByText('The search did not work. Please try again.')).toBeInTheDocument();
 	expect(screen.queryByText(/no notes match/i)).not.toBeInTheDocument();
-	queryClient.clear();
 });
 
 it('does not say that nothing matches while the connection is off', async () => {

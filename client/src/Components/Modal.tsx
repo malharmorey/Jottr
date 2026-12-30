@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
+import Icon from './Icon';
 
 type ModalProps = {
 	open: boolean;
@@ -30,7 +30,7 @@ function Modal({ open, onOpenChange, title, children, footer, size = 'lg' }: Mod
 							className='cursor-pointer border-none bg-transparent text-[1.25rem] leading-none text-white opacity-75 hover:opacity-100'
 							aria-label='Close'
 						>
-							<FontAwesomeIcon icon={faXmark} widthAuto />
+							<Icon icon={faXmark} />
 						</Dialog.Close>
 					</div>
 					<div className='overflow-y-auto p-4'>{children}</div>

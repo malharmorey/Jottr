@@ -1,26 +1,9 @@
-import { readToken, readUser, removeToken, saveToken } from '../lib/authToken';
-import { forgetUser, identifyUser } from '../lib/statistics';
+import { useQuery } from '@tanstack/react-query';
+import { meQuery } from '../lib/login';
 
 const useAuth = () => {
-	const token = readToken();
-
-	const login = (authToken: string) => {
-		saveToken(authToken);
-		identifyUser();
-	};
-
-	const logout = () => {
-		removeToken();
-		forgetUser();
-	};
-
-	return {
-		token,
-		userName: readUser(token).name,
-		isLoggedIn: token !== null,
-		login,
-		logout,
-	};
+	const { data: user } = useQuery(meQuery);
+	return { userId: user?.id ?? '', userName: user?.name, isLoggedIn: Boolean(user) };
 };
 
 export default useAuth;

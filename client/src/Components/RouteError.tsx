@@ -37,6 +37,8 @@ const RouteError = () => {
 					<p className='mb-6 font-secondary text-[1.1rem] max-[500px]:text-[1.05rem]'>{message}</p>
 					<Link
 						to='/'
+						// a new load also gets files and notes that failed before
+						reloadDocument={!is404}
 						className='inline-block rounded-[0.8rem] border border-[rgba(255,255,255,0.4)] bg-[rgba(255,255,255,0.12)] px-[1.6rem] py-[0.6rem] font-secondary font-semibold text-white no-underline transition-colors duration-200 hover:bg-[rgba(255,255,255,0.22)]'
 					>
 						Take me home

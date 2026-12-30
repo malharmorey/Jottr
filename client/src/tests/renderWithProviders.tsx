@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { render } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
+import type { User } from '../api/auth';
+import { meQuery } from '../lib/login';
 
 export const renderWithProviders = (ui: ReactNode, { route = '/' }: { route?: string } = {}) => {
 	const queryClient = new QueryClient({
@@ -10,6 +12,7 @@ export const renderWithProviders = (ui: ReactNode, { route = '/' }: { route?: st
 			mutations: { retry: false },
 		},
 	});
+	queryClient.setQueryData(meQuery.queryKey, testUser);
 	return {
 		queryClient,
 		...render(
@@ -20,11 +23,16 @@ export const renderWithProviders = (ui: ReactNode, { route = '/' }: { route?: st
 	};
 };
 
-export const makeToken = (name = 'Test User') => {
-	const payload = btoa(JSON.stringify({ user: { name } }))
-		.replace(/\+/g, '-')
-		.replace(/\//g, '_');
-	return `header.${payload}.signature`;
+export const userOf = (name: string): User => ({ id: `id-${name}`, name });
+
+let testUser: User | null = null;
+
+// The next render starts with this user logged in, without a request
+export const login = (name: string) => {
+	testUser = userOf(name);
+	localStorage.setItem('user', testUser.id);
 };
 
-export const login = (name: string) => sessionStorage.setItem('token', makeToken(name));
+export const forgetTestUser = () => {
+	testUser = null;
+};

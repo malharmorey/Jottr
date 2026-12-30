@@ -1,7 +1,6 @@
-import { screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { screen } from '@testing-library/react';
 import Navbar from '../Components/Navbar';
-import { renderWithProviders, login } from './renderWithProviders';
+import { renderWithProviders } from './renderWithProviders';
 
 describe('Navbar', () => {
 	it('always shows the brand and the Home / About links', () => {
@@ -13,20 +12,5 @@ describe('Navbar', () => {
 	it('hides the user menu when logged out', () => {
 		renderWithProviders(<Navbar />);
 		expect(screen.queryByRole('button', { name: /user/i })).not.toBeInTheDocument();
-	});
-
-	it('clears the token and cached summaries on logout', async () => {
-		const user = userEvent.setup();
-		login('Alice');
-		sessionStorage.setItem('summaries', JSON.stringify({ n1: 'a summary' }));
-		renderWithProviders(<Navbar />);
-
-		await user.click(screen.getByRole('button', { name: /alice/i }));
-		await user.click(await screen.findByText(/logout/i));
-
-		await waitFor(() => {
-			expect(sessionStorage.getItem('token')).toBeNull();
-			expect(sessionStorage.getItem('summaries')).toBeNull();
-		});
 	});
 });

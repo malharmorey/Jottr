@@ -2,15 +2,14 @@
 import posthog from 'posthog-js/dist/module.no-external';
 import 'posthog-js/dist/web-vitals';
 import 'posthog-js/dist/exception-autocapture';
-import { readToken } from './authToken';
 
-export const startPosthog = (token: string, host: string) =>
+export const startPosthog = (token: string, host: string, isLoggedIn: boolean) =>
 	posthog.init(token, {
 		api_host: host,
 		persistence: 'localStorage',
 		loaded: (client) => {
-			// The login ends with the tab, so the next visitor can be another person
-			if (!readToken() && client.get_property('$user_state') === 'identified') client.reset();
+			// Without a login, the next visitor can be another person
+			if (!isLoggedIn && client.get_property('$user_state') === 'identified') client.reset();
 		},
 		person_profiles: 'identified_only',
 		capture_pageview: 'history_change',

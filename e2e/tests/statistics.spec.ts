@@ -87,8 +87,9 @@ test('sends what the user does, but no private text', async ({ page }) => {
 		expect(data(), secret).not.toContain(secret);
 	}
 
-	// The login ends with the tab, so the next person is a new visitor
-	await page.evaluate(() => sessionStorage.clear());
+	// Without a login, the next person is a new visitor
+	await page.context().clearCookies();
+	await page.evaluate(() => localStorage.removeItem('user'));
 	sent.length = 0;
 	await page.goto('/login');
 	await expect.poll(data).toContain('"event":"$pageview"');

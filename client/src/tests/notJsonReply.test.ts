@@ -7,8 +7,8 @@ const fields = { title: 'T', description: 'D', tag: '' };
 const note = toReply({ _id: 'n1', title: 'T', description: 'D', tag: '', date: 0 });
 
 const logIn = () => login({ email: 'a@b.com', password: 'x' });
-const load = () => getNotes('token', null);
-const update = () => updateNote('token', 'n1', fields);
+const load = () => getNotes(null);
+const update = () => updateNote('n1', fields);
 
 it.each<[string, Response, () => Promise<unknown>, string]>([
 	['login, HTML with 502', html(502), logIn, 'Unable to log in'],

@@ -1,15 +1,14 @@
 import type { ChangeEvent } from 'react';
 import type { NoteFields } from '../api/notes';
-import useAuth from '../hooks/useAuth';
-import { notesQuery } from '../hooks/notesQuery';
 import { useAddNote } from '../hooks/useAddNote';
-import { useEditNote } from '../hooks/useEditNote';
+import { changesOf, useEditNote } from '../hooks/useEditNote';
+import { keepLogin } from '../lib/login';
 import { useQueryClient } from '@tanstack/react-query';
 import useNoteModalStore from '../stores/noteModalStore';
 import CharCounter from './CharCounter';
 import Modal from './Modal';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus } from '@fortawesome/free-solid-svg-icons';
+import Icon from './Icon';
 
 const fieldClass =
 	'block w-full rounded-md border border-[#ced4da] bg-white px-3 py-1.5 text-base text-[#212529] focus:border-[#86b7fe] focus:outline-none focus:ring focus:ring-[rgba(13,110,253,0.25)]';
@@ -19,38 +18,23 @@ function NoteModal() {
 	const { mutate: addNote } = useAddNote();
 	const { mutate: editNote } = useEditNote();
 	const queryClient = useQueryClient();
-	const { token } = useAuth();
 
-	// the full state in one piece, so that the mode also gives the type of editId
+	// the full state in one piece, so that the mode also gives the type of the original
 	const modal = useNoteModalStore();
 	const { open, draft, openAdd, setField, close } = modal;
 
 	const isEdit = modal.mode === 'edit';
 
 	const onChange =
-		(field: keyof NoteFields) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+		(field: keyof NoteFields) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
 			setField(field, e.target.value);
+			keepLogin(queryClient);
+		};
 
 	const handleSave = () => {
 		if (modal.mode === 'edit') {
-			const { editId } = modal;
-			const original = queryClient
-				.getQueryData(notesQuery(token).queryKey)
-				?.pages.flatMap((page) => page.notes)
-				.find((note) => note._id === editId);
-			const unchanged =
-				original &&
-				original.title === draft.title &&
-				original.description === draft.description &&
-				(original.tag ?? '') === draft.tag;
-			if (!unchanged) {
-				editNote({
-					id: editId,
-					title: draft.title,
-					description: draft.description,
-					tag: draft.tag,
-				});
-			}
+			const edit = { original: modal.original, draft };
+			if (Object.keys(changesOf(edit)).length) editNote(edit);
 		} else {
 			addNote({
 				title: draft.title,
@@ -70,7 +54,7 @@ function NoteModal() {
 				onClick={openAdd}
 				aria-label='Add a note'
 			>
-				<FontAwesomeIcon icon={faPlus} widthAuto />
+				<Icon icon={faPlus} />
 			</button>
 
 			<Modal

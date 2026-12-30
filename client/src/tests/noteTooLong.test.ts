@@ -11,8 +11,8 @@ const tooLarge = () =>
 
 describe('a note that is too long for the server', () => {
 	it.each([
-		['add', () => addNote('token', { title: 'T', description: 'D', tag: '' })],
-		['update', () => updateNote('token', 'n1', { title: 'T', description: 'D', tag: '' })],
+		['add', () => addNote({ title: 'T', description: 'D', tag: '' })],
+		['update', () => updateNote('n1', { title: 'T', description: 'D', tag: '' })],
 	])('%s tells the user what the limit is', async (_name, send) => {
 		tooLarge();
 		await expect(send()).rejects.toThrow(

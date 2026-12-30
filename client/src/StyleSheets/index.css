@@ -1,8 +1,7 @@
 @layer theme, base, components, utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Raleway:wght@200;300;400;500;600;700;800&display=swap');
+@import './fonts.css';
 @import 'tailwindcss/theme.css' layer(theme);
-@import '@fortawesome/fontawesome-svg-core/styles.css' layer(base);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
 @theme {
@@ -35,6 +34,19 @@
 	select,
 	button {
 		font: inherit;
+	}
+
+	.icon {
+		display: inline-block;
+		height: 1em;
+		overflow: visible;
+		vertical-align: -0.125em;
+	}
+
+	.icon-lg {
+		font-size: 1.25em;
+		line-height: 0.05em;
+		vertical-align: -0.2em;
 	}
 
 	/* shows behind the photo on overscroll, in place of a white flash */

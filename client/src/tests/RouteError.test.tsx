@@ -3,11 +3,13 @@ import { QueryClientProvider, QueryClient } from '@tanstack/react-query';
 import { createMemoryRouter, data, RouterProvider } from 'react-router';
 import Home from '../Components/Home';
 import RouteError from '../Components/RouteError';
-import { login } from './renderWithProviders';
+import { meQuery } from '../lib/login';
+import { userOf } from './renderWithProviders';
 import { jsonReply, mockFetch, toReply } from './mockFetch';
 
 const open = (path: string) => {
 	const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+	queryClient.setQueryData(meQuery.queryKey, userOf('Alice'));
 	const router = createMemoryRouter(
 		[
 			{
@@ -57,7 +59,6 @@ describe('the error page', () => {
 	});
 
 	it('shows when the first load of the notes fails', async () => {
-		login('Alice');
 		mockFetch({ success: false, message: 'Down' }, false);
 		open('/');
 		expect(await screen.findByText(/houston, we have a problem/i)).toBeInTheDocument();
@@ -65,7 +66,6 @@ describe('the error page', () => {
 	});
 
 	it('stays away when only a reload fails', async () => {
-		login('Alice');
 		const note = { _id: 'n1', title: 'Trip', description: 'Pack', tag: 'x', date: Date.now() };
 		const fetchSpy = mockFetch({ success: true, notes: [toReply(note)], nextCursor: null });
 		const queryClient = open('/');
@@ -76,7 +76,7 @@ describe('the error page', () => {
 		);
 		await act(() => queryClient.refetchQueries({ queryKey: ['notes'] }));
 		await waitFor(() =>
-			expect(queryClient.getQueryState(['notes'])?.fetchFailureCount).toBeGreaterThan(0)
+			expect(queryClient.getQueryState(['notes', 'id-Alice'])?.fetchFailureCount).toBeGreaterThan(0)
 		);
 		expect(screen.getByText('Trip')).toBeInTheDocument();
 	});
