@@ -1,4 +1,4 @@
-import request from 'supertest';
+import request from './request.ts';
 import type { MockInstance } from 'vitest';
 import bcrypt from 'bcryptjs';
 import app from '../app.ts';

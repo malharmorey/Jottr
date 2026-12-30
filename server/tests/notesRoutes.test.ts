@@ -1,4 +1,4 @@
-import request from 'supertest';
+import request from './request.ts';
 import mongoose from 'mongoose';
 import app from '../app.ts';
 import Note from '../models/Note.ts';

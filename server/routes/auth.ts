@@ -10,6 +10,7 @@ import { requireEnv } from '../lib/env.ts';
 import { reportError } from '../lib/reportError.ts';
 import { isDuplicateKeyError } from '../lib/errors.ts';
 import { formatMaxLengthError, maxLength, validate } from '../lib/validation.ts';
+import { visitorKey } from '../middleware/netlifyProxy.ts';
 import type { Failure, LoginReply, SignupReply } from '../lib/wire.ts';
 
 const router = express.Router();
@@ -39,6 +40,7 @@ const buildAuthLimiter = ({
 	rateLimit({
 		windowMs,
 		limit,
+		keyGenerator: visitorKey,
 		skipSuccessfulRequests,
 		skipFailedRequests,
 		standardHeaders: 'draft-7',

@@ -1,4 +1,5 @@
-import request, { type Test } from 'supertest';
+import type { Test } from 'supertest';
+import request from './request.ts';
 import mongoose from 'mongoose';
 import app from '../app.ts';
 import { messageOf, signToken } from './replies.ts';

@@ -1,4 +1,4 @@
-import request from 'supertest';
+import request from './request.ts';
 import app from '../app.ts';
 import User from '../models/User.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';

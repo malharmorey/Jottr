@@ -2,6 +2,7 @@ import express from 'express';
 import mongoose, { type QueryFilter } from 'mongoose';
 import Note, { type NoteDocument } from '../models/Note.ts';
 import fetchuser from '../middleware/fetchuser.ts';
+import { visitorKey } from '../middleware/netlifyProxy.ts';
 import { readOptionalText, readText } from '../lib/body.ts';
 import { messageOf, readSummaryFailure } from '../lib/errors.ts';
 import { isRecord } from '../lib/guards.ts';
@@ -63,6 +64,7 @@ const findPage = async (
 const summarizeLimiter = rateLimit({
 	windowMs: 15 * 60 * 1000,
 	limit: 20,
+	keyGenerator: visitorKey,
 	standardHeaders: 'draft-7',
 	legacyHeaders: false,
 	handler: (_req, res) => {
@@ -73,6 +75,7 @@ const summarizeLimiter = rateLimit({
 const searchLimiter = rateLimit({
 	windowMs: 60 * 1000,
 	limit: 30,
+	keyGenerator: visitorKey,
 	standardHeaders: 'draft-7',
 	legacyHeaders: false,
 	handler: (_req, res) => {

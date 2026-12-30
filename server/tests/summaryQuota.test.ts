@@ -1,4 +1,4 @@
-import request from 'supertest';
+import request from './request.ts';
 import mongoose from 'mongoose';
 import type { MessageCreateParamsNonStreaming } from '@anthropic-ai/sdk/resources/messages';
 import { signToken, type AiReply } from './replies.ts';
