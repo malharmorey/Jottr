@@ -15,8 +15,11 @@ export type AddNoteReply = { success: true; note: NoteDto; message: string };
 export type UpdateNoteReply = { success: true; message: string; date: number };
 export type DeleteNoteReply = { success: true; message: string };
 export type SummaryReply = { success: true; summary: string };
-export type LoginReply = { success: true; authToken: string };
-export type SignupReply = { success: true; authToken: string; message: string };
+export type UserDto = { id: string; name: string };
+export type MeReply = { success: true; user: UserDto };
+export type LoginReply = MeReply & { authToken: string };
+export type SignupReply = LoginReply & { message: string };
+export type LogoutReply = { success: true };
 
 export type FieldError = { type: string; msg: string; path: string; location: string };
 

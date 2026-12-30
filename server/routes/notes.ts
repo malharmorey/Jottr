@@ -1,8 +1,8 @@
 import express from 'express';
 import mongoose, { type QueryFilter } from 'mongoose';
 import Note, { type NoteDocument } from '../models/Note.ts';
-import fetchuser from '../middleware/fetchuser.ts';
 import { visitorKey } from '../middleware/netlifyProxy.ts';
+import { requireUser } from '../middleware/requireUser.ts';
 import { readOptionalText, readText } from '../lib/body.ts';
 import { messageOf, readSummaryFailure } from '../lib/errors.ts';
 import { isRecord } from '../lib/guards.ts';
@@ -87,7 +87,7 @@ const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g
 
 router.get(
 	'/getallnotes',
-	fetchuser,
+	requireUser,
 	withUser<NotesPageReply | Failure>(async (req, res, user) => {
 		try {
 			const cursor = readCursor(req.query['cursor']);
@@ -104,7 +104,7 @@ router.get(
 
 router.post(
 	'/addnote',
-	fetchuser,
+	requireUser,
 	[
 		body('title', 'Title should contain at least 3 characters')
 			.isString()
@@ -163,7 +163,7 @@ router.post(
 
 router.put(
 	'/updatenote/:id',
-	fetchuser,
+	requireUser,
 	[
 		body('title', 'Title should contain at least 3 characters')
 			.isString()
@@ -228,7 +228,7 @@ router.put(
 
 router.delete(
 	'/deletenote/:id',
-	fetchuser,
+	requireUser,
 	withUser<DeleteNoteReply | Failure>(async (req, res, user) => {
 		try {
 			const note = await findOwnNote(req.params['id'], user.id);
@@ -248,7 +248,7 @@ router.delete(
 router.post(
 	'/summarize/:id',
 	summarizeLimiter,
-	fetchuser,
+	requireUser,
 	withUser<SummaryReply | Failure>(async (req, res, user) => {
 		try {
 			const note = await findOwnNote(req.params['id'], user.id);
@@ -286,7 +286,7 @@ router.post(
 router.post(
 	'/search',
 	searchLimiter,
-	fetchuser,
+	requireUser,
 	withUser<NotesPageReply | Failure>(async (req, res, user) => {
 		const { cursor: rawCursor, limit, q: rawQ } = isRecord(req.body) ? req.body : {};
 		// q can also be a list or an object

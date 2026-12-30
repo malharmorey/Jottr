@@ -9,9 +9,13 @@ import { readText } from '../lib/body.ts';
 import { requireEnv } from '../lib/env.ts';
 import { reportError } from '../lib/reportError.ts';
 import { isDuplicateKeyError } from '../lib/errors.ts';
+import { cookieFor, emptyCookie, readCookie } from '../lib/sessionCookie.ts';
+import { endSession, startSession } from '../lib/sessions.ts';
 import { formatMaxLengthError, maxLength, validate } from '../lib/validation.ts';
+import { withUser } from '../lib/withUser.ts';
 import { visitorKey } from '../middleware/netlifyProxy.ts';
-import type { Failure, LoginReply, SignupReply } from '../lib/wire.ts';
+import { LOG_IN_AGAIN, requireUser } from '../middleware/requireUser.ts';
+import type { Failure, LoginReply, LogoutReply, MeReply, SignupReply } from '../lib/wire.ts';
 
 const router = express.Router();
 
@@ -64,6 +68,18 @@ const loginLimiter = buildAuthLimiter({
 	message: 'Too many failed attempts, try again in 15 minutes',
 });
 
+const logIn = async (
+	req: Request<object, unknown, unknown>,
+	res: Response,
+	{ id, name }: { id: string; name: string }
+): Promise<LoginReply> => {
+	const oldToken = readCookie(req.header('cookie'));
+	if (oldToken) await endSession(oldToken);
+	res.append('Set-Cookie', cookieFor(await startSession(id)));
+	const user = { id, name };
+	return { success: true, user, authToken: jwt.sign({ user }, JWT_SECRET, { algorithm: 'HS256' }) };
+};
+
 router.post(
 	'/createUser',
 	signupLimiter,
@@ -106,14 +122,7 @@ router.post(
 			const salt = await bcrypt.genSalt(10);
 			const encryptedPassword = await bcrypt.hash(password, salt);
 			const user = await User.create({ name, email, password: encryptedPassword });
-			const data = {
-				user: {
-					id: user.id,
-					name: user.name,
-				},
-			};
-			const authToken = jwt.sign(data, JWT_SECRET, { algorithm: 'HS256' });
-			res.json({ success: true, authToken, message: 'User added successfully' });
+			res.json({ ...(await logIn(req, res, user)), message: 'User added successfully' });
 		} catch (error) {
 			if (error instanceof mongoose.Error.ValidationError) {
 				const msg = formatMaxLengthError(error);
@@ -149,19 +158,29 @@ router.post(
 					message: 'Incorrect email or password',
 				});
 			}
-			const data = {
-				user: {
-					id: user.id,
-					name: user.name,
-				},
-			};
-			const authToken = jwt.sign(data, JWT_SECRET, { algorithm: 'HS256' });
-			res.json({ success: true, authToken });
+			res.json(await logIn(req, res, user));
 		} catch (error) {
 			await reportError(error);
 			res.status(500).json({ success: false, message: 'Internal server error' });
 		}
 	}
 );
+
+router.get(
+	'/me',
+	requireUser,
+	withUser<MeReply | Failure>(async (_req, res, { id }) => {
+		const user = await User.findById(id);
+		if (!user) return res.status(401).json(LOG_IN_AGAIN);
+		res.json({ success: true, user: { id, name: user.name } });
+	})
+);
+
+router.post('/logout', async (req: Request, res: Response<LogoutReply>) => {
+	const token = readCookie(req.header('cookie'));
+	res.append('Set-Cookie', emptyCookie);
+	if (token) await endSession(token);
+	res.json({ success: true });
+});
 
 export default router;
