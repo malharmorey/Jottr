@@ -83,6 +83,17 @@ const searchLimiter = rateLimit({
 	},
 });
 
+const changeLimiter = rateLimit({
+	windowMs: 60 * 1000,
+	limit: 30,
+	keyGenerator: (req) => req.user?.id ?? '',
+	standardHeaders: 'draft-7',
+	legacyHeaders: false,
+	handler: (_req, res) => {
+		res.status(429).json({ success: false, message: 'Too many changes, slow down a little' });
+	},
+});
+
 const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 router.get(
@@ -164,6 +175,7 @@ router.post(
 router.put(
 	'/updatenote/:id',
 	requireUser,
+	changeLimiter,
 	[
 		body('title', 'Title should contain at least 3 characters')
 			.isString()
@@ -226,9 +238,71 @@ router.put(
 	})
 );
 
+router.patch(
+	'/updatenote/:id',
+	requireUser,
+	changeLimiter,
+	[
+		body('title', 'Title should contain at least 3 characters')
+			.optional()
+			.isString()
+			.bail()
+			.isLength({ min: 3 })
+			.custom(maxLength(200))
+			.withMessage('title is too long'),
+		body('description', 'Description must contain at least 5 characters')
+			.optional()
+			.isString()
+			.bail()
+			.isLength({ min: 5 })
+			.custom(maxLength(10000))
+			.withMessage('description is too long'),
+		body('tag', 'Tag must be text')
+			.optional()
+			.isString()
+			.bail()
+			.custom(maxLength(60))
+			.withMessage('tag is too long'),
+	],
+	validate,
+	withUser<UpdateNoteReply | Failure>(async (req, res, user) => {
+		try {
+			const changes: Record<string, string> = {};
+			for (const field of ['title', 'description', 'tag']) {
+				const text = readOptionalText(req.body, field);
+				if (typeof text === 'string') changes[field] = text;
+			}
+			if (!Object.keys(changes).length) {
+				return res.status(400).json({ success: false, message: 'Nothing to update' });
+			}
+			const id = req.params['id'];
+			const date = new Date();
+			const note = mongoose.isValidObjectId(id)
+				? await Note.findOneAndUpdate(
+						{ _id: String(id), user: user.id },
+						{ $set: { ...changes, date } },
+						{ runValidators: true }
+					)
+				: null;
+			if (!note) {
+				return res.status(404).json({ success: false, message: 'Note not found' });
+			}
+			res.json({
+				success: true,
+				message: 'Your note has been updated successfully',
+				date: date.getTime(),
+			});
+		} catch (error) {
+			await reportError(error);
+			res.status(500).json({ success: false, message: 'Internal server error' });
+		}
+	})
+);
+
 router.delete(
 	'/deletenote/:id',
 	requireUser,
+	changeLimiter,
 	withUser<DeleteNoteReply | Failure>(async (req, res, user) => {
 		try {
 			const note = await findOwnNote(req.params['id'], user.id);

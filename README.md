@@ -117,7 +117,7 @@ In the root, `npm run lint` checks all code with Oxlint, and `npm test --prefix 
 
 ## Deployment
 
-- **Client** → Netlify. Build `npm run build`, publish `dist/`, Node 26. SPA routing via `client/public/_redirects`.
+- **Client** → Netlify. Build `npm run build`, publish `dist/`, Node 26. The rules for pages and for `/api` are in `netlify.toml`.
 - **API** → Google Cloud Run, with the runtime environment variables above set on the service.
 - **Data** → MongoDB Atlas.
 

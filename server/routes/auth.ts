@@ -61,6 +61,27 @@ const signupLimiter = buildAuthLimiter({
 	message: 'Daily signup limit reached, try again tomorrow',
 });
 
+const failedSignupLimiter = buildAuthLimiter({
+	windowMs: 15 * 60 * 1000,
+	limit: 20,
+	skipSuccessfulRequests: true,
+	message: 'Too many failed attempts, try again in 15 minutes',
+});
+
+// Slows down a guess of the password for one account, and never locks out its owner
+const accountDelay = rateLimit({
+	windowMs: 15 * 60 * 1000,
+	limit: 10,
+	keyGenerator: (req: Request<object, unknown, unknown>) =>
+		readText(req.body, 'email').toLowerCase(),
+	skipSuccessfulRequests: true,
+	standardHeaders: false,
+	legacyHeaders: false,
+	handler: (_req, _res, next) => {
+		setTimeout(() => next(), 2000);
+	},
+});
+
 const loginLimiter = buildAuthLimiter({
 	windowMs: 15 * 60 * 1000,
 	limit: 5,
@@ -82,6 +103,7 @@ const logIn = async (
 
 router.post(
 	'/createUser',
+	failedSignupLimiter,
 	signupLimiter,
 	[
 		body('name', 'Name should contain at least 4 characters')
@@ -146,6 +168,7 @@ router.post(
 		body('password').isString().withMessage('Password can not be blank'),
 	],
 	validate,
+	accountDelay,
 	async (req: Request<object, unknown, unknown>, res: Response<LoginReply | Failure>) => {
 		try {
 			const email = readText(req.body, 'email');

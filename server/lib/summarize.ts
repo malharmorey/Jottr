@@ -2,9 +2,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { statusOf } from './errors.ts';
 
 const MODEL = 'claude-haiku-5-5';
-const TIMEOUT_MS = 15000;
-
-const anthropic = new Anthropic({ timeout: TIMEOUT_MS });
+// Netlify stops a request after 26 seconds, so two tries must fit into that time
+const anthropic = new Anthropic({ timeout: 10_000, maxRetries: 1 });
 
 const luhnValid = (digits: string): boolean => {
 	let sum = 0;
