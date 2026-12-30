@@ -11,7 +11,7 @@ function Tooltip({ label, children }: TooltipProps) {
 				<RadixTooltip.Portal>
 					<RadixTooltip.Content
 						sideOffset={6}
-						className='tooltipContent z-1080 rounded-lg border border-frost-border bg-frost px-2.5 py-1 font-secondary text-[0.8rem] text-white backdrop-blur-[7px] backdrop-saturate-191'
+						className='tooltipContent z-1080 rounded-lg border border-frost-border bg-frost shadow-edge px-2.5 py-1 font-secondary text-[0.8rem] text-white backdrop-blur-[7px] backdrop-saturate-191'
 					>
 						{label}
 					</RadixTooltip.Content>

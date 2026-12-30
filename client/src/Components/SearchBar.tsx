@@ -29,7 +29,7 @@ const SearchBar = ({ value, onChange, open, onOpen, onClose }: SearchBarProps) =
 	return (
 		<div
 			onMouseDown={handlePillPress}
-			className='flex shrink-0 items-center rounded-full border border-frost-border bg-frost p-2.5 backdrop-blur-[7px] backdrop-saturate-191'
+			className='flex shrink-0 items-center rounded-full border border-frost-border bg-frost shadow-edge p-2.5 backdrop-blur-[7px] backdrop-saturate-191'
 		>
 			<button
 				type='button'
