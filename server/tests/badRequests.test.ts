@@ -2,10 +2,18 @@ import type { Test } from 'supertest';
 import request from './request.ts';
 import mongoose from 'mongoose';
 import app from '../app.ts';
-import { messageOf, signToken } from './replies.ts';
+import { messageOf } from './replies.ts';
+import { connectTestDb, disconnectTestDb } from './db.ts';
+import { loginOf } from './loginOf.ts';
 
-const token = signToken(new mongoose.Types.ObjectId(), 'Bad Request');
+const userId = new mongoose.Types.ObjectId();
+let cookie: string;
 
+beforeAll(async () => {
+	await connectTestDb();
+	cookie = await loginOf(userId);
+});
+afterAll(disconnectTestDb);
 afterEach(() => vi.restoreAllMocks());
 
 describe('requests without a usable body', () => {
@@ -13,7 +21,7 @@ describe('requests without a usable body', () => {
 		['no body', (req) => req],
 		['a text body', (req) => req.set('Content-Type', 'text/plain').send('milk')],
 	])('search refuses %s', async (_case, send) => {
-		const res = await send(request(app).post('/api/notes/search').set('auth-token', token));
+		const res = await send(request(app).post('/api/notes/search').set('Cookie', cookie));
 		expect(res.status).toBe(400);
 		expect(messageOf(res)).toMatch(/1 to 100 characters/);
 	});

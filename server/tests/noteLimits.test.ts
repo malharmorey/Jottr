@@ -3,16 +3,17 @@ import mongoose from 'mongoose';
 import app from '../app.ts';
 import Note from '../models/Note.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
-import { messageOf, signToken } from './replies.ts';
+import { messageOf } from './replies.ts';
+import { loginOf } from './loginOf.ts';
 
 const HOUR = 60 * 60 * 1000;
 const userId = new mongoose.Types.ObjectId();
-const token = signToken(userId, 'Limit User');
+let cookie: string;
 
 const addNote = () =>
 	request(app)
 		.post('/api/notes/addnote')
-		.set('auth-token', token)
+		.set('Cookie', cookie)
 		.send({ title: 'One more', description: 'One more note' });
 
 // the first 4 bytes of an ObjectId are its creation time
@@ -32,7 +33,10 @@ const seed = (count: number, hoursAgo: number, user = userId) =>
 
 beforeAll(connectTestDb);
 afterAll(disconnectTestDb);
-beforeEach(clearTestDb);
+beforeEach(async () => {
+	await clearTestDb();
+	cookie = await loginOf(userId);
+});
 
 describe('note limits', () => {
 	it('allows the 50th note in 24 hours and refuses the 51st', async () => {
@@ -73,8 +77,8 @@ describe('note limits', () => {
 		const [note] = await seed(50, 1);
 		if (!note) throw new Error('No note was made');
 		const res = await request(app)
-			.put(`/api/notes/updatenote/${note.id}`)
-			.set('auth-token', token)
+			.patch(`/api/notes/updatenote/${note.id}`)
+			.set('Cookie', cookie)
 			.send({ title: 'Edited', description: 'Edited text' });
 		expect(res.status).toBe(200);
 	});

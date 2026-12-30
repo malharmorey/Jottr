@@ -17,12 +17,10 @@ export type DeleteNoteReply = { success: true; message: string };
 export type SummaryReply = { success: true; summary: string };
 export type UserDto = { id: string; name: string };
 export type MeReply = { success: true; user: UserDto };
-export type LoginReply = MeReply & { authToken: string };
-export type SignupReply = LoginReply & { message: string };
+export type SignupReply = MeReply & { message: string };
 export type LogoutReply = { success: true };
 
 export type FieldError = { type: string; msg: string; path: string; location: string };
 
 export type Failure = { success: false; message: string };
 export type FieldFailure = { success: false; errors: FieldError[] };
-export type AuthFailure = { success: false; errors: string };

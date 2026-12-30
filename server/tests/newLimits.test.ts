@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 import app from '../app.ts';
 import User from '../models/User.ts';
 import { connectTestDb, disconnectTestDb } from './db.ts';
-import { signToken } from './replies.ts';
+import { loginOf } from './loginOf.ts';
 import request from './request.ts';
 
 beforeAll(connectTestDb);
@@ -51,15 +51,15 @@ it('slows down many wrong passwords for one account, but never locks it', async 
 
 it('stops a user after 30 changes in a minute, but not other users', async () => {
 	const id = new mongoose.Types.ObjectId().toString();
-	const change = (user: string, method: 'patch' | 'put' | 'delete') => {
+	const change = async (user: string, method: 'patch' | 'delete') => {
 		const path = method === 'delete' ? 'deletenote' : 'updatenote';
 		return request(app)
 			[method](`/api/notes/${path}/${id}`)
-			.set('auth-token', signToken(user, 'Asha'))
+			.set('Cookie', await loginOf(user))
 			.send({ title: 'New title', description: 'New text' });
 	};
-	for (let i = 0; i < 10; i++) {
-		for (const method of ['patch', 'put', 'delete'] as const) {
+	for (let i = 0; i < 15; i++) {
+		for (const method of ['patch', 'delete'] as const) {
 			expect((await change('a'.repeat(24), method)).status).toBe(404);
 		}
 	}

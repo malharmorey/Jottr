@@ -4,10 +4,11 @@ import app from '../app.ts';
 import Note from '../models/Note.ts';
 import User from '../models/User.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
-import { errorsOf, signToken } from './replies.ts';
+import { errorsOf } from './replies.ts';
+import { loginOf } from './loginOf.ts';
 
 const userId = new mongoose.Types.ObjectId();
-const token = signToken(userId, 'Types User');
+let cookie: string;
 const notText: [string, unknown][] = [
 	['a list', ['long enough', 'long enough']],
 	['an object', { _id: 'long enough' }],
@@ -16,7 +17,10 @@ const notText: [string, unknown][] = [
 
 beforeAll(connectTestDb);
 afterAll(disconnectTestDb);
-beforeEach(clearTestDb);
+beforeEach(async () => {
+	await clearTestDb();
+	cookie = await loginOf(userId);
+});
 
 describe('auth fields accept only text', () => {
 	const signup = (overrides: { name?: unknown; email?: unknown; password?: unknown }) =>
@@ -72,7 +76,7 @@ describe('note fields accept only text', () => {
 	it.each(cases)('addnote refuses a %s that is %s', async (field, _type, value) => {
 		const res = await request(app)
 			.post('/api/notes/addnote')
-			.set('auth-token', token)
+			.set('Cookie', cookie)
 			.send({ ...valid, [field]: value });
 		expect(res.status).toBe(400);
 		expect(errorsOf(res).some((e) => e.path === field)).toBe(true);
@@ -82,8 +86,8 @@ describe('note fields accept only text', () => {
 	it.each(cases)('updatenote refuses a %s that is %s', async (field, _type, value) => {
 		const note = await Note.create({ user: userId, ...valid });
 		const res = await request(app)
-			.put(`/api/notes/updatenote/${note.id}`)
-			.set('auth-token', token)
+			.patch(`/api/notes/updatenote/${note.id}`)
+			.set('Cookie', cookie)
 			.send({ ...valid, [field]: value });
 		expect(res.status).toBe(400);
 		expect(errorsOf(res).some((e) => e.path === field)).toBe(true);
@@ -93,9 +97,9 @@ describe('note fields accept only text', () => {
 	it('updates an old note that has no tag', async () => {
 		const note = await Note.create({ user: userId, ...valid, tag: null });
 		const res = await request(app)
-			.put(`/api/notes/updatenote/${note.id}`)
-			.set('auth-token', token)
-			.send({ ...valid, tag: null });
+			.patch(`/api/notes/updatenote/${note.id}`)
+			.set('Cookie', cookie)
+			.send({ title: 'New title' });
 		expect(res.status).toBe(200);
 	});
 });

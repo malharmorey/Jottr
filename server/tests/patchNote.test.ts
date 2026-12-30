@@ -2,17 +2,18 @@ import mongoose from 'mongoose';
 import app from '../app.ts';
 import Note from '../models/Note.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
-import { messageOf, signToken } from './replies.ts';
+import { messageOf } from './replies.ts';
+import { loginOf } from './loginOf.ts';
 import request from './request.ts';
 
 const owner = new mongoose.Types.ObjectId();
 const OLD = { title: 'Trip plan', description: 'Pack bags', tag: 'Travel' };
 
 const createNote = () => Note.create({ user: owner, ...OLD, date: new Date(0) });
-const patch = (id: string, body: object, user = owner) =>
+const patch = async (id: string, body: object, user = owner) =>
 	request(app)
 		.patch(`/api/notes/updatenote/${id}`)
-		.set('auth-token', signToken(user, 'Asha'))
+		.set('Cookie', await loginOf(user))
 		.send(body);
 
 beforeAll(connectTestDb);
@@ -60,6 +61,14 @@ describe('a change of a part of a note', () => {
 		const note = await createNote();
 		expect((await patch(note.id, body)).status).toBe(400);
 		expect(await Note.findById(note.id).orFail()).toMatchObject(OLD);
+	});
+
+	it('names each text that is too long', async () => {
+		const note = await createNote();
+		const title = await patch(note.id, { title: 'T'.repeat(201) });
+		expect(messageOf(title)).toBe('title is too long');
+		const both = await patch(note.id, { description: 'D'.repeat(10001), tag: 'G'.repeat(61) });
+		expect(messageOf(both)).toBe('description and tag are too long');
 	});
 
 	it('gives one reply for a bad id, a missing note and a note of another user', async () => {

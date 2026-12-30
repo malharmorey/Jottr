@@ -3,13 +3,14 @@ import mongoose from 'mongoose';
 import app from '../app.ts';
 import Note from '../models/Note.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
-import { nextCursorOf, notesOf, signToken } from './replies.ts';
+import { nextCursorOf, notesOf } from './replies.ts';
+import { loginOf } from './loginOf.ts';
 
 // searchLimiter allows 30 hits/min per file-level bucket — this suite stays well under
 const ownerId = new mongoose.Types.ObjectId();
 const strangerId = new mongoose.Types.ObjectId();
 
-const ownerToken = signToken(ownerId, 'Search User');
+let cookie: string;
 
 const createNote = (title: string, description = 'Filler body', user = ownerId) =>
 	Note.create({ user, title, description });
@@ -17,15 +18,18 @@ const createNote = (title: string, description = 'Filler body', user = ownerId) 
 const search = (q: unknown, extra: { limit?: unknown; cursor?: unknown } = {}) =>
 	request(app)
 		.post('/api/notes/search')
-		.set('auth-token', ownerToken)
+		.set('Cookie', cookie)
 		.send({ q, ...extra });
 
 beforeAll(connectTestDb);
 afterAll(disconnectTestDb);
-beforeEach(clearTestDb);
+beforeEach(async () => {
+	await clearTestDb();
+	cookie = await loginOf(ownerId);
+});
 
 describe('POST /api/notes/search', () => {
-	it('requires a token', async () => {
+	it('requires a login', async () => {
 		const res = await request(app).post('/api/notes/search').send({ q: 'milk' });
 		expect(res.status).toBe(401);
 	});

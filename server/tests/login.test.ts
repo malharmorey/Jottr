@@ -1,11 +1,10 @@
-import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import supertest from 'supertest';
 import app from '../app.ts';
 import Session from '../models/Session.ts';
 import User from '../models/User.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
-import { messageOf, signToken } from './replies.ts';
+import { messageOf } from './replies.ts';
 
 const PASSWORD = 'Sup3r@secret';
 const anyId: unknown = expect.any(String);
@@ -35,7 +34,7 @@ describe('login', () => {
 		const laptop = browser();
 		const res = await logIn(laptop);
 		expect(res.status).toBe(200);
-		expect(res.body).toMatchObject(ASHA);
+		expect(res.body).toEqual(ASHA);
 		expect(res.headers['set-cookie']).toEqual([expect.stringMatching(/^id=[\w-]{43}; .*HttpOnly/)]);
 		const known = await me(laptop);
 		expect(known.body).toEqual(ASHA);
@@ -124,16 +123,9 @@ describe('a request without a valid login', () => {
 		expect((await me(laptop)).status).toBe(500);
 	});
 
-	it('can still use the login of the old client for now', async () => {
-		const id = new mongoose.Types.ObjectId();
-		const old = await browser()
-			.get('/api/notes/getallnotes')
-			.set('auth-token', signToken(id, 'Old'));
-		expect(old.status).toBe(200);
-		const both = await browser()
-			.get('/api/notes/getallnotes')
-			.set('auth-token', signToken(id, 'Old'))
-			.set('Cookie', `id=${'x'.repeat(43)}`);
-		expect(both.status).toBe(401);
+	it('gets 401 with the token of an old client', async () => {
+		const res = await browser().get('/api/notes/getallnotes').set('auth-token', 'a.b.c');
+		expect(res.status).toBe(401);
+		expect(messageOf(res)).toBe('Please log in again');
 	});
 });

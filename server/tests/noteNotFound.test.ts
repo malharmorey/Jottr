@@ -8,22 +8,26 @@ import summarizeNote from '../lib/summarize.ts';
 import app from '../app.ts';
 import Note from '../models/Note.ts';
 import { connectTestDb, clearTestDb, disconnectTestDb } from './db.ts';
-import { signToken } from './replies.ts';
+import { loginOf } from './loginOf.ts';
 
-const token = signToken(new mongoose.Types.ObjectId(), 'Owner');
+const userId = new mongoose.Types.ObjectId();
+let cookie: string;
 const body = { title: 'New title', description: 'New description text' };
 const routes: [string, (id: string) => Test][] = [
 	[
 		'update',
-		(id) => request(app).put(`/api/notes/updatenote/${id}`).set('auth-token', token).send(body),
+		(id) => request(app).patch(`/api/notes/updatenote/${id}`).set('Cookie', cookie).send(body),
 	],
-	['delete', (id) => request(app).delete(`/api/notes/deletenote/${id}`).set('auth-token', token)],
-	['summarize', (id) => request(app).post(`/api/notes/summarize/${id}`).set('auth-token', token)],
+	['delete', (id) => request(app).delete(`/api/notes/deletenote/${id}`).set('Cookie', cookie)],
+	['summarize', (id) => request(app).post(`/api/notes/summarize/${id}`).set('Cookie', cookie)],
 ];
 
 beforeAll(connectTestDb);
 afterAll(disconnectTestDb);
-beforeEach(clearTestDb);
+beforeEach(async () => {
+	await clearTestDb();
+	cookie = await loginOf(userId);
+});
 
 describe.each(routes)('%s', (_name, send) => {
 	it('gives one reply for a bad id, a missing note and a note of another user', async () => {

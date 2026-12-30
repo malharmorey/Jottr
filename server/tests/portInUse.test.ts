@@ -17,7 +17,6 @@ it('stops with an error when the port is in use', async () => {
 			MONGO_PASSWORD: 'x',
 			MONGO_CLUSTER: 'x.invalid',
 			MONGO_DBNAME: 'x',
-			JWT_SECRET_KEY: 'x',
 			CLIENT_ORIGIN: 'x',
 			ANTHROPIC_API_KEY: 'x',
 		},

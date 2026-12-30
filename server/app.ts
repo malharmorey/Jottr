@@ -1,5 +1,4 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
-import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import authRouter from './routes/auth.ts';
@@ -21,15 +20,6 @@ app.use('/api', netlifyProxy, sameOrigin, (_req, res, next) => {
 	next();
 });
 app.use(express.json({ limit: '18kb', inflate: false }));
-app.use(
-	cors({
-		origin: (origin, cb) => {
-			const allowed = origin === process.env.CLIENT_ORIGIN;
-			if (origin && !allowed) console.warn(`CORS rejected origin: ${origin}`);
-			cb(null, allowed);
-		},
-	})
-);
 
 app.use('/api/auth', authRouter);
 app.use('/api/notes', notesRouter);

@@ -1,7 +1,8 @@
 import request from './request.ts';
 import mongoose from 'mongoose';
 import type { MessageCreateParamsNonStreaming } from '@anthropic-ai/sdk/resources/messages';
-import { signToken, type AiReply } from './replies.ts';
+import type { AiReply } from './replies.ts';
+import { loginOf } from './loginOf.ts';
 
 const { create } = vi.hoisted(() => ({
 	create: vi.fn<(params: MessageCreateParamsNonStreaming) => Promise<AiReply>>(),
@@ -26,11 +27,11 @@ const { default: SummaryUsage } = await import('../models/SummaryUsage.ts');
 const { connectTestDb, clearTestDb, disconnectTestDb } = await import('./db.ts');
 
 const userId = new mongoose.Types.ObjectId();
-const token = signToken(userId, 'Quota User');
+let cookie: string;
 
 const summarize = async () => {
 	const note = await Note.create({ user: userId, title: 'Trip plan', description: 'Pack bags' });
-	return request(app).post(`/api/notes/summarize/${note.id}`).set('auth-token', token);
+	return request(app).post(`/api/notes/summarize/${note.id}`).set('Cookie', cookie);
 };
 const used = async () => (await SummaryUsage.findOne({ user: userId }))?.count ?? 0;
 
@@ -38,6 +39,7 @@ beforeAll(connectTestDb);
 afterAll(disconnectTestDb);
 beforeEach(async () => {
 	await clearTestDb();
+	cookie = await loginOf(userId);
 	create.mockReset();
 });
 
