@@ -1,11 +1,24 @@
-import { useState, useEffect, useSyncExternalStore } from 'react';
+import {
+	type ComponentType,
+	lazy,
+	Suspense,
+	useState,
+	useEffect,
+	useSyncExternalStore,
+} from 'react';
 import { NavLink } from 'react-router';
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import useAuth from '../hooks/useAuth';
 import useLogout from '../hooks/useLogout';
-import { track } from '../lib/statistics';
+import { loadUserMenu } from '../lib/loadPage';
+import LogoutButton from './LogoutButton';
+import type { UserMenuProps } from './UserMenu';
 import { faCaretDown } from '@fortawesome/free-solid-svg-icons';
 import Icon from './Icon';
+
+// Only a logged-in user needs it, so visitors do not load it
+const UserMenu = lazy<ComponentType<UserMenuProps>>(() =>
+	loadUserMenu().catch(() => ({ default: LogoutButton }))
+);
 
 const navLink =
 	'block py-2 font-secondary text-[1.05rem] font-medium text-white no-underline nav:px-3';
@@ -89,34 +102,20 @@ const Navbar = () => {
 
 							{isLoggedIn && (
 								<div className='ml-2'>
-									<DropdownMenu.Root
-										modal={false}
-										onOpenChange={(open) => open && track('user menu opened')}
-									>
-										<DropdownMenu.Trigger asChild>
-											<button
-												type='button'
-												className='ph-no-autocapture flex cursor-pointer items-center border-none bg-transparent px-0 py-2 font-secondary text-[1.05rem] font-medium text-white outline-none nav:px-3'
-											>
-												{userName ? userName : 'User'}
+									<Suspense
+										fallback={
+											<span className='flex items-center py-2 font-secondary text-[1.05rem] font-medium nav:px-3'>
+												{userName}
 												<Icon icon={faCaretDown} className='ml-2' />
-											</button>
-										</DropdownMenu.Trigger>
-										<DropdownMenu.Portal>
-											<DropdownMenu.Content
-												align={isDesktop ? 'end' : 'start'}
-												sideOffset={6}
-												className='navDropdown z-100 min-w-fit rounded-md border border-frost-border bg-frost shadow-edge backdrop-blur-[7px] backdrop-saturate-191'
-											>
-												<DropdownMenu.Item
-													className='cursor-pointer px-4 py-2 text-[1.05rem] text-white outline-none'
-													onSelect={handleLogout}
-												>
-													Logout
-												</DropdownMenu.Item>
-											</DropdownMenu.Content>
-										</DropdownMenu.Portal>
-									</DropdownMenu.Root>
+											</span>
+										}
+									>
+										<UserMenu
+											name={userName || 'User'}
+											isDesktop={isDesktop}
+											onLogout={handleLogout}
+										/>
+									</Suspense>
 								</div>
 							)}
 						</div>

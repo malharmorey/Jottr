@@ -79,12 +79,12 @@ const About = ({ title }: AboutProps) => {
 	}, []);
 
 	return (
-		<div className='frost mx-auto my-4 w-full max-w-160 px-8 py-9 max-[500px]:px-5 max-[500px]:py-7'>
-			<p className='font-primary text-[2.6rem] font-bold leading-none max-[400px]:text-[2.2rem]'>
+		<div className='frost mx-auto my-4 w-full max-w-160 px-8 py-9 max-phone:px-5 max-phone:py-7'>
+			<p className='font-primary text-[2.6rem] font-bold leading-none max-small:text-[2.2rem]'>
 				Jottr
 			</p>
-			<p className='mt-2 font-secondary text-[1.35rem] font-semibold max-[400px]:text-[1.2rem]'>
-				Your notes, <span className='text-[rgb(108,204,252)]'>AI-powered.</span>
+			<p className='mt-2 font-secondary text-[1.35rem] font-semibold max-small:text-[1.2rem]'>
+				Your notes, <span className='text-link'>AI-powered.</span>
 			</p>
 
 			<p className='mt-4 font-secondary text-[1.1rem] leading-relaxed text-white/85'>
@@ -109,15 +109,15 @@ const About = ({ title }: AboutProps) => {
 					<button
 						type='button'
 						onClick={summarize}
-						className='inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#0dcaf0]/40 bg-[#0dcaf0]/10 px-4 py-1.5 font-secondary text-[0.95rem] text-[#0dcaf0] transition-colors duration-200 hover:bg-[#0dcaf0]/20'
+						className='inline-flex cursor-pointer items-center gap-2 rounded-full border border-ai/40 bg-ai/10 px-4 py-1.5 font-secondary text-[0.95rem] text-ai transition-colors duration-200 hover:bg-ai/20'
 					>
 						<WandIcon className='aboutWand h-4 w-4' />
 						{phase === 'done' ? 'Summarize again' : 'Summarize'}
 					</button>
 				</div>
 
-				<div className='relative overflow-hidden rounded-lg border-l-2 border-[#0dcaf0] bg-[#0dcaf0]/10 p-4'>
-					<span className='mb-2 flex items-center gap-1.5 font-secondary text-[0.7rem] uppercase tracking-wider text-[#0dcaf0]'>
+				<div className='relative overflow-hidden rounded-lg border-l-2 border-ai bg-ai/10 p-4'>
+					<span className='mb-2 flex items-center gap-1.5 font-secondary text-[0.7rem] uppercase tracking-wider text-ai'>
 						<WandIcon className='h-3 w-3' />
 						AI summary
 					</span>
@@ -141,14 +141,14 @@ const About = ({ title }: AboutProps) => {
 				</div>
 			</div>
 
-			<p className='mt-6 font-secondary text-[0.95rem] text-[rgb(217,216,216)]'>
+			<p className='mt-6 font-secondary text-[0.95rem] text-soft'>
 				Private by default. Synced instantly, ready on any device.
 			</p>
 
 			<div className='mt-6'>
 				<Link
 					to='/signup'
-					className='inline-block rounded-md bg-linear-to-r from-[#3c1053] to-[#ad5389] px-5 py-2.5 font-secondary font-semibold text-white no-underline transition-opacity duration-300 hover:opacity-90'
+					className='inline-block rounded-md bg-linear-to-r from-brand-from to-brand-to px-5 py-2.5 font-secondary font-semibold text-white no-underline transition-opacity duration-300 hover:opacity-90'
 				>
 					Create a free account →
 				</Link>

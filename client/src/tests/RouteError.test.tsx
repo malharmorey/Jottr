@@ -76,7 +76,9 @@ describe('the error page', () => {
 		);
 		await act(() => queryClient.refetchQueries({ queryKey: ['notes'] }));
 		await waitFor(() =>
-			expect(queryClient.getQueryState(['notes', 'id-Alice'])?.fetchFailureCount).toBeGreaterThan(0)
+			expect(
+				queryClient.getQueryState(['notes', 'id-Alice', 'edited'])?.fetchFailureCount
+			).toBeGreaterThan(0)
 		);
 		expect(screen.getByText('Trip')).toBeInTheDocument();
 	});

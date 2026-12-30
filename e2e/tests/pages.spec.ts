@@ -1,3 +1,4 @@
+import { gzipSync } from 'node:zlib';
 import { expect, test } from '../fixtures.ts';
 
 const publicPages = ['/about', '/login', '/signup'];
@@ -24,10 +25,17 @@ test.describe('without JavaScript', () => {
 	});
 
 	// A form that works before the script could put the password in the address
-	test('the login and signup pages have no form', async ({ page }) => {
+	test('the login and signup pages show a form that takes no text yet', async ({ page }) => {
 		for (const path of ['/login', '/signup']) {
 			await page.goto(path);
-			await expect(page.locator('form, input')).toHaveCount(0);
+			const password = page.locator('#password');
+			await expect(password).toBeVisible();
+			await expect(page.locator('input[name]')).toHaveCount(0);
+			await password.click({ force: true });
+			await page.keyboard.type('secret');
+			await page.keyboard.press('Enter');
+			await expect(password).toHaveValue('');
+			await expect(page).toHaveURL(path);
 		}
 	});
 });
@@ -110,4 +118,38 @@ test('take me home works after an error', async ({ home }) => {
 	await home.unroute('**/api/notes/getallnotes*');
 	await home.getByRole('link', { name: 'Take me home' }).click();
 	await expect(home.getByRole('heading', { name: 'Your Notes' })).toBeVisible();
+});
+
+// The server sends about 14 KB before it waits for the browser
+test('the first view of each page is in the first 14 KB', async ({ page, request }) => {
+	const text: Record<string, string> = {
+		'/': 'Jottr',
+		'/about': 'Your notes, AI-powered.',
+		'/login': 'Password',
+		'/signup': 'Full Name',
+		'/nope': 'Jottr',
+	};
+	await page.route('**/assets/**', (route) => route.abort());
+	for (const [path, words] of Object.entries(text)) {
+		expect(gzipSync(await (await request.get(path)).body()).length, path).toBeLessThan(14_000);
+		await page.goto(path);
+		const element = page.getByText(words, { exact: true }).first();
+		await expect(element).toBeVisible();
+		expect(await element.evaluate((node) => getComputedStyle(node).color), path).toBe(
+			'rgb(255, 255, 255)'
+		);
+	}
+});
+
+test('a missing file of the user menu does not reload the page', async ({ home }) => {
+	let loads = 0;
+	await home.route(/\/assets\/UserMenu-.*\.js/, (route) => route.abort());
+	home.on('request', (request) => {
+		if (request.isNavigationRequest()) loads += 1;
+	});
+	await home.goto('/about');
+	await expect(home.getByRole('button', { name: 'Summarize again' })).toBeVisible();
+	expect(loads).toBe(1);
+	await home.getByRole('button', { name: 'Logout' }).click();
+	await expect(home).toHaveURL('/login');
 });

@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import { runnerImport, type Plugin, type Rolldown } from 'vite';
 import { pages } from './src/lib/pages.ts';
 
@@ -32,15 +33,37 @@ export const withHead = (html: string, { title, description = '', path }: Head) 
 		.replace(/<title>.*<\/title>/, () => [`<title>${name}</title>`, ...tags].join('\n\t\t'));
 };
 
-const readAboutHtml = async () => {
-	const file = fileURLToPath(new URL('./src/aboutHtml.tsx', import.meta.url));
-	const { module } = await runnerImport<{ aboutHtml?: unknown }>(file);
-	const { aboutHtml } = module;
-	if (typeof aboutHtml !== 'string' || !aboutHtml.includes('Create a free account')) {
-		throw new Error('about.html has no text');
-	}
-	return aboutHtml;
+const VIEWS = {
+	about: 'Create a free account',
+	login: 'Password',
+	signup: 'Full Name',
+	other: 'Jottr',
 };
+type View = keyof typeof VIEWS;
+
+const readFirstViews = async () => {
+	const file = fileURLToPath(new URL('./src/firstViews.tsx', import.meta.url));
+	const { module } = await runnerImport<{ firstViews?: Record<string, unknown> }>(file);
+	return (view: View): string => {
+		const html = module.firstViews?.[view];
+		if (typeof html !== 'string' || !html.includes(VIEWS[view])) {
+			throw new Error(`The first view "${view}" has no text`);
+		}
+		return html;
+	};
+};
+
+// The browser then draws the page without a second trip for the styles
+const withStyles = (html: string, bundle: Rolldown.OutputBundle) => {
+	const link = /<link rel="stylesheet"[^>]*href="\/([^"]+)"[^>]*>/;
+	const file = bundle[link.exec(html)?.[1] ?? ''];
+	if (file?.type !== 'asset') throw new Error('The build has no style file');
+	delete bundle[file.fileName];
+	return html.replace(link, () => `<style>${String(file.source).trim()}</style>`);
+};
+
+// A server sends about 14 KB, and then it waits for the browser
+const FIRST_TRIP = 14_000;
 
 const preloadsFor = (bundle: Rolldown.OutputBundle, component: string, html: string) => {
 	const chunks = Object.values(bundle).filter((file) => file.type === 'chunk');
@@ -59,10 +82,17 @@ export const publicPages = (): Plugin => ({
 	async generateBundle(_options, bundle) {
 		const index = bundle['index.html'];
 		if (index?.type !== 'asset') throw new Error('The build has no index.html');
-		const html = String(index.source);
+		const html = withStyles(String(index.source), bundle);
 		if (!html.includes(ROOT)) throw new Error('index.html has no #root');
 		if (/<script(?![^>]*\ssrc=)/.test(html)) throw new Error('The headers refuse inline scripts');
 
+		const firstView = await readFirstViews();
+		const fill = (fileName: string, page: string, view: View) => {
+			const source = page.replace(ROOT, () => `<div id="root">${firstView(view)}</div>`);
+			const size = gzipSync(source).length;
+			if (size > FIRST_TRIP) throw new Error(`${fileName} is too large: ${size} bytes`);
+			return source;
+		};
 		const emit = (fileName: string, source: string) =>
 			this.emitFile({ type: 'asset', fileName, source });
 		const pageHtml = (path: keyof typeof pages, component: string) =>
@@ -71,16 +101,13 @@ export const publicPages = (): Plugin => ({
 				() => `\t${preloadsFor(bundle, component, html)}\n\t</head>`
 			);
 
-		const about = await readAboutHtml();
-		emit(
-			'about.html',
-			pageHtml('/about', 'About').replace(ROOT, () => `<div id="root">${about}</div>`)
-		);
-		emit('login.html', pageHtml('/login', 'Login'));
-		emit('signup.html', pageHtml('/signup', 'SignUp'));
-		emit('404.html', withHead(html, { title: 'Jottr | Page not found' }));
+		emit('about.html', fill('about.html', pageHtml('/about', 'About'), 'about'));
+		emit('login.html', fill('login.html', pageHtml('/login', 'Login'), 'login'));
+		emit('signup.html', fill('signup.html', pageHtml('/signup', 'SignUp'), 'signup'));
+		const missing = withHead(html, { title: 'Jottr | Page not found' });
+		emit('404.html', fill('404.html', missing, 'other'));
 		// Most visitors without a login go from here to the login page
-		index.source = pageHtml('/', 'Login');
+		index.source = fill('index.html', pageHtml('/', 'Login'), 'other');
 
 		// Not "/", because it sends a visitor without a login to /login
 		const addresses = ['/about', '/signup', '/login'];

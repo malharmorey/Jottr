@@ -31,6 +31,7 @@ let testUser: User | null = null;
 export const login = (name: string) => {
 	testUser = userOf(name);
 	localStorage.setItem('user', testUser.id);
+	sessionStorage.setItem('owner', testUser.id);
 };
 
 export const forgetTestUser = () => {

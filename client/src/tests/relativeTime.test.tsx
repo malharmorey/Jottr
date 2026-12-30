@@ -17,14 +17,14 @@ const showNote = async () => {
 		nextCursor: null,
 	});
 	renderWithProviders(<NotesList />);
-	expect(await screen.findByText('Updated a few seconds ago')).toBeInTheDocument();
+	expect(await screen.findByText('Added a few seconds ago')).toBeInTheDocument();
 };
 
 describe('the time label on a note', () => {
 	it('moves on while the page stays open', async () => {
 		await showNote();
 		await act(() => vi.advanceTimersByTimeAsync(3 * MINUTE));
-		expect(screen.getByText('Updated 3 minutes ago')).toBeInTheDocument();
+		expect(screen.getByText('Added 3 minutes ago')).toBeInTheDocument();
 	});
 
 	it.each([
@@ -37,6 +37,6 @@ describe('the time label on a note', () => {
 		act(() => {
 			wake();
 		});
-		expect(screen.getByText('Updated 5 minutes ago')).toBeInTheDocument();
+		expect(screen.getByText('Added 5 minutes ago')).toBeInTheDocument();
 	});
 });

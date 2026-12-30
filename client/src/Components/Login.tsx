@@ -6,7 +6,7 @@ import useLogin from '../hooks/useLogin';
 import useNoteModalStore from '../stores/noteModalStore';
 
 const inputClass =
-	'frost-input mb-0 block w-full rounded-md px-3 py-1.5 text-base text-white placeholder:text-[rgba(33,37,41,0.75)] focus:outline-none';
+	'frost-input mb-0 block w-full rounded-md px-3 py-1.5 text-base text-white placeholder:text-placeholder focus:outline-none';
 
 type LoginProps = { title: string };
 
@@ -30,9 +30,9 @@ const Login = ({ title }: LoginProps) => {
 
 	return (
 		<div className='relative mt-auto flex h-[inherit] w-[inherit] items-center justify-center'>
-			<div className='frost relative w-2/5 max-w-md max-[1000px]:w-1/2 max-[700px]:w-[65%] max-[500px]:w-4/5 max-[400px]:w-full'>
+			<div className='frost relative w-2/5 max-w-md max-wide:w-1/2 max-middle:w-[65%] max-phone:w-4/5 max-small:w-full'>
 				<div>
-					<p className='mx-8 mb-2 mt-8 text-center font-secondary text-[2.1rem] font-semibold max-[500px]:text-[2rem] max-[400px]:text-[1.8rem]'>
+					<p className='mx-8 mb-2 mt-8 text-center font-secondary text-[2.1rem] font-semibold max-phone:text-[2rem] max-small:text-[1.8rem]'>
 						Login
 					</p>
 				</div>
@@ -115,13 +115,13 @@ const Login = ({ title }: LoginProps) => {
 							</div>
 						</div>
 						<div className='mb-4 text-center'>
-							<Link className='font-secondary text-[rgb(108,204,252)] no-underline' to='/signup'>
+							<Link className='font-secondary text-link no-underline' to='/signup'>
 								Sign Up here
 							</Link>
 						</div>
 						<button
 							type='submit'
-							className="relative mb-8 w-full cursor-pointer overflow-hidden rounded-md border-none bg-white px-3 py-1.5 font-secondary text-[1.15rem] font-bold text-black transition-colors duration-300 before:absolute before:inset-0 before:rounded-[inherit] before:bg-linear-to-r before:from-[#3c1053] before:to-[#ad5389] before:opacity-0 before:transition-opacity before:duration-300 before:content-[''] enabled:hover:bg-transparent enabled:hover:text-white enabled:hover:before:opacity-100 disabled:cursor-wait disabled:opacity-70"
+							className="relative mb-8 w-full cursor-pointer overflow-hidden rounded-md border-none bg-white px-3 py-1.5 font-secondary text-[1.15rem] font-bold text-black transition-colors duration-300 before:absolute before:inset-0 before:rounded-[inherit] before:bg-linear-to-r before:from-brand-from before:to-brand-to before:opacity-0 before:transition-opacity before:duration-300 before:content-[''] enabled:hover:bg-transparent enabled:hover:text-white enabled:hover:before:opacity-100 disabled:cursor-wait disabled:opacity-70"
 							disabled={isPending}
 						>
 							<span className='relative'>{isPending ? 'Logging in…' : 'Log In'}</span>

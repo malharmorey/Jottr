@@ -9,7 +9,7 @@ describe('CharCounter', () => {
 
 	it.each([
 		[180, 'text-[#f8f9fa]'],
-		[181, 'text-[#dc3545]'],
+		[181, 'text-delete'],
 	])('shows %i of 200 in the right colour', (length, colour) => {
 		render(<CharCounter value={'x'.repeat(length)} max={200} />);
 		expect(screen.getByText(`${length}/200`)).toHaveClass(colour);

@@ -9,13 +9,14 @@ export const loadHome = async () => {
 	home = file.default;
 	return file;
 };
+export const loadUserMenu = () => import('../Components/UserMenu');
 export const loadAbout = () => import('../Components/About');
 export const loadLogin = () => import('../Components/Login');
 export const loadSignUp = () => import('../Components/SignUp');
 
 // Gets the other pages early, so an open tab still has them after a deploy
 export const loadAllPages = () => {
-	void Promise.allSettled([loadHome(), loadAbout(), loadLogin(), loadSignUp()]);
+	void Promise.allSettled([loadHome(), loadUserMenu(), loadAbout(), loadLogin(), loadSignUp()]);
 };
 
 const RELOADED = 'reloaded';

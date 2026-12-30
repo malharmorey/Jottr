@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { createBrowserRouter } from 'react-router';
 import './StyleSheets/index.css';
 import App from './App';
-import { loadAllPages, loadHome } from './lib/loadPage';
+import { loadAllPages, loadHome, loadUserMenu } from './lib/loadPage';
 import { followOtherTabs, readHint } from './lib/login';
 import { createQueryClient } from './lib/queryClient';
 import { routes } from './routes';
@@ -12,7 +12,7 @@ const container = document.getElementById('root');
 if (!container) throw new Error('index.html has no #root');
 const root = ReactDOM.createRoot(container);
 
-if (readHint()) loadHome().catch(() => {});
+if (readHint()) void Promise.allSettled([loadHome(), loadUserMenu()]);
 const router = createBrowserRouter(routes);
 const queryClient = createQueryClient();
 followOtherTabs(queryClient);

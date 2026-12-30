@@ -10,6 +10,27 @@
 	--ease-pro: cubic-bezier(0.22, 1, 0.36, 1);
 	/* navbar collapse point — 992px, intentionally not Tailwind's lg (1024) */
 	--breakpoint-nav: 62rem;
+	--breakpoint-small: 25rem;
+	--breakpoint-phone: 31.25rem;
+	--breakpoint-middle: 43.75rem;
+	--breakpoint-wide: 62.5rem;
+	--color-brand-from: #3c1053;
+	--color-brand-to: #ad5389;
+	--color-link: rgb(108, 204, 252);
+	--color-ai: #0dcaf0;
+	--color-edit: #ffc107;
+	--color-delete: #dc3545;
+	--color-soft: rgb(217, 216, 216);
+	--color-placeholder: rgba(33, 37, 41, 0.75);
+	--color-success-bg: #e7f6ec;
+	--color-success-border: #bfe3cb;
+	--color-success-text: #1a6b3c;
+	--color-danger-bg: #fdeaea;
+	--color-danger-border: #f3c2c2;
+	--color-danger-text: #9b2c2c;
+	--color-warning-bg: #fdf4e3;
+	--color-warning-border: #f0dca8;
+	--color-warning-text: #8a5a00;
 	--color-frost: rgba(43, 52, 76, 0.56);
 	--color-frost-border: rgba(255, 255, 255, 0.125);
 	/* One light from above: the top edge is bright, the bottom edge is dark */
@@ -192,7 +213,7 @@
 		background-color: #0d6efd;
 	}
 	.modalBtn-danger {
-		background-color: #dc3545;
+		background-color: var(--color-delete);
 	}
 }
 

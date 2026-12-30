@@ -17,7 +17,7 @@ describe('NotesList', () => {
 		mockFetch({ success: true, notes: [toReply(oldNote)], nextCursor: null });
 		renderWithProviders(<NotesList />);
 		expect(await screen.findByText('Remember the milk')).toBeInTheDocument();
-		expect(screen.getByText('Updated 2 days ago')).toBeInTheDocument();
+		expect(screen.getByText('Added 2 days ago')).toBeInTheDocument();
 	});
 
 	it('shows the empty-state card when there are no notes', async () => {
