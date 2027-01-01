@@ -3,6 +3,8 @@ import { addNote, deleteNote, expect, newUser, test } from '../fixtures.ts';
 import { STATISTICS_URL } from '../ports.ts';
 
 test('sends what the user does, but no private text', async ({ page }) => {
+	// a dead click needs some quiet seconds
+	test.setTimeout(90_000);
 	const sent: string[] = [];
 	await page.addInitScript(() => {
 		// Without these, automated browsers send nothing or hide the data from this test
@@ -24,7 +26,11 @@ test('sends what the user does, but no private text', async ({ page }) => {
 	await page.getByRole('button', { name: 'Sign Up' }).click();
 
 	await addNote(page, 'secret-title', 'secret-text of the note');
+	await expect(page.getByRole('alert')).toBeHidden();
 	await page.getByText('secret-text').click();
+	// nothing may change on the page for some seconds, or it is not a dead click
+	await expect.poll(() => sent.join('\n'), { timeout: 15_000 }).toContain('"event":"$dead_click"');
+	for (let click = 0; click < 4; click += 1) await page.getByText('secret-text').click();
 	await page.getByRole('button', { name: 'Edit note' }).click();
 	const editor = page.getByRole('dialog', { name: 'Edit Note' });
 	await editor.getByLabel('Tags:').fill('secret-tag');
@@ -86,6 +92,26 @@ test('sends what the user does, but no private text', async ({ page }) => {
 	for (const secret of ['secret-', 'fake AI', user.email, user.password]) {
 		expect(data(), secret).not.toContain(secret);
 	}
+
+	// One device with one user: a logout makes no new visitor, no new device, and no new visit
+	const different = (field: string) =>
+		new Set([...data().matchAll(new RegExp(`"${field}":"([^"]+)"`, 'g'))].map((match) => match[1]));
+	expect(different('\\$device_id').size).toBe(1);
+	expect(different('\\$session_id').size).toBe(1);
+	const [device] = different('\\$device_id');
+	const [userId] = different('\\$user_id');
+	expect(different('distinct_id')).toEqual(new Set([device, userId]));
+
+	// only the first login joins the visits before it
+	expect(different('\\$anon_distinct_id').size).toBe(1);
+	expect(data().match(/"event":"\$identify"/g)).toHaveLength(2);
+	expect(data().match(/"\$anon_distinct_id"/g)).toHaveLength(1);
+
+	await page.goto('/nope');
+	await expect.poll(data).toContain('"event":"page not found"');
+	await page.goto('/about');
+	await expect.poll(data).toContain('"part":"summary"');
+	expect(data()).toMatch(/"connection":"\w+"/);
 
 	// Without a login, the next person is a new visitor
 	await page.context().clearCookies();

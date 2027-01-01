@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useRouteError, isRouteErrorResponse } from 'react-router';
-import { reportError } from '../lib/statistics';
+import { reportError, track } from '../lib/statistics';
 import astronaut from '../images/astronaut.webp';
 
 const RouteError = () => {
@@ -10,7 +10,8 @@ const RouteError = () => {
 	const is404 = !error || (isRouteErrorResponse(error) && error.status === 404);
 
 	useEffect(() => {
-		if (!is404) reportError(error);
+		if (is404) track('page not found');
+		else reportError(error);
 	}, [is404, error]);
 
 	let heading: string;
