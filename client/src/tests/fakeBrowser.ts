@@ -31,15 +31,18 @@ export class FakeIntersectionObserver implements IntersectionObserver {
 		this.#callback = callback;
 		FakeIntersectionObserver.all.push(this);
 	}
+	readonly #gone = new Set<Element>();
 	observe() {}
-	unobserve() {}
+	unobserve(target: Element) {
+		this.#gone.add(target);
+	}
 	disconnect() {}
 	takeRecords() {
 		return [];
 	}
 
-	show() {
-		const target = document.body;
+	show(target: Element = document.body) {
+		if (this.#gone.has(target)) return;
 		const rect = target.getBoundingClientRect();
 		const entry: IntersectionObserverEntry = {
 			target,

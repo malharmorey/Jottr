@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 import { Link } from 'react-router';
+import useSeenParts from '../hooks/useSeenParts';
+import type { AboutPart } from '../lib/statistics';
 
 const WandIcon = ({ className }: { className: string }) => (
 	<svg viewBox='0 0 24 24' className={className} aria-hidden='true'>
@@ -36,10 +38,13 @@ const SUMMARIES = [
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const part = (name: AboutPart) => ({ 'data-part': name });
+
 type AboutProps = { title: string };
 
 const About = ({ title }: AboutProps) => {
 	useDocumentTitle(title);
+	useSeenParts();
 	const [phase, setPhase] = useState<'idle' | 'loading' | 'done'>('idle');
 	const [index, setIndex] = useState(0);
 
@@ -80,7 +85,10 @@ const About = ({ title }: AboutProps) => {
 
 	return (
 		<div className='frost mx-auto my-4 w-full max-w-160 px-8 py-9 max-phone:px-5 max-phone:py-7'>
-			<p className='font-primary text-[2.6rem] font-bold leading-none max-small:text-[2.2rem]'>
+			<p
+				{...part('start')}
+				className='font-primary text-[2.6rem] font-bold leading-none max-small:text-[2.2rem]'
+			>
 				Jottr
 			</p>
 			<p className='mt-2 font-secondary text-[1.35rem] font-semibold max-small:text-[1.2rem]'>
@@ -94,7 +102,7 @@ const About = ({ title }: AboutProps) => {
 			</p>
 
 			<div className='mt-6'>
-				<div className='rounded-lg bg-white/5 p-4'>
+				<div {...part('example')} className='rounded-lg bg-white/5 p-4'>
 					<span className='mb-1 block font-secondary text-[0.7rem] uppercase tracking-wider text-white/45'>
 						your note
 					</span>
@@ -116,7 +124,10 @@ const About = ({ title }: AboutProps) => {
 					</button>
 				</div>
 
-				<div className='relative overflow-hidden rounded-lg border-l-2 border-ai bg-ai/10 p-4'>
+				<div
+					{...part('summary')}
+					className='relative overflow-hidden rounded-lg border-l-2 border-ai bg-ai/10 p-4'
+				>
 					<span className='mb-2 flex items-center gap-1.5 font-secondary text-[0.7rem] uppercase tracking-wider text-ai'>
 						<WandIcon className='h-3 w-3' />
 						AI summary
@@ -147,6 +158,7 @@ const About = ({ title }: AboutProps) => {
 
 			<div className='mt-6'>
 				<Link
+					{...part('signup')}
 					to='/signup'
 					className='inline-block rounded-md bg-linear-to-r from-brand-from to-brand-to px-5 py-2.5 font-secondary font-semibold text-white no-underline transition-opacity duration-300 hover:opacity-90'
 				>

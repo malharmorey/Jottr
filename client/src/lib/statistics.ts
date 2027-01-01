@@ -11,7 +11,11 @@ type StatisticsEvent =
 	| 'undo used'
 	| 'search used'
 	| 'summary made'
-	| 'summary failed';
+	| 'summary failed'
+	| 'page not found'
+	| 'about part seen';
+
+export type AboutPart = 'start' | 'example' | 'summary' | 'signup';
 
 const { VITE_POSTHOG_HOST: host, VITE_POSTHOG_TOKEN: token } = import.meta.env;
 
@@ -23,8 +27,9 @@ const pageLoaded = () =>
 
 const start = async (posthogToken: string, posthogHost: string) => {
 	await pageLoaded();
-	const { startPosthog } = await import('./posthog');
-	return startPosthog(posthogToken, posthogHost, localStorage.getItem('user') !== null);
+	const { forgetPerson, startPosthog } = await import('./posthog');
+	const isLoggedIn = localStorage.getItem('user') !== null;
+	return { forgetPerson, posthog: startPosthog(posthogToken, posthogHost, isLoggedIn) };
 };
 
 type Client = Awaited<ReturnType<typeof start>>;
@@ -33,19 +38,19 @@ type Client = Awaited<ReturnType<typeof start>>;
 const client = host && token ? start(token, host) : undefined;
 client?.catch(() => {});
 
-const send = (action: (posthog: Client) => void) => {
+const send = (action: (posthog: Client['posthog']) => void) => {
 	// statistics must never break the app
-	client?.then(action).catch(() => {});
+	client?.then(({ posthog }) => action(posthog)).catch(() => {});
 };
 
-export const track = (event: StatisticsEvent) => send((posthog) => posthog.capture(event));
+export const track = (event: StatisticsEvent, details?: { part: AboutPart }) =>
+	send((posthog) => posthog.capture(event, details));
 
 export const reportError = (error: unknown) => send((posthog) => posthog.captureException(error));
 
 export const identifyUser = ({ id, name }: User) =>
 	send((posthog) => posthog.identify(id, { name }));
 
-export const forgetUser = () =>
-	send((posthog) => {
-		if (posthog.get_property('$user_state') === 'identified') posthog.reset();
-	});
+export const forgetUser = () => {
+	client?.then(({ forgetPerson, posthog }) => forgetPerson(posthog)).catch(() => {});
+};
